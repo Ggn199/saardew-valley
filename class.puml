@@ -1,0 +1,86 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+Simulation o-- Map
+Simulation o-- Farm
+Simulation o-- Cloud
+class Simulation {
+    currentTick : Int
+    tickAmount : Int
+    map : Map
+    farms : List<Farm>
+    clouds : List<Cloud>
+    incidents : List<Incident>
+
+}
+
+Map o-- Tile
+class Map
+
+abstract class Tile {
+    id: Int
+    coordinates : Tuple<Int, Int>
+    direction: Direction
+    airflow: Boolean
+}
+
+Tile <|-- Farmstead
+class Farmstead {
+    shed : Boolean
+}
+
+Tile <|-- Village
+class Village {
+    airflow = false
+}
+
+Tile <|-- Meadow
+class Meadow
+
+Tile <|-- Road
+class Road
+
+
+Tile <|-- Plantable
+abstract class Plantable {
+    capacity : Capacity
+    plant : Plant
+}
+
+class Field
+Plantable <|-- Field
+
+class Plantation
+Plantable <|-- Plantation
+
+Farm o-- Machine
+class Farm {
+    id : Int
+    name : String
+    farmsteads : List<Int>
+    fields : List<Int>
+    machines : List<Machine>
+}
+
+class Cloud {
+    id : Int
+    coordinates : Tuple<Int, Int>
+    amount : Int
+    duration : Int
+}
+
+class Machine {
+    id : Int
+    name : String
+    actions : List<Action>
+    duration : Int {0 <? duration < 14}
+    plants : List<Plant>
+    coordinates : Tuple<Int, Int>
+    available : Boolean
+}
+
+class Simulation
+
+
+
+@enduml
