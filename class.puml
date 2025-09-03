@@ -42,14 +42,58 @@ class Road
 
 
 Tile <|-- Plantable
+Plantable o-- Plant
 abstract class Plantable {
-    capacity : Capacity
-    plant : Plant
+    growablePlants : List<PlantType>
+    plant : Plant?
+    sunlight : Int
+    maxMoisture : Int
+    moisture : Int
 }
 
-class Field
-Plantable <|-- Field
+abstract class Plant {
+    State: state
 
+    minMoisture : Int
+    maxSunlight : Int
+    harvestEstimate : Int
+    pollinated : Boolean = false
+    pollinationWindow: Int
+
+    pollinate() : Unit
+    updateHarvest() : Unit
+ }
+
+Plant <|-- PlantationPlant
+
+abstract class PlantationPlant {
+
+}
+
+Plant <|-- FieldPlant
+
+abstract class FieldPlant {
+    sowableMonths :
+}
+
+FieldPlant <|-- Potato
+class Potato {
+    minMoisture = 500
+    maxSunlight = 130
+
+    harvestEstimate = 1000000
+}
+class Oat
+
+class Pumpkin
+
+class Wheat
+
+
+Plantable <|-- Field
+class Field {
+    fallowPeriod : Int = 4
+}
 class Plantation
 Plantable <|-- Plantation
 
