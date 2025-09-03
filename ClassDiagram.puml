@@ -1,7 +1,6 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-skinparam linetype ortho
 
 class Main {
     + main(args: Array<String>) : Unit
@@ -10,7 +9,157 @@ class Main {
 
 Simulation <-.- Main : calls
 
+enum PlantableState {
+    GROWING
+    FALLOW
+    EMPTY
+    DEAD
+}
+abstract class Tile {
+    id: Int
+    coordinates : Tuple<Int, Int>
+    direction: Direction
+    airflow: Boolean
+}
 
+Tile <|-- Farmstead
+class Farmstead {
+    shed : Boolean
+}
+
+Tile <|-- Village
+class Village {
+    airflow = false
+}
+
+Tile <|-- Meadow
+class Meadow
+
+Tile <|-- Road
+class Road
+
+
+Tile <|-- Plantable
+Plantable o-- Plant
+Plantable o-- PlantableState
+abstract class Plantable {
+    state : PlantableState
+    growablePlants : List<PlantType>
+    plant : Plant?
+    sunlight :  Int
+    maxMoisture : Const Int
+    moisture : Int
+    lastHarvest : Int
+
+
+
+
+    getRequiredActions(): List<ActionType>
+    applyDrought(): Unit
+
+}
+
+abstract class Plant {
+    plantType : PlantType
+    minMoisture : Const Int
+    maxSunlight : Const Int
+    initialHarvest : Const Int
+    harvestEstimate : Int
+
+    pollinated : Boolean = false
+    pollinationWindow: Int
+
+    harvest(): Int
+    updateHarvestEstimation() : Unit
+    - applySunlight(sunlight : Int)
+    - applyMoisture(moisture : Int)
+      applyPollination() : Unit
+
+
+
+ }
+
+Plant <|-- PlantationPlant
+abstract class PlantationPlant {
+     cut : Boolean = false
+     mowed : Boolean = false
+}
+
+PlantationPlant <|-- Apple
+class Apple {
+    minMoisture = 100
+    maxSunlight = 50
+    initialHarvest = 1700000
+}
+
+PlantationPlant <|-- Almond
+class Almond {
+    minMoisture = 400
+    maxSunlight = 130
+    initialHarvest = 800000
+}
+
+PlantationPlant <|-- Cherry
+class Cherry {
+    plantType = CHERRY
+    minMoisture = 500
+    maxSunlight = 130
+    initialHarvest = 1000000
+}
+
+PlantationPlant <|-- Grape
+class Grape {
+    minMoisture = 250
+    maxSunlight = 150
+    initialHarvest = 1200000
+}
+
+Plant <|-- FieldPlant
+abstract class FieldPlant {
+    weeded: Boolean
+    lastWeeded : Int
+}
+
+FieldPlant <|-- Potato
+class Potato {
+    minMoisture = 500
+    maxSunlight = 130
+    initialHarvest = 1000000
+}
+
+FieldPlant <|-- Oat
+class Oat {
+    minMoisture = 300
+    maxSunlight = 90
+    initialHarvest = 1200000
+}
+
+FieldPlant <|-- Pumpkin
+class Pumpkin {
+    minMoisture = 600
+    maxSunlight = 120
+    initialHarvest = 500000
+}
+
+FieldPlant <|-- Wheat
+class Wheat {
+    minMoisture = 450
+    maxSunlight = 90
+
+    initialHarvest = 1500000
+}
+
+
+
+Plantable <|-- Field
+class Field {
+    applyDrought(): Unit
+}
+
+Plantable <|-- Plantation
+class Plantation {
+    applyDrought(): Unit
+}
 
 class Logger {
     +logSimStart() : Unit
@@ -19,7 +168,6 @@ class Logger {
 
 class Parser {
     -simulationdata : SimulationData
-
     +parse(filenames: List<String>) : SimulationData
     -parseMap(jsonString: String) : Unit
     -parseFarms(jsonString: String) : Unit
@@ -95,12 +243,7 @@ class Map {
     + tiles : List<Tile>
 }
 
-abstract class Tile {
-    + id: Int
-    + coordinate : Coordinate
-    + direction: Direction
-    + airflow: Boolean?
-}
+
 
 class Coordinate {
     + x : Int
@@ -166,46 +309,12 @@ Incident <|-- BrokenMachineIncident
 Incident <|-- CityExpansionIncident
 Incident o-- Coordinate
 
-Tile o-- Coordinate
-Tile <|-- Farmstead
-class Farmstead {
-    +shed : Boolean
-}
-
-Tile <|-- Village
-class Village {
-    airflow = false
-}
-
-Tile <|-- Meadow
-class Meadow
-
-Tile <|-- Road
-class Road
 
 
-Tile <|-- Plantable
-abstract class Plantable {
-    +maxMoisture : Int
-    +plant : Plant?
-    +sunlightInHours : Int {0 <? sunlightHours < 24}
-    +Moisture : Int
-    +growablePlants : List<PlantType>
-}
 
-class Field
-Plantable <|-- Field
 
-class Plantation
-Plantable <|-- Plantation
 
-class Plant {
-    + type : PlantType
-    +
-}
 
-Plant o-- PlantType
-Plantable o-- Plant
 Farm o-- Machine
 class Farm {
     id : Int
