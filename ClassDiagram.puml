@@ -1,0 +1,268 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+skinparam linetype ortho
+
+class Main {
+    + main(args: Array<String>) : Unit
+    - simulation(map: String, farms : String,scenario: String, ticks: Int) : Unit
+}
+
+Simulation <-.- Main : calls
+
+
+
+class Logger {
+    +logSimStart() : Unit
+    ...
+}
+
+class Parser {
+    -simulationdata : SimulationData
+
+    +parse(filenames: List<String>) : SimulationData
+    -parseMap(jsonString: String) : Unit
+    -parseFarms(jsonString: String) : Unit
+    -parseScenario(jsonString: String) : Unit
+}
+
+class MapParser {
+    +parse(jsonString: String) : Unit
+    -parseTiles(Tiles: JSONArray) : Unit
+    -validateAndCreateTile(tile: JSONObject) : Tile
+    -validateAdjacentTiles() : Boolean
+    ...
+}
+
+class FarmParser {
+    +parse(jsonString: String) : Unit
+    -parseFarms(Farms: JSONArray) : Unit
+    -validateAndCreateFarm(farm: JSONObject) : Farm
+    -validateAndCreateMachine(machine: JSONObject) : Machine
+    ...
+}
+
+class ScenarioParser {
+    +parse(jsonString: String) : Unit
+    -parseClouds(Clouds: JSONArray) : Unit
+    -validateAndCreateCloud(cloud: JSONObject) : Cloud
+    ...
+}
+Main -.-> Parser : calls
+
+Parser -.-> MapParser : calls
+Parser -.-> FarmParser : calls
+Parser -.-> ScenarioParser : calls
+
+
+
+class SimulationData {
+}
+
+Simulation o-- Map
+Simulation o-- Farm
+'Simulation o-- Cloud
+class Simulation {
+    - currentTick : Int
+    - maxTicks : Int
+    - map : Map
+    - farms : List<Farm>
+    - incidents : List<Incident>
+    - environmentHandler : EnvironmentHandler
+    +Simulation(simulationdata : SimulationData, maxTicks : Int): Unit
+    -run(): Unit
+
+
+}
+class EnvironmentHandler {
+    - map : Map
+    - clouds : List<Cloud>
+
+    +reduceSoilMoisture(tiles: List<Plantables>): Unit
+    +moveClouds(): Unit
+    +rain(): Unit
+    +destroyCloud(): Unit
+    +mergeClouds(c1: Cloud, c2: Cloud): Cloud
+
+}
+
+EnvironmentHandler --o Simulation
+EnvironmentHandler o-- Cloud
+
+Simulation o-- Incident
+Map o-- Tile
+class Map {
+    + tiles : List<Tile>
+}
+
+abstract class Tile {
+    + id: Int
+    + coordinate : Coordinate
+    + direction: Direction
+    + airflow: Boolean?
+}
+
+class Coordinate {
+    + x : Int
+    + y : Int
+
+    +getAdjacentCoordinates(): List<Coordinate>
+    +getAdjacentCoordinatesInRadius(radius: Int): List<Coordinate>
+    +getCoordinateInDirection(direction: Direction): Coordinate
+}
+
+
+
+enum Direction {
+    NORTH
+    EAST
+    SOUTH
+    WEST
+    NORTHEAST
+    SOUTHEAST
+    SOUTHWEST
+    NORTHWEST
+
+    +createDirection(angle:Int) : Direction
+}
+Tile o-- Direction
+
+
+abstract class Incident {
+    + id : Int
+    + tick : Int
+    + duration : Int
+    + location : Coordinate
+    + execute(map: Map) : Unit
+}
+
+class CloudCreationIncident {
+    + amount : Int
+    + execute(map: Map) : Unit
+}
+
+class DroughtIncident {
+    +radius : Int
+    + execute(map: Map) : Unit
+}
+
+class BeeHappyIncident {
+    + execute(map: Map) : Unit
+}
+
+class BrokenMachineIncident {
+    + machineId : Int
+    + execute(map: Map) : Unit
+}
+
+class CityExpansionIncident {
+    + execute(map: Map) : Unit
+}
+
+Incident <|-- CloudCreationIncident
+Incident <|-- DroughtIncident
+Incident <|-- BeeHappyIncident
+Incident <|-- BrokenMachineIncident
+Incident <|-- CityExpansionIncident
+Incident o-- Coordinate
+
+Tile o-- Coordinate
+Tile <|-- Farmstead
+class Farmstead {
+    +shed : Boolean
+}
+
+Tile <|-- Village
+class Village {
+    airflow = false
+}
+
+Tile <|-- Meadow
+class Meadow
+
+Tile <|-- Road
+class Road
+
+
+Tile <|-- Plantable
+abstract class Plantable {
+    +maxMoisture : Int
+    +plant : Plant?
+    +sunlightInHours : Int {0 <? sunlightHours < 24}
+    +Moisture : Int
+    +growablePlants : List<PlantType>
+}
+
+class Field
+Plantable <|-- Field
+
+class Plantation
+Plantable <|-- Plantation
+
+class Plant {
+    + type : PlantType
+    +
+}
+
+Plant o-- PlantType
+Plantable o-- Plant
+Farm o-- Machine
+class Farm {
+    id : Int
+    name : String
+    farmsteads : List<Int>
+    fields : List<Int>
+    machines : List<Machine>
+}
+
+class Cloud {
+    id : Int
+    coordinate : Coordinate
+    amount : Int
+    duration : Int
+
+    +canMove() : Boolean
+}
+
+Cloud o-- Coordinate
+
+class Machine {
+    id : Int
+    name : String
+    actions : List<ActionType>
+    duration : Int {0 <? duration < 14}
+    plants : List<PlantType>
+    coordinate : Coordinate
+    available : Boolean
+
+    canPerformAction(action: ActionType, plant: PlantType, tile: Plantable, currentTick: Int) : Boolean
+    performAction(action: ActionType, plant: PlantType, tile: Plantable, currentTick: Int) : Unit
+}
+Machine o-- Coordinate
+Machine o-- ActionType
+Machine o-- PlantType
+
+enum ActionType {
+    SOWING
+    CUTTING
+    MOWING
+    WEEDING
+    IRRIGATING
+    HARVESTING
+}
+
+enum PlantType {
+    POTATO
+    WHEAT
+    OAT
+    APPLE
+    GRAPE
+    ALMOND
+    CHERRY
+}
+
+
+
+
+
+@enduml
