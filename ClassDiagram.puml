@@ -48,31 +48,24 @@ together{
     Plantable o-- PlantableState
     abstract class Plantable {
         state : PlantableState
-        growablePlants : List<PlantType>
+        growablePlant : PlantType
         plant : Plant?
         sunlight :  Int {0 < sunlight}
         maxMoisture : Const Int
         moisture : Int
         lastHarvestedAtTick : Int
-        underCloud : Boolean = false
-        harvestEstimate : Int
 
-        updateHarvestBySunlight() : Unit
-        updateHarvestByMoisture() : Unit
-        updateHarverstByPolination() : Unit
-        updateHarvestByDelay() : Unit
-        harvest(): Int
-        sow(type : PlantType) : Unit
-        weed() : Unit
-        cut() : Unit
-        mow() : Unit
-        irrigate() : Unit
-        decreaseSunlight(hours : Int) : Unit
-        decreaseMoisture(amount : Int) : Unit
-        increaseMoisture(amount : Int) : Unit
-        getSunlightForTick(tick: Int) : Int
-        getRequiredActions(): List<ActionType>
-        applyDrought(): Unit
+        +harvest(): Int
+        +sow() : Unit
+        +weed() : Unit
+        +cut() : Unit
+        +mow() : Unit
+        +irrigate() : Unit
+        +decreaseSunlight(hours : Int) : Unit
+        +adjustMoistureBy(amount : Int) : Unit
+        +setSunlightForTick(sunlightHours : Int) : Unit
+        +getRequiredActions(): List<ActionType>
+        +applyDrought(): Unit
 
     }
     abstract class Plant {
@@ -80,17 +73,34 @@ together{
         +minMoisture : Const Int
         +maxSunlight : Const Int
         +initialHarvest : Const Int
-        +sowedAtTick : Int
+        +harvestEstimate : Int
         +pollinated : Boolean = false
         +pollinationWindow: Int
-
+        +harvestingWindow : List<Int>
+        {abstract} +updateHarvestEstimate(tick : Int) : Unit
+        +checkAndApplySunlightEffects(sunlightHours : Int): Unit
+        +checkAndApplyMoistureEffects(moisture : Int): Unit
+        {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
+        {abstract} -isBlooming() : Boolean
+        +pollinate() : Unit
+        {abstract}+getRequiredActions() : List<ActionType>
+        #requiresHarvesting(tick : Int) : Boolean
      }
 
     Plant <|-- PlantationPlant
     abstract class PlantationPlant {
-         cut : Boolean = false
+         cuttingWindow : List<Int>
+         requiresMowingTicks : List<Int>
+         alreadyCut : Boolean = false
          cutAtTick : Int?
          mowed : Boolean = false
+         +updateHarvestEstimate(tick : Int) : Unit
+         -checkAndApplyMowingEffects(tick : Int) : Unit
+         -checkAndApplyCuttingEffects(tick : Int) : Unit
+         {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
+         +getRequiredActions() : List<ActionType>
+         -requiresCutting(tick : Int) : Boolean
+         -requiresMowing(tick : Int) : Boolean
          }
 
     PlantationPlant <|-- Apple
@@ -123,12 +133,21 @@ together{
 
     Plant <|-- FieldPlant
     abstract class FieldPlant {
+        sowingWindow : List<Int>
         weeded: Boolean
         lastWeededAt : Int
+        +sowedAtTick : Int
+        +getRequiredActions() : List<ActionType>
+        {abstract}-requiresWeeding(tick : Int) : Boolean
+        +updateHarvestEstimate(tick : Int) : Unit
+        {abstract} -checkAndApplyWeedingEffects(tick : Int) : Unit
+        {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
     }
 
     FieldPlant <|-- Potato
     class Potato {
+        sowingWindow : List<Int> = [7,8,9,10]
+        harvestingWindow : List<Int> = [17,18,19,20]
         minMoisture = 500
         maxSunlight = 130
         initialHarvest = 1000000
@@ -160,11 +179,16 @@ together{
 
     Plantable <|-- Field
     class Field {
-        applyDrought(): Unit
+        +sow() : Unit
+        +weed() : Unit
+
+        +applyDrought(): Unit
     }
 
     Plantable <|-- Plantation
     class Plantation {
+        +cut() : Unit
+        +mow() : Unit
         applyDrought(): Unit
     }
 
@@ -177,7 +201,23 @@ IncidentHandler o-- Map
 
 
 class Logger {
-    +logSimStart() : Unit
+    +logParsedAndValidated(filename : String) : Unit
+    +logInvalidFilename(filename: String) : Unit
+    +logSimStart(yearTick : Int) : Unit
+    +logSimEnd(tick : Int) : Unit
+    +logTickStartedInYearTick(currenttick : Int, yeartick : Int) : Unit
+    +logInfoSoilMoisture(amountField : Int, amountPlantation : Int) : Unit
+    +logRain(cloudId: Int, tileId : Int, amount : Int) : Unit
+    +logCloudMoved(cloudId : Int,amountFluid : Int,  fromTileId : Int, toTileId : Int) : Unit
+    +logCloudMoveSunlight(startTileId : Int, amountSunlight : Int) : Unit
+    +logCloudUnion(cloudIDFromTile : Int, cloudIDToTile : Int, newCloudID : Int, newAmount : Int, newDuration : Int) : Unit
+    +logCloudGotStuck(cloudId : Int, tileId : Int) : Unit
+    +logCloudDestroyed(cloudId : Int, tileId : Int) : Unit
+    +logCloudPosition(cloudId : Int, tileId : Int, amountSunlight : Int) : Unit
+    +logFarmStart(farmId : Int) : Unit
+    +logFarmAction(machineId : Int, action : ActionType, tileId : Int, duration : Int) : Unit
+    +logFarmSowing(machineId : Int, type : PlantType) : Unit
+
     ...
 }
 
@@ -250,7 +290,8 @@ class Simulation {
     - harvestHandler : HarvestHandler
     + getCurrentTick() : Int
     +Simulation(simulData : SimulationData, maxTicks : Int): Unit
-    -run(): Unit
+    +run(): Unit
+    -nextTick(): Unit
 
 
 }
@@ -258,8 +299,9 @@ together {
     class EnvironmentHandler {
         - map : Map
         - clouds : List<Cloud>
-
-        +reduceSoilMoisture(tiles: List<Plantables>): Unit
+        - sunlightPerTick : Map<Int, Int>
+        +setSunlightForTick(plantables: List<Plantables>), currentTick : Int) : Unit
+        +reduceSoilMoisture(plantables: List<Plantables>): Unit
         +moveClouds(): Unit
         -rain(): Unit
         -destroyCloud(): Unit
