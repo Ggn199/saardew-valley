@@ -25,7 +25,7 @@ together{
 
 
     }
-    Tile o-- Coordinate
+
     Tile <|-- Farmstead
     class Farmstead {
         shed : Boolean
@@ -55,6 +55,9 @@ together{
         moisture : Int
         lastHarvestedAtTick : Int
 
+        +harbestedAmount : Int (LOOK AT THIS, ADD A MAP TO THE FARM FOR THIS))
+
+        +updateHarvestEstimate(tick : Int) : Unit
         +harvest(): Int
         +sow() : Unit
         +weed() : Unit
@@ -196,7 +199,7 @@ together{
 
 
 EnvironmentHandler o-- Map
-FarmHandler o-- Map
+
 IncidentHandler o-- Map
 
 
@@ -284,14 +287,15 @@ class Simulation {
     - currentTick : Int
     - maxTicks : Int
     - map : Map
+    - farms : List<Farm>
     - environmentHandler : EnvironmentHandler
-    - farmHandler : FarmHandler
     - incidentHandler : IncidentHandler
-    - harvestHandler : HarvestHandler
     + getCurrentTick() : Int
-    +Simulation(simulData : SimulationData, maxTicks : Int): Unit
+    +Simulation(simData : SimulationData, maxTicks : Int): Unit
     +run(): Unit
     -nextTick(): Unit
+    -startFarmPhase() : Unit
+    -updateHarvestEstimates(plantables: List<Plantables>): Unit
 
 
 }
@@ -309,16 +313,7 @@ together {
         -updateTilesUnderClouds(): Unit
 
     }
-    class FarmHandler {
-        -map : Map
-        -farms : List<Farm>
 
-        +farmPhase() : Unit
-
-        -availableMachinesForAction(farm : Farm, action: ActionType) : List<Machine>
-
-    }
-    FarmHandler o-- Farm
 
     class IncidentHandler {
         -map : Map
@@ -328,13 +323,9 @@ together {
     EnvironmentHandler --o Simulation
     EnvironmentHandler o-- Cloud
 
-    class HarvestHandler {
-        + map : Map
-        + handleHarvestEstimationCalculation() : Unit
+
     }
-    }
-    HarvestHandler o-- Map
-    Simulation o-- HarvestHandler
+
 
     Map o-- Tile
     class Map {
@@ -343,17 +334,16 @@ together {
 
         + getTileByCoordinate(coord: Coordinate) : Tile
         + getTileById(id: Int) : Tile
+        + getAdjacentTiles(tile: Tile) : List<Tile>
+        + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
+        + getCoordinatesInRadius(coordinate : Coordinate, radius : Int) : List<Coordinate>
 }
 
-Map o-- Coordinate
+
 
 class Coordinate {
     + x : Int
     + y : Int
-
-    +getAdjacentCoordinates(): List<Coordinate>
-    +getAdjacentCoordinatesInRadius(radius: Int): List<Coordinate>
-    +getCoordinateInDirection(direction: Direction): Coordinate
 }
 
 
@@ -410,7 +400,7 @@ Incident <|-- DroughtIncident
 Incident <|-- BeeHappyIncident
 Incident <|-- BrokenMachineIncident
 Incident <|-- CityExpansionIncident
-Incident o-- Coordinate
+
 
 Farm o-- Machine
 class Farm {
@@ -421,7 +411,26 @@ class Farm {
     plantations : List<Int>
     machines : List<Machine>
 
+    +startFarming() : Unit
+    -startSowing() : Unit
+    -startHarvesting() : Unit
+    -startCutting() : Unit
+    -startIrrigating(plantables: List<Plantables>) : Unit
+    -startWeeding() : Unit
+    -startMowing() : Unit
 
+    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType) : List<Plantable>
+
+    -filterPlantablesThatRequire(action : ActionType, plantables: List<Plantables>) : List<Plantable>
+    -filterPlantablesThatAreOfPlantType(plantType : PlantType, plantables: List<Plantables>) : List<Plantable>
+    -sortPlantablesByAscendingId(plantables: List<Plantables>) : List<Plantable>
+
+    -getSuitableMachinesOrdered(action: ActionType, plantType : PlantType) : List<Machine>
+
+    -filterMachinesThatAreAvailable(machines : List<Machine>) : List<Machine>
+    -filterMachinesThatCanDo(action : ActionType, machines : List<Machine>) : List<Machine>
+    -filterMachinesThatCanWorkWith(plantType : PlantType, machines : List<Machine>) : List<Machine>
+    -sortMachinesByAscendingId(machines : List<Machine>) : List<Machine>
 }
 
 
@@ -429,7 +438,8 @@ class Farm {
 Simulation o-- IncidentHandler
 IncidentHandler o-- Incident
 
-Simulation o-- FarmHandler
+Machine -.-> OperationResult : returns
+Farm -.-> OperationResult : reads
 
 class Cloud {
     id : Int
@@ -441,7 +451,12 @@ class Cloud {
     +move() : Unit
 }
 
-Cloud o-- Coordinate
+
+
+enum OperationResult {
+    DID_NOTHING
+    DID_ACTION
+}
 
 class Machine {
     id : Int
@@ -449,22 +464,24 @@ class Machine {
     actions : List<ActionType>
     duration : Const Int {0 <? duration < 14}
     plants : List<PlantType>
-    homeFarmstead : Int
+    homeFarmstead : Farmstead
     coordinate : Coordinate
     available : Boolean
     dayCounter : Int = 0
+    broken : Boolean = false
 
-    'canPerformAction(action: ActionType, plant: PlantType, tile: Plantable, currentTick: Int) : Boolean
-    +runMachine(map : Map, tiles: List<Plantable>, currentTick: Int) : Unit
+     +runMachine(map : Map, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : OperationResult
+    -canReach(map : Map, targetPlantable : Plantable) : Boolean
     -moveTo(tile : Tile) : Unit
-    -performAction(action: ActionType, plant: PlantType) : Unit
+
+    -doAction(action: ActionType) : Unit
     -getNextTileInRange(currenttile: Plantable) : Tile
-    -plantTypeDecider(currentTick : Int, tile: Plantable) : PlantType
-    -IsBroken() : Boolean
+    -isBroken() : Boolean
+    +isAvailable() : Boolean
     -canContinue() : Boolean
 
 }
-Machine o-- Coordinate
+Machine o-- Farmstead
 Machine o-- ActionType
 Machine o-- PlantType
 
