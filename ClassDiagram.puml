@@ -19,6 +19,7 @@ enum PlantableState {
 together{
     abstract class Tile {
         id: Int
+        type: TileType
         coordinates : Coordinate
         direction: Direction
         airflow: Boolean
@@ -26,21 +27,14 @@ together{
 
     }
 
-    Tile <|-- Farmstead
-    class Farmstead {
-        shed : Boolean
+    enum TileType {
+        FIELD
+        PLANTATION
+        FARMSTEAD
+        VILLAGE
+        MEADOW
+        ROAD
     }
-
-    Tile <|-- Village
-    class Village {
-        airflow : Const Boolean = false
-    }
-
-    Tile <|-- Meadow
-    class Meadow
-
-    Tile <|-- Road
-    class Road
 
 
     Tile <|-- Plantable
@@ -123,14 +117,17 @@ together{
 
     Plantable <|-- Field
     class Field {
+        -type : TileType = FIELD
+
         +sow() : Unit
         +weed() : Unit
-
         +applyDrought(): Unit
     }
 
     Plantable <|-- Plantation
     class Plantation {
+        -type : TileType = PLANTATION
+
         +cut() : Unit
         +mow() : Unit
         applyDrought(): Unit
@@ -424,7 +421,7 @@ class Machine {
     -canContinue() : Boolean
 
 }
-Machine o-- Farmstead
+
 Machine o-- ActionType
 Machine o-- PlantType
 
