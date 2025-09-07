@@ -33,7 +33,7 @@ together{
 
     Tile <|-- Village
     class Village {
-        airflow = false
+        airflow : Const Boolean = false
     }
 
     Tile <|-- Meadow
@@ -50,12 +50,12 @@ together{
         state : PlantableState
         growablePlant : PlantType
         plant : Plant?
-        sunlight :  Int {0 < sunlight}
-        maxMoisture : Const Int
-        moisture : Int
-        lastHarvestedAtTick : Int
+        sunlight :  Int? {0 < sunlight} = NULL
+        moistureCapacity : Const Int
+        moisture : Int = moistureCapacity
+        lastHarvestedAtTick : Int? = NULL
 
-        +harbestedAmount : Int (LOOK AT THIS, ADD A MAP TO THE FARM FOR THIS))
+        +harvestedAmount : Int = 0 (LOOK AT THIS, ADD A MAP TO THE FARM FOR THIS)
 
         +updateHarvestEstimate(tick : Int) : Unit
         +harvest(): Int
@@ -122,9 +122,9 @@ together{
 
     PlantationPlant <|-- Cherry
     class Cherry {
-        minMoisture = 500
-        maxSunlight = 130
-        initialHarvest = 1000000
+        minMoisture : Const Int = 500
+        maxSunlight : Const Int = 130
+        initialHarvest : Const Int = 1000000
     }
 
     PlantationPlant <|-- Grape
@@ -226,7 +226,7 @@ class Logger {
 
 together {
     class Parser {
-        +simData : SimulationData
+        '+simData : SimulationData
         +parse(filenames: List<String>) : SimulationData
         -parseMap(jsonString: String) : Unit
         -parseFarms(jsonString: String) : Unit
@@ -234,7 +234,7 @@ together {
     }
 
     class MapParser {
-        +simData : SimulationData
+        '+simData : SimulationData
         +parse(jsonString: String) : Unit
         -parseTiles(Tiles: JSONArray) : Unit
         -validateAndCreateTile(tile: JSONObject) : Tile
@@ -244,7 +244,7 @@ together {
     }
 
     class FarmParser {
-        +simData : SimulationData
+        '+simData : SimulationData
         +parse(jsonString: String) : Unit
         -parseFarms(Farms: JSONArray) : Unit
         -validateAndCreateFarm(farm: JSONObject) : Farm
@@ -253,7 +253,7 @@ together {
     }
 
     class ScenarioParser {
-        +simData : SimulationData
+        '+simData : SimulationData
         +parse(jsonString: String) : Unit
         -parseClouds(Clouds: JSONArray) : Unit
         -validateAndCreateCloud(cloud: JSONObject) : Cloud
@@ -268,10 +268,12 @@ together {
 
 
     class SimulationData {
-        + map : Map
+        + map : Map?
         + farms : List<Farm>
         + clouds : List<Cloud>
         + incidents : List<Incident>
+
+        +SimulationData() : Unit
     }
     Parser o-- SimulationData
     MapParser o-- SimulationData
@@ -284,28 +286,33 @@ together {
 Simulation o-- Map
 'Simulation o-- Cloud
 class Simulation {
-    - currentTick : Int
+    - currentTick : Int = 0
+    - yearTick : Int
     - maxTicks : Int
     - map : Map
     - farms : List<Farm>
     - environmentHandler : EnvironmentHandler
     - incidentHandler : IncidentHandler
     + getCurrentTick() : Int
-    +Simulation(simData : SimulationData, maxTicks : Int): Unit
+    +Simulation(simData : SimulationData, maxTicks : Int, envHandler : EnvironmentHandler, incHandler : IncidentHandler): Unit
     +run(): Unit
-    -nextTick(): Unit
+    -canTick(): Boolean
+    -startTick(): Unit
     -startFarmPhase() : Unit
     -updateHarvestEstimates(plantables: List<Plantables>): Unit
 
 
 }
+
+Simulation o-- Farm
+
 together {
     class EnvironmentHandler {
         - map : Map
         - clouds : List<Cloud>
         - sunlightPerTick : Map<Int, Int>
-        +setSunlightForTick(plantables: List<Plantables>), currentTick : Int) : Unit
-        +reduceSoilMoisture(plantables: List<Plantables>): Unit
+        +setSunlightForTick(currentTick : Int) : Unit
+        +reduceSoilMoisture(): Unit
         +moveClouds(): Unit
         -rain(): Unit
         -destroyCloud(): Unit
@@ -332,11 +339,14 @@ together {
         + tiles : List<Tile>
         + tileCoordinates : Map<Coordinate, Tile>
 
+        + getTileIdByCoordinate(coord: Coordinate) : Int
         + getTileByCoordinate(coord: Coordinate) : Tile
         + getTileById(id: Int) : Tile
+        + getCoordinateByTileId(id : Int) : Coordinate
+        + getTileIdInDirection(tileId: Int, direction: Direction) : Int?
         + getAdjacentTiles(tile: Tile) : List<Tile>
         + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
-        + getCoordinatesInRadius(coordinate : Coordinate, radius : Int) : List<Coordinate>
+        + getTileIdsInRadius(tileId : Int, radius : Int) : List<Int>
 }
 
 
@@ -367,7 +377,7 @@ together{
         + id : Int
         + tick : Int
         + duration : Int
-        + location : Coordinate
+        + location : Int
         + execute(map: Map) : Unit
     }
 
@@ -412,25 +422,19 @@ class Farm {
     machines : List<Machine>
 
     +startFarming() : Unit
-    -startSowing() : Unit
-    -startHarvesting() : Unit
-    -startCutting() : Unit
-    -startIrrigating(plantables: List<Plantables>) : Unit
-    -startWeeding() : Unit
-    -startMowing() : Unit
-
-    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType) : List<Plantable>
+    -startOperation(action : ActionType,plantables: List<Plantables>) : Unit
+    -findBestActionThatRemainingMachinesCanDo() : ActionType?
+    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType) : MutableMap<PlantType, List<Plantable>>
 
     -filterPlantablesThatRequire(action : ActionType, plantables: List<Plantables>) : List<Plantable>
     -filterPlantablesThatAreOfPlantType(plantType : PlantType, plantables: List<Plantables>) : List<Plantable>
     -sortPlantablesByAscendingId(plantables: List<Plantables>) : List<Plantable>
 
-    -getSuitableMachinesOrdered(action: ActionType, plantType : PlantType) : List<Machine>
+    -getSuitableMachinesOrdered(action: ActionType) : MutableMap<PlantType, MutableListOf<Machine>>
 
-    -filterMachinesThatAreAvailable(machines : List<Machine>) : List<Machine>
-    -filterMachinesThatCanDo(action : ActionType, machines : List<Machine>) : List<Machine>
+    -filterForAvailableMachinesThatCanDo(action : ActionType, machines : List<Machine>) : List<Machine>
     -filterMachinesThatCanWorkWith(plantType : PlantType, machines : List<Machine>) : List<Machine>
-    -sortMachinesByAscendingId(machines : List<Machine>) : List<Machine>
+    -sortMachinesByDurationAndAscendingId(machines : List<Machine>) : List<Machine>
 }
 
 
@@ -438,25 +442,19 @@ class Farm {
 Simulation o-- IncidentHandler
 IncidentHandler o-- Incident
 
-Machine -.-> OperationResult : returns
-Farm -.-> OperationResult : reads
 
 class Cloud {
     id : Int
-    coordinate : Coordinate
+    location : Int
     amount : Int
     duration : Int
 
-    +canMove() : Boolean
-    +move() : Unit
+    +moveTo(targetTileId : Int) : Unit
 }
 
 
 
-enum OperationResult {
-    DID_NOTHING
-    DID_ACTION
-}
+
 
 class Machine {
     id : Int
@@ -464,18 +462,18 @@ class Machine {
     actions : List<ActionType>
     duration : Const Int {0 <? duration < 14}
     plants : List<PlantType>
-    homeFarmstead : Farmstead
-    coordinate : Coordinate
-    available : Boolean
+    homeFarmsteadTileId : Int
+    locatedTileId : Int
+    used : Boolean = False
     dayCounter : Int = 0
-    broken : Boolean = false
+    brokenTicksLeft : Int = 0
 
-     +runMachine(map : Map, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : OperationResult
+     +runMachine(map : Map, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
     -canReach(map : Map, targetPlantable : Plantable) : Boolean
     -moveTo(tile : Tile) : Unit
 
     -doAction(action: ActionType) : Unit
-    -getNextTileInRange(currenttile: Plantable) : Tile
+    -getNextTileInRange() : Tile?
     -isBroken() : Boolean
     +isAvailable() : Boolean
     -canContinue() : Boolean
