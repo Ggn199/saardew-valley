@@ -106,34 +106,6 @@ together{
          -requiresMowing(tick : Int) : Boolean
          }
 
-    PlantationPlant <|-- Apple
-    class Apple {
-        minMoisture = 100
-        maxSunlight = 50
-        initialHarvest = 1700000
-    }
-
-    PlantationPlant <|-- Almond
-    class Almond {
-        minMoisture = 400
-        maxSunlight = 130
-        initialHarvest = 800000
-    }
-
-    PlantationPlant <|-- Cherry
-    class Cherry {
-        minMoisture : Const Int = 500
-        maxSunlight : Const Int = 130
-        initialHarvest : Const Int = 1000000
-    }
-
-    PlantationPlant <|-- Grape
-    class Grape {
-        minMoisture = 250
-        maxSunlight = 150
-        initialHarvest = 1200000
-    }
-
     Plant <|-- FieldPlant
     abstract class FieldPlant {
         sowingWindow : List<Int>
@@ -145,37 +117,6 @@ together{
         +updateHarvestEstimate(tick : Int) : Unit
         {abstract} -checkAndApplyWeedingEffects(tick : Int) : Unit
         {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
-    }
-
-    FieldPlant <|-- Potato
-    class Potato {
-        sowingWindow : List<Int> = [7,8,9,10]
-        harvestingWindow : List<Int> = [17,18,19,20]
-        minMoisture = 500
-        maxSunlight = 130
-        initialHarvest = 1000000
-    }
-
-    FieldPlant <|-- Oat
-    class Oat {
-        minMoisture = 300
-        maxSunlight = 90
-        initialHarvest = 1200000
-    }
-
-    FieldPlant <|-- Pumpkin
-    class Pumpkin {
-        minMoisture = 600
-        maxSunlight = 120
-        initialHarvest = 500000
-    }
-
-    FieldPlant <|-- Wheat
-    class Wheat {
-        minMoisture = 450
-        maxSunlight = 90
-
-        initialHarvest = 1500000
     }
 
 
@@ -338,6 +279,9 @@ together {
     class Map {
         + tiles : List<Tile>
         + tileCoordinates : Map<Coordinate, Tile>
+        + initialHarvestOf: Map<PlantType, Int>
+        + minMoistureOf: Map<PlantType, Int>
+        + maxSunLightOf: Map<PlantType, Int>
 
         + getTileIdByCoordinate(coord: Coordinate) : Int
         + getTileByCoordinate(coord: Coordinate) : Tile
@@ -347,6 +291,7 @@ together {
         + getAdjacentTiles(tile: Tile) : List<Tile>
         + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
         + getTileIdsInRadius(tileId : Int, radius : Int) : List<Int>
+
 }
 
 
@@ -496,6 +441,8 @@ enum PlantType {
     POTATO
     WHEAT
     OAT
+    PUMPKIN
+
     APPLE
     GRAPE
     ALMOND
