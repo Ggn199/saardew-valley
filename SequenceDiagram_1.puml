@@ -41,7 +41,7 @@ loop for tile : JSONObject in tiles
     MapParser --> MapParser: APPLE : String
     deactivate MapParser
     create Apple
-    MapParser -> Apple : Apple()
+    MapParser -> Apple : PlantationPlant(APPLE)
     activate Apple
     Apple --> MapParser: apple
     deactivate Apple

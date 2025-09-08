@@ -1,0 +1,39 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+scale 350 width
+[*] --> ParsingStarted : parse(filenames : List<String>)
+ParsingStarted --> MapParsed: parseMap(filenames : JSONString)
+ParsingStarted --> [*] : Parsing Failed
+MapParsed --> FarmsParsed : parseFarm(filenames : List<String>)
+MapParsed --> [*] : Parsing Failed
+FarmsParsed --> ScenarioParsed : parseScenario(filenames : List<String>)
+FarmsParsed --> [*] : Parsing Failed
+ScenarioParsed --> SimulationDataCreated : SimulationData(map : Map, farms : List<Farm>, incidents : List<Incident>, clouds : List<Cloud>)
+SimulationDataCreated --> EnvironmentHandlerCreated : EnvironmentHandler(simData : SimulationData, sunlightPerTick : Map<Int, Int>)
+EnvironmentHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : SimulationData)
+IncidentHandlerCreated -> SimulationCreated : Simulation(simdata : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
+SimulationCreated --> SimulationRunning : run()
+SimulationRunning --> SimulationCanRun : canTick() [true]
+SimulationRunning --> [*] : canTick() [false]
+SimulationCanRun --> SimulationRunning : startTick()
+SimulationRunning --> SunlightsUpdated : setSunlightForTick()
+SunlightsUpdated --> SimulationFirstPhase : reduceSoilMoisture()
+SimulationFirstPhase --> SimulationSecondPhase : moveClouds()
+SimulationSecondPhase --> SimulationSecondPhase : move()
+SimulationSecondPhase --> SimulationThirdPhase : startFarmPhase()
+SimulationThirdPhase --> SimulationThirdPhase : startFarming()
+SimulationThirdPhase --> SimulationFourthPhase : handleIncidents()
+SimulationFourthPhase --> SimulationFifthPhase : updateHarvestEstimates(plantables : List<Plantable>)
+SimulationFifthPhase --> SimulationRunning : canTick()
+
+
+
+
+
+
+
+
+
+
+@enduml
