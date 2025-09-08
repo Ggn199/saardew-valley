@@ -34,6 +34,7 @@ together{
         VILLAGE
         MEADOW
         ROAD
+        FOREST
     }
 
 
@@ -350,6 +351,12 @@ together{
     class CityExpansionIncident {
         + execute(map: TileMap) : Unit
     }
+
+    class AnimalAttackIncident {
+        +radius : Int
+
+        + execute(map: TileMap) : Unit
+        }
 }
 
 Incident <|-- CloudCreationIncident
