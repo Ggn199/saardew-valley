@@ -279,7 +279,8 @@ together {
     TileMap o-- Tile
     class TileMap {
         + tiles : List<Tile>
-        + tileCoordinates : Map<Coordinate, Tile>
+        + coordinateToTile : Map<Coordinate, Tile>
+        + idToTile : Map<Int, Tile>
         + initialHarvestOf: Map<PlantType, Int>
         + minMoistureOf: Map<PlantType, Int>
         + maxSunLightOf: Map<PlantType, Int>
