@@ -17,7 +17,7 @@ enum PlantableState {
     DEAD
 }
 together{
-    abstract class Tile {
+    class Tile {
         id: Int
         type: TileType
         coordinates : Coordinate
@@ -85,7 +85,7 @@ together{
      }
 
     Plant <|-- PlantationPlant
-    abstract class PlantationPlant {
+    class PlantationPlant {
          cuttingWindow : List<Int>
          requiresMowingTicks : List<Int>
          alreadyCut : Boolean = false
@@ -101,7 +101,7 @@ together{
          }
 
     Plant <|-- FieldPlant
-    abstract class FieldPlant {
+    class FieldPlant {
         sowingWindow : List<Int>
         weeded: Boolean
         lastWeededAt : Int
