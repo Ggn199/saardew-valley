@@ -21,12 +21,12 @@ together{
         id: Int
         type: TileType
         coordinates : Coordinate
-        direction: Direction
+        direction: Direction?
         airflow: Boolean
 
 
     }
-
+    Tile o-- TileType
     enum TileType {
         FIELD
         PLANTATION
@@ -249,13 +249,15 @@ together {
         - map : Map
         - clouds : List<Cloud>
         - sunlightPerTick : Map<Int, Int>
-        +setSunlightForTick(currentTick : Int) : Unit
-        +reduceSoilMoisture(): Unit
-        +moveClouds(): Unit
-        -rain(): Unit
-        -destroyCloud(): Unit
-        -mergeClouds(c1: Cloud, c2: Cloud): Cloud
-        -updateTilesUnderClouds(): Unit
+
+        + EnvironmentHandler(simData: SimulationData, sunlightPerTick: Map<Int, Int>) : Unit
+        + setSunlightForTick(currentTick : Int) : Unit
+        + reduceSoilMoisture(): Unit
+        + moveClouds(): Unit
+        - rain(): Unit
+        - destroyCloud(): Unit
+        - mergeClouds(c1: Cloud, c2: Cloud): Cloud
+        - updateTilesUnderClouds(): Unit
 
     }
 
@@ -263,6 +265,8 @@ together {
     class IncidentHandler {
         -map : Map
         -incidents : List<Incident>
+
+        +IncidentHandler(simData: SimulationData) : Unit
         +handleIncidents() : Unit
     }
     EnvironmentHandler --o Simulation
