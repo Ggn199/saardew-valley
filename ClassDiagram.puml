@@ -136,9 +136,9 @@ together{
 }
 
 
-EnvironmentHandler o-- Map
+EnvironmentHandler o-- TileMap
 
-IncidentHandler o-- Map
+IncidentHandler o-- TileMap
 
 
 class Logger {
@@ -206,7 +206,7 @@ together {
 
 
     class SimulationData {
-        + map : Map?
+        + map : TileMap?
         + farms : List<Farm>
         + clouds : List<Cloud>
         + incidents : List<Incident>
@@ -221,13 +221,13 @@ together {
 
 
 
-Simulation o-- Map
+Simulation o-- TileMap
 'Simulation o-- Cloud
 class Simulation {
     - currentTick : Int = 0
     - yearTick : Int
     - maxTicks : Int
-    - map : Map
+    - map : TileMap
     - farms : List<Farm>
     - environmentHandler : EnvironmentHandler
     - incidentHandler : IncidentHandler
@@ -246,7 +246,7 @@ Simulation o-- Farm
 
 together {
     class EnvironmentHandler {
-        - map : Map
+        - map : TileMap
         - clouds : List<Cloud>
         - sunlightPerTick : Map<Int, Int>
 
@@ -263,7 +263,7 @@ together {
 
 
     class IncidentHandler {
-        -map : Map
+        -map : TileMap
         -incidents : List<Incident>
 
         +IncidentHandler(simData: SimulationData) : Unit
@@ -276,8 +276,8 @@ together {
     }
 
 
-    Map o-- Tile
-    class Map {
+    TileMap o-- Tile
+    class TileMap {
         + tiles : List<Tile>
         + tileCoordinates : Map<Coordinate, Tile>
         + initialHarvestOf: Map<PlantType, Int>
@@ -324,30 +324,30 @@ together{
         + tick : Int
         + duration : Int
         + location : Int
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 
     class CloudCreationIncident {
         + amount : Int
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 
     class DroughtIncident {
         +radius : Int
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 
     class BeeHappyIncident {
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 
     class BrokenMachineIncident {
         + machineId : Int
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 
     class CityExpansionIncident {
-        + execute(map: Map) : Unit
+        + execute(map: TileMap) : Unit
     }
 }
 
@@ -414,8 +414,8 @@ class Machine {
     dayCounter : Int = 0
     brokenTicksLeft : Int = 0
 
-     +runMachine(map : Map, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
-    -canReach(map : Map, targetPlantable : Plantable) : Boolean
+     +runMachine(map : TileMap, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
+    -canReach(map : TileMap, targetPlantable : Plantable) : Boolean
     -moveTo(tile : Tile) : Unit
 
     -doAction(action: ActionType) : Unit
