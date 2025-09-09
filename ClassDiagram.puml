@@ -5,7 +5,8 @@ skinparam linetype ortho
 
 class Main {
     + main(args: Array<String>) : Unit
-    - simulation(map: String, farms : String,scenario: String, ticks: Int) : Unit
+    - validateArgs(args) : Boolean
+    - simulation(map: String, farms : String,scenario: String, maxTicks: Int, log_level: String, out: String) : Unit
 }
 
 Simulation <-.- Main : calls
@@ -42,13 +43,13 @@ together{
     Plantable o-- Plant
     Plantable o-- PlantableState
     abstract class Plantable {
-        state : PlantableState
-        growablePlant : PlantType
-        plant : Plant?
-        sunlight :  Int? {0 < sunlight} = NULL
-        moistureCapacity : Const Int
-        moisture : Int = moistureCapacity
-        lastHarvestedAtTick : Int? = NULL
+        -state : PlantableState
+        -growablePlant : PlantType
+        -plant : Plant?
+        -sunlight :  Int? {0 < sunlight} = NULL
+        -moistureCapacity : Const Int
+        -moisture : Int = moistureCapacity
+        -lastHarvestedAtTick : Int? = NULL
 
         +harvestedAmount : Int = 0
 
@@ -68,30 +69,28 @@ together{
     }
     abstract class Plant {
         +plantType : PlantType
-        +minMoisture : Const Int
-        +maxSunlight : Const Int
-        +initialHarvest : Const Int
+
         +harvestEstimate : Int
         +pollinated : Boolean = false
         +pollinationWindow: Int
-        +harvestingWindow : List<Int>
-        {abstract} +updateHarvestEstimate(tick : Int) : Unit
+
+        +updateHarvestEstimate(tick : Int) : Unit
         +checkAndApplySunlightEffects(sunlightHours : Int): Unit
         +checkAndApplyMoistureEffects(moisture : Int): Unit
-        {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
-        {abstract} -isBlooming() : Boolean
+        -checkAndApplyHarvestingEffects(tick : Int) : Unit
+
+        -isBlooming() : Boolean
         +pollinate() : Unit
-        {abstract}+getRequiredActions() : List<ActionType>
+        +getRequiredActions() : List<ActionType>
         #requiresHarvesting(tick : Int) : Boolean
      }
 
     Plant <|-- PlantationPlant
     class PlantationPlant {
-         cuttingWindow : List<Int>
-         requiresMowingTicks : List<Int>
-         alreadyCut : Boolean = false
-         cutAtTick : Int?
-         mowed : Boolean = false
+         -alreadyCut : Boolean = false
+         -cutAtTick : Int?
+         -mowed : Boolean = false
+
          +updateHarvestEstimate(tick : Int) : Unit
          -checkAndApplyMowingEffects(tick : Int) : Unit
          -checkAndApplyCuttingEffects(tick : Int) : Unit
@@ -103,13 +102,13 @@ together{
 
     Plant <|-- FieldPlant
     class FieldPlant {
-        sowingWindow : List<Int>
-        weeded: Boolean
-        lastWeededAt : Int
-        +sowedAtTick : Int
+        -weeded: Boolean
+        -lastWeededAt : Int
+        -sowedAtTick : Int
+
         +getRequiredActions() : List<ActionType>
-        {abstract}-requiresWeeding(tick : Int) : Boolean
         +updateHarvestEstimate(tick : Int) : Unit
+        -requiresWeeding(tick : Int) : Unit
         {abstract} -checkAndApplyWeedingEffects(tick : Int) : Unit
         {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
     }
@@ -141,13 +140,24 @@ EnvironmentHandler o-- TileMap
 
 IncidentHandler o-- TileMap
 
+enum LOG_LEVEL {
+    DEBUG = 2,
+    INFO = 1,
+    IMPORTANT = 0
+}
 
-class Logger {
+Logger o-- LOG_LEVEL
+
+object Logger {
+    -out : String = "stdout"
+    -logLevel : LOG_LEVEL
+
+    -log(messageLogLevel : LOG_LEVEL, message : String) : Unit
     +logParsedAndValidated(filename : String) : Unit
     +logInvalidFilename(filename: String) : Unit
     +logSimStart(yearTick : Int) : Unit
     +logSimEnd(tick : Int) : Unit
-    +logTickStartedInYearTick(currenttick : Int, yeartick : Int) : Unit
+    +logTickStartedInYearTick(currentTick : Int, yeartick : Int) : Unit
     +logInfoSoilMoisture(amountField : Int, amountPlantation : Int) : Unit
     +logRain(cloudId: Int, tileId : Int, amount : Int) : Unit
     +logCloudMoved(cloudId : Int,amountFluid : Int,  fromTileId : Int, toTileId : Int) : Unit
@@ -160,8 +170,45 @@ class Logger {
     +logFarmAction(machineId : Int, action : ActionType, tileId : Int, duration : Int) : Unit
     +logFarmSowing(machineId : Int, type : PlantType) : Unit
 
-    ...
+
 }
+
+enum FieldPlantType{
+    -sowingWindow : List<Int>
+    -harvestingWindow : List<Int>
+    -minMoisture : Int
+    -maxSunlight : Int
+    -initialHarvestEstimate : Int
+    -weedingTicks : List<Int>?
+    -weedingStep : Int?
+    -bloomingTicksAfterSowing : List<Int>?
+
+
+    POTATO([7,8,9,10], [17,18,19,20], 500, 130, 1'000'000, NULL, 2, []])
+    WHEAT()
+    OAT()
+    PUMPKIN()
+}
+
+PlantationPlant o-- PlantationPlantType
+
+enum PlantationPlantType{
+    -harvestingWindow : List<Int>
+    -minMoisture : Int
+    -maxSunlight : Int
+    -initialHarvestEstimate : Int
+    -cuttingWindow : List<Int>
+    -mowingWindow : List<Int>
+    -bloomingYearTicks : List<Int>?
+
+    APPLE([...], [...], ..., ..., ..., [11,17])
+    GRAPE([...], [...], ..., ..., ..., [7,13])
+    ALMOND([...], [...], ..., ..., ..., [11,17])
+    CHERRY([...], [...], ..., ..., ..., [11])
+}
+
+
+FieldPlant o-- FieldPlantType
 
 together {
     class Parser {
@@ -282,9 +329,7 @@ together {
         + tiles : List<Tile>
         + coordinateToTile : Map<Coordinate, Tile>
         + idToTile : Map<Int, Tile>
-        + initialHarvestOf: Map<PlantType, Int>
-        + minMoistureOf: Map<PlantType, Int>
-        + maxSunLightOf: Map<PlantType, Int>
+
 
         + getTileIdByCoordinate(coord: Coordinate) : Int
         + getTileByCoordinate(coord: Coordinate) : Tile
@@ -330,6 +375,7 @@ together{
     }
 
     class CloudCreationIncident {
+        + radius : Int
         + amount : Int
         + execute(map: TileMap) : Unit
     }
@@ -340,6 +386,7 @@ together{
     }
 
     class BeeHappyIncident {
+        - effect : Int
         + execute(map: TileMap) : Unit
     }
 
@@ -358,6 +405,9 @@ together{
         + execute(map: TileMap) : Unit
         }
 }
+
+Incident <|-- AnimalAttackIncident
+
 
 Incident <|-- CloudCreationIncident
 Incident <|-- DroughtIncident
