@@ -482,7 +482,7 @@ class Cloud {
     location : Int
     amount : Int
     duration : Int
-    maxCloudId : Int
+    {static} maxCloudId : Int
 
 
 }
