@@ -44,7 +44,7 @@ together{
     Plantable o-- PlantableState
     abstract class Plantable {
         -state : PlantableState
-        -growablePlant : PlantType
+
         -plant : Plant?
         -sunlight :  Int? {0 < sunlight} = NULL
         -moistureCapacity : Const Int
@@ -91,6 +91,7 @@ together{
          -cutAtTick : Int?
          -mowed : Boolean = false
 
+
          +updateHarvestEstimate(tick : Int) : Unit
          -checkAndApplyMowingEffects(tick : Int) : Unit
          -checkAndApplyCuttingEffects(tick : Int) : Unit
@@ -118,7 +119,7 @@ together{
     Plantable <|-- Field
     class Field {
         -type : TileType = FIELD
-
+        -possiblePlantTypes : List<FieldPlantType>
         +sow() : Unit
         +weed() : Unit
         +applyDrought(): Unit
@@ -127,6 +128,7 @@ together{
     Plantable <|-- Plantation
     class Plantation {
         -type : TileType = PLANTATION
+        -growablePlant : PlantationPlantType
 
         +cut() : Unit
         +mow() : Unit
@@ -173,12 +175,19 @@ object Logger {
 
 }
 
+interface PlantType{
+        -harvestingWindow : List<Int>
+        -minMoisture : Int
+        -maxSunlight : Int
+        -initialHarvestEstimate : Int
+}
+
+FieldPlantType -.-> PlantType : implements
+PlantationPlantType -.-> PlantType : implements
+
 enum FieldPlantType{
     -sowingWindow : List<Int>
-    -harvestingWindow : List<Int>
-    -minMoisture : Int
-    -maxSunlight : Int
-    -initialHarvestEstimate : Int
+
     -weedingTicks : List<Int>?
     -weedingStep : Int?
     -bloomingTicksAfterSowing : List<Int>?
@@ -193,10 +202,6 @@ enum FieldPlantType{
 PlantationPlant o-- PlantationPlantType
 
 enum PlantationPlantType{
-    -harvestingWindow : List<Int>
-    -minMoisture : Int
-    -maxSunlight : Int
-    -initialHarvestEstimate : Int
     -cuttingWindow : List<Int>
     -mowingWindow : List<Int>
     -bloomingYearTicks : List<Int>?
@@ -214,9 +219,12 @@ together {
     class Parser {
         '+simData : SimulationData
         +parse(filenames: List<String>) : SimulationData
+        -crossValidationTilesAndFarms()
+
         -parseMap(jsonString: String) : Unit
         -parseFarms(jsonString: String) : Unit
         -parseScenario(jsonString: String) : Unit
+
     }
 
     class MapParser {
@@ -276,7 +284,7 @@ class Simulation {
     - yearTick : Int
     - maxTicks : Int
     - map : TileMap
-    - farms : List<Farm>
+    - farmHandler : FarmHandler
     - environmentHandler : EnvironmentHandler
     - incidentHandler : IncidentHandler
     + getCurrentTick() : Int
@@ -290,7 +298,6 @@ class Simulation {
 
 }
 
-Simulation o-- Farm
 
 together {
     class EnvironmentHandler {
@@ -417,16 +424,15 @@ Incident <|-- CityExpansionIncident
 
 
 Farm o-- Machine
-class Farm {
-    id : Int
-    name : String
-    farmsteads : List<Int>
-    fields : List<Int>
-    plantations : List<Int>
-    machines : List<Machine>
+Simulation o-- FarmHandler
+FarmHandler o-- Farm
 
-    +startFarming() : Unit
-    -startOperation(action : ActionType,plantables: List<Plantables>) : Unit
+class FarmHandler {
+    -farms : List<Farm>
+    -machineController : MachineController
+    +startFarmPhase() : Unit
+    -startFarming(farm : Farm) : Unit
+    -startOperation(action : ActionType,plantables: List<Plantables>, sowingPlan : SowingPlan) : Unit
     -findBestActionThatRemainingMachinesCanDo() : ActionType?
     -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType) : MutableMap<PlantType, List<Plantable>>
 
@@ -439,6 +445,28 @@ class Farm {
     -filterForAvailableMachinesThatCanDo(action : ActionType, machines : List<Machine>) : List<Machine>
     -filterMachinesThatCanWorkWith(plantType : PlantType, machines : List<Machine>) : List<Machine>
     -sortMachinesByDurationAndAscendingId(machines : List<Machine>) : List<Machine>
+
+}
+
+class Farm {
+    id : Int
+    name : String
+    farmsteads : List<Int>
+    fields : List<Int>
+    plantations : List<Int>
+    machines : List<Machine>
+    sowingPlans : List<SowingPlan>
+}
+
+Farm o-- SowingPlan
+
+class SowingPlan {
+    id : Int
+    tick : Int
+    fieldPlantType : FieldPlantType
+    fields : List<Field>?
+    location : Int?
+    radius : Int?
 }
 
 
@@ -456,8 +484,19 @@ class Cloud {
     +moveTo(targetTileId : Int) : Unit
 }
 
+FarmHandler o-- MachineController
 
+class MachineController {
+    +runMachine(machine : Machine ,map : TileMap, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
+    -canReach(machine : Machine, map : TileMap, targetPlantable : Plantable) : Boolean
+    -moveTo(tile : Tile) : Unit
 
+    -doAction(action: ActionType) : Unit
+    -getNextTileInRange() : Tile?
+    -isBroken() : Boolean
+    +isAvailable() : Boolean
+    -canContinue() : Boolean
+}
 
 
 class Machine {
@@ -471,16 +510,6 @@ class Machine {
     used : Boolean = False
     dayCounter : Int = 0
     brokenTicksLeft : Int = 0
-
-     +runMachine(map : TileMap, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
-    -canReach(map : TileMap, targetPlantable : Plantable) : Boolean
-    -moveTo(tile : Tile) : Unit
-
-    -doAction(action: ActionType) : Unit
-    -getNextTileInRange() : Tile?
-    -isBroken() : Boolean
-    +isAvailable() : Boolean
-    -canContinue() : Boolean
 
 }
 
@@ -496,17 +525,7 @@ enum ActionType {
     HARVESTING
 }
 
-enum PlantType {
-    POTATO
-    WHEAT
-    OAT
-    PUMPKIN
 
-    APPLE
-    GRAPE
-    ALMOND
-    CHERRY
-}
 
 
 
