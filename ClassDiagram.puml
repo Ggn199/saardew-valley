@@ -51,18 +51,9 @@ together{
         -moisture : Int = moistureCapacity
         -lastHarvestedAtTick : Int? = NULL
 
-        +harvestedAmount : Int = 0
+        -harvestedAmount : Int = 0
 
-        +updateHarvestEstimate(tick : Int) : Unit
-        +harvest(): Int
-        +sow() : Unit
-        +weed() : Unit
-        +cut() : Unit
-        +mow() : Unit
-        +irrigate() : Unit
-        +decreaseSunlight(hours : Int) : Unit
-        +adjustMoistureBy(amount : Int) : Unit
-        +setSunlightForTick(sunlightHours : Int) : Unit
+
         +getRequiredActions(): List<ActionType>
         +applyDrought(): Unit
 
@@ -71,48 +62,33 @@ together{
         +plantType : PlantType
 
         +harvestEstimate : Int
-        +pollinated : Boolean = false
-        +pollinationWindow: Int
+        +pollinatedEffects : List<Int>?
+        +animalEffects : List<Int>?
 
-        +updateHarvestEstimate(tick : Int) : Unit
-        +checkAndApplySunlightEffects(sunlightHours : Int): Unit
-        +checkAndApplyMoistureEffects(moisture : Int): Unit
-        -checkAndApplyHarvestingEffects(tick : Int) : Unit
 
-        -isBlooming() : Boolean
-        +pollinate() : Unit
-        +getRequiredActions() : List<ActionType>
-        #requiresHarvesting(tick : Int) : Boolean
+
+        {abstract}+isBlooming(tick : Int) : Boolean
      }
 
     Plant <|-- PlantationPlant
     class PlantationPlant {
+         +plantType : PlantationPlantType
          -alreadyCut : Boolean = false
          -cutAtTick : Int?
          -mowed : Boolean = false
 
-
-         +updateHarvestEstimate(tick : Int) : Unit
-         -checkAndApplyMowingEffects(tick : Int) : Unit
-         -checkAndApplyCuttingEffects(tick : Int) : Unit
-         {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
-         +getRequiredActions() : List<ActionType>
-         -requiresCutting(tick : Int) : Boolean
-         -requiresMowing(tick : Int) : Boolean
-         }
+         +isBlooming(yearTick : Int) : Boolean
+    }
 
     Plant <|-- FieldPlant
     class FieldPlant {
-        -weeded: Boolean
-        -lastWeededAt : Int
+        +plantType : FieldPlantType
+        -lastWeededAt : Int?
         -sowedAtTick : Int
 
-        +getRequiredActions() : List<ActionType>
-        +updateHarvestEstimate(tick : Int) : Unit
-        -requiresWeeding(tick : Int) : Unit
-        {abstract} -checkAndApplyWeedingEffects(tick : Int) : Unit
-        {abstract} -checkAndApplyHarvestingEffects(tick : Int) : Unit
+        +isBlooming(currentTick : Int) : Boolean
     }
+
 
 
 
@@ -120,8 +96,6 @@ together{
     class Field {
         -type : TileType = FIELD
         -possiblePlantTypes : List<FieldPlantType>
-        +sow() : Unit
-        +weed() : Unit
         +applyDrought(): Unit
     }
 
@@ -129,14 +103,29 @@ together{
     class Plantation {
         -type : TileType = PLANTATION
         -growablePlant : PlantationPlantType
-
-        +cut() : Unit
-        +mow() : Unit
         applyDrought(): Unit
     }
 
 }
 
+
+
+
+class HarvestCalculator{
+     - tileMap : TileMap
+
+     + updateHarvestEstimate(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyMissedMowingEffects(yearTick: Int) : Unit
+     - checkAndApplyMissedCuttingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyMissedWeedingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyLateHarvestingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplySunlightEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int)
+
+}
 
 EnvironmentHandler o-- TileMap
 
@@ -180,6 +169,9 @@ interface PlantType{
         -minMoisture : Int
         -maxSunlight : Int
         -initialHarvestEstimate : Int
+        -harvestPenalties : List<Double>
+        -sunlightPenalty : Double = 0.9
+        -moisturePenaltyInGrams : Int = 50
 }
 
 FieldPlantType -.-> PlantType : implements
@@ -191,7 +183,9 @@ enum FieldPlantType{
     -weedingTicks : List<Int>?
     -weedingStep : Int?
     -bloomingTicksAfterSowing : List<Int>?
-
+    -pollinationRelativeToSowing : List<Int>?
+    -weedingPenalty : Double = 0.9
+    -lateSowingPenalty : Double = 0.8
 
     POTATO([7,8,9,10], [17,18,19,20], 500, 130, 1'000'000, NULL, 2, []])
     WHEAT()
@@ -205,6 +199,9 @@ enum PlantationPlantType{
     -cuttingWindow : List<Int>
     -mowingWindow : List<Int>
     -bloomingYearTicks : List<Int>?
+    -pollinationWindow: List<Int>?
+    -mowingPenalty : Double = 0.9
+    -cuttingPenalty : Double = 0.5
 
     APPLE([...], [...], ..., ..., ..., [11,17])
     GRAPE([...], [...], ..., ..., ..., [7,13])
@@ -276,6 +273,7 @@ together {
 }
 
 
+CloudCreationIncident o-- CloudHandler
 
 Simulation o-- TileMap
 'Simulation o-- Cloud
@@ -287,12 +285,13 @@ class Simulation {
     - farmHandler : FarmHandler
     - environmentHandler : EnvironmentHandler
     - incidentHandler : IncidentHandler
+    - cloudHandler : CloudHandler
     + getCurrentTick() : Int
-    +Simulation(simData : SimulationData, maxTicks : Int, envHandler : EnvironmentHandler, incHandler : IncidentHandler): Unit
+    +Simulation(simData : SimulationData, maxTicks : Int): Unit
     +run(): Unit
     -canTick(): Boolean
     -startTick(): Unit
-    -startFarmPhase() : Unit
+
     -updateHarvestEstimates(plantables: List<Plantables>): Unit
 
 
@@ -308,24 +307,20 @@ together {
         + EnvironmentHandler(simData: SimulationData, sunlightPerTick: Map<Int, Int>) : Unit
         + setSunlightForTick(currentTick : Int) : Unit
         + reduceSoilMoisture(): Unit
-        + moveClouds(): Unit
-        - rain(): Unit
-        - destroyCloud(): Unit
-        - mergeClouds(c1: Cloud, c2: Cloud): Cloud
-        - updateTilesUnderClouds(): Unit
+        - adjustMoistureBy(plantable : Plantable, amount : Int) : Unit
+        - setSunlightForTick(plantable : Plantable, sunlightHours : Int) : Unit
 
     }
 
 
     class IncidentHandler {
-        -map : TileMap
-        -incidents : List<Incident>
+        - map : TileMap
+        - incidents : List<Incident>
 
         +IncidentHandler(simData: SimulationData) : Unit
         +handleIncidents() : Unit
     }
     EnvironmentHandler --o Simulation
-    EnvironmentHandler o-- Cloud
 
 
     }
@@ -374,43 +369,50 @@ Tile o-- Direction
 
 together{
     abstract class Incident {
-        + id : Int
-        + tick : Int
-        + duration : Int
-        + location : Int
-        + execute(map: TileMap) : Unit
+        - id : Int
+        - tick : Int
+        + {abstract} execute(map: TileMap) : Unit
     }
 
     class CloudCreationIncident {
-        + radius : Int
-        + amount : Int
+        - radius : Int
+        - amount : Int
+        - duration : Int
+        - location : Int
         + execute(map: TileMap) : Unit
+        - mergeCloudsIn(cloudHandler : CloudHandler)
     }
 
     class DroughtIncident {
-        +radius : Int
+        -radius : Int
+        -location : Int
         + execute(map: TileMap) : Unit
     }
 
     class BeeHappyIncident {
         - effect : Int
+        - location : Int
+        - radius : Int
         + execute(map: TileMap) : Unit
     }
 
     class BrokenMachineIncident {
-        + machineId : Int
+        - machineId : Int
+        - duration : Int
         + execute(map: TileMap) : Unit
     }
 
     class CityExpansionIncident {
+        - location : Int
         + execute(map: TileMap) : Unit
+
     }
 
     class AnimalAttackIncident {
-        +radius : Int
-
+        - radius : Int
+        - location : Int
         + execute(map: TileMap) : Unit
-        }
+    }
 }
 
 Incident <|-- AnimalAttackIncident
@@ -480,22 +482,39 @@ class Cloud {
     location : Int
     amount : Int
     duration : Int
+    maxCloudId : Int
 
-    +moveTo(targetTileId : Int) : Unit
+
 }
+
+EnvironmentHandler o-- CloudHandler
+CloudHandler o-- Cloud
+
+class CloudHandler {
+    -map : TileMap
+    -clouds : List<Cloud>
+
+    + moveClouds(): Unit
+    - moveCloudTo(cloud : Cloud, targetTileId : Int) : Unit
+    - rain(cloud : Cloud): Unit
+    - destroyCloud(cloud : Cloud): Unit
+    - mergeClouds(c1: Cloud, c2: Cloud): Cloud
+
+}
+
 
 FarmHandler o-- MachineController
 
 class MachineController {
-    +runMachine(machine : Machine ,map : TileMap, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType) : Unit
-    -canReach(machine : Machine, map : TileMap, targetPlantable : Plantable) : Boolean
-    -moveTo(tile : Tile) : Unit
+    +runMachine(machine : Machine ,tileMap : TileMap, firstPlantable: Plantable, plantables : List<Plantable>, actiontype: ActionType, plantType : PlantType) : Unit
+    -canReach(machine : Machine, tileMap : TileMap, targetPlantable : Plantable) : Boolean
+    -moveTo(machine : Machine, tile : Tile) : Unit
 
-    -doAction(action: ActionType) : Unit
-    -getNextTileInRange() : Tile?
-    -isBroken() : Boolean
-    +isAvailable() : Boolean
-    -canContinue() : Boolean
+    -doAction(machine : Machine, action: ActionType, plantType : PlantType, plantable : Plantable) : Unit
+    -getNextTileInRange(machine : Machine, tileMap : TileMap) : Tile?
+    -isBroken(machine: Machine) : Boolean
+    +isAvailable(machine: Machine) : Boolean
+    -canContinue(machine: Machine) : Boolean
 }
 
 
@@ -510,6 +529,7 @@ class Machine {
     used : Boolean = False
     dayCounter : Int = 0
     brokenTicksLeft : Int = 0
+    isCarryingHarvest : Boolean = False
 
 }
 
