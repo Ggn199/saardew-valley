@@ -10,22 +10,78 @@ MapParsed --> [*] : Parsing Failed
 FarmsParsed --> ScenarioParsed : parseScenario(filenames : List<String>)
 FarmsParsed --> [*] : Parsing Failed
 ScenarioParsed --> SimulationDataCreated : SimulationData(map : Map, farms : List<Farm>, incidents : List<Incident>, clouds : List<Cloud>)
-SimulationDataCreated --> EnvironmentHandlerCreated : EnvironmentHandler(simData : SimulationData, sunlightPerTick : Map<Int, Int>)
-EnvironmentHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : SimulationData)
-IncidentHandlerCreated -> SimulationCreated : Simulation(simdata : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
+ScenarioParsed --> [*] : Parsing Failed
+
+SimulationDataCreated --> CloudHandlerCreated : CloudHandler(map : TileMap, clouds : List<Clouds>)
+CloudHandlerCreated --> EnvironmentHandlerCreated : EnvironmentHandler(simData : SimulationData, sunlightPerTick : Map<Int, Int>)
+EnvironmentHandlerCreated --> MachineControllerCreated : MachineController()
+MachineControllerCreated --> FarmHandlerCreated : FarmHandler(farms:List<Farm>, machineController: MachineController)
+FarmHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : SimulationData)
+IncidentHandlerCreated -> SimulationCreated : Simulation(yearTick: Int, simData : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
 SimulationCreated --> SimulationRunning : run()
 SimulationRunning --> SimulationCanRun : canTick() [true]
 SimulationRunning --> [*] : canTick() [false]
-SimulationCanRun --> SimulationRunning : startTick()
-SimulationRunning --> SunlightsUpdated : setSunlightForTick()
-SunlightsUpdated --> SimulationFirstPhase : reduceSoilMoisture()
-SimulationFirstPhase --> SimulationSecondPhase : moveClouds()
-SimulationSecondPhase --> SimulationSecondPhase : move()
-SimulationSecondPhase --> SimulationThirdPhase : startFarmPhase()
-SimulationThirdPhase --> SimulationThirdPhase : startFarming()
-SimulationThirdPhase --> SimulationFourthPhase : handleIncidents()
-SimulationFourthPhase --> SimulationFifthPhase : updateHarvestEstimates(plantables : List<Plantable>)
-SimulationFifthPhase --> SimulationRunning : canTick()
+SimulationCanRun --> SimulationNewTick : startTick()
+SimulationNewTick --> SunlightsUpdated : setSunlightForTick()
+SunlightsUpdated --> ReducedMoisture : reduceSoilMoisture()
+ReducedMoisture --> MovingClouds : moveClouds()
+MovingClouds --> MovingClouds : moveCloudTo()
+MovingClouds --> Farming : startFarmPhase() [no clouds left]
+Farming -->  FarmingForFarm : startFarming(farm:Farm) [there are farms left]
+Farming --> StartHandlingIncidents : [no more farms are left]
+FarmingForFarm --> MachinesReset : resetAllMachines(farm.machines)
+MachinesReset --> Sowing : startSowing(farm.sowingPlans:List<sowingPlan>)
+
+Sowing --> SowingPriorityPlan : filterAndOrderActivePlans(farm.sowingPlans)
+SowingPriorityPlan --> PriorityOfSowingTiles : filterPlantablesThatRequire(SOWING, prioritySowingPlan.fields).sort()
+PriorityOfSowingTiles --> PriorityOfMachinesSowingPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(action, machines)))
+PriorityOfMachinesSowingPlant --> FoundBestMachineSowingTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesSowingPlant --> HarvestPlantation : startOperation(HARVESTING, farm.plantations) [no suitable combination for sowing]
+FoundBestMachineSowingTileCombination --> MachineReadyToPerform : moveMachineTo(plantable:Plantable)
+
+MachineReadyToPerform-->MachineStopsAction :  doAction(machine,action,planttype)
+MachineStopsAction --> MachineCanContinueAction: [canContinue()]
+MachineStopsAction --> MachineReturnsToShed : machine.was_used=true [!canContinue() & !canReach(homeshed)]
+MachineStopsAction --> MachineStays : machine.was_used=true [!canContinue() & canReach(homeshed)]
+MachineReturnsToShed --> Sowing: , startSowing(farm.sowingPlans:List<sowingPlan>)
+MachineStays --> Sowing: startSowing(farm.sowingPlans:List<sowingPlan>)
+MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
+MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
+
+HarvestPlantation --> PriorityOfHarvestPlantation : filterPlantablesThatRequire(HARVESTING, farm.plantations).sort()
+PriorityOfHarvestPlantation --> PriorityOfMachinesHarvestPlantationPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(HARVESTING, machines)))
+PriorityOfMachinesHarvestPlantationPlant --> FoundBestMachineHarvestPlantationTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesHarvestPlantationPlant --> HarvestFields : startOperation(HARVESTING, farm.fields) [no suitable combination for harvesting plantations]
+FoundBestMachineHarvestPlantationTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+
+HarvestFields --> PriorityOfHarvestField : filterPlantablesThatRequire(HARVESTING, farm.fields).sort()
+PriorityOfHarvestField --> PriorityOfMachinesHarvestFieldPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(HARVESTING, machines)))
+PriorityOfMachinesHarvestFieldPlant --> FoundBestMachineHarvestFieldTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesHarvestFieldPlant --> CuttingPlantation : startOperation(CUTTING, farm.plantations)[no suitable combination for harvesting fields]
+FoundBestMachineHarvestFieldTileCombination --> MachineReadyToPerform : moveMachineTo(field)
+
+
+CuttingPlantation --> PriorityOfCuttingPlantation : filterPlantablesThatRequire(CUTTING, farm.plantations).sort()
+PriorityOfCuttingPlantation --> PriorityOfMachinesCuttingPlantationPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(CUTTING, machines)))
+PriorityOfMachinesCuttingPlantationPlant --> FoundBestMachineCuttingPlantationTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesCuttingPlantationPlant --> DecideOnMachineLevel : [no suitable combination for cutting]
+FoundBestMachineCuttingPlantationTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+
+DecideOnMachineLevel --> BestRemainingActionFound : findBestActionThatRemainingMachinesCanDo() [the best action exists]
+DecideOnMachineLevel --> Farming : findBestActionThatRemainingMachinesCanDo() [the best action doesn't exist]
+BestRemainingActionFound --> SuitableMachineFound : getSuitableMachinesOrdered(action)
+SuitableMachineFound --> FoundBestRemainingMachineTileCombination : getSuitablePlantablesOrdered(action, plantables, machine.plants)
+SuitableMachineFound --> DecideOnMachineLevel : machine.was_used=true [no suitable combination for this machine]
+FoundBestRemainingMachineTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+MachineReadyToPerform : moveMachineTo(plantable:Plantable)
+
+StartHandlingIncidents -->x
+
+
+
+ThirdPhase --> FourthPhase : handleIncidents()
+FourthPhase --> FifthPhase : updateCuttingEstimates(plantables : List<Plantable>)
+FifthPhase --> Running : canTick()
 
 
 
