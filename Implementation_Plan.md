@@ -6,7 +6,7 @@ The following table summarizes the primary responsibilities for each team member
 
 | Responsible | Implementation | Tests |
 |-------------|----------------|-------|
-| Ozy       | Parsers (Parser, MapParser), Core Simulation (Simulation, Main) | IncidentHandler, Farm, Machine, Farm Logic (FarmHandler, MachineController) |
+| Oguzhan       | Parsers (Parser, MapParser), Core Simulation (Simulation, Main) | IncidentHandler, Farm, Machine, Farm Logic (FarmHandler, MachineController) |
 | Gagan         | Logger, Cloud, Handlers(EnvironmentHandler, CloudHandler), Incident(CloudCreation)  | FarmParser implementation, incidents(AnimalAttack, CityExpansion) |
 | Anh     | Tile, TileMap, Plant, FarmParser implementation | Cloud, Handlers(EnvironmentHandler, CloudHandler), Incident(CloudCreation, BrokenMachine) |
 | Stefania        | Farm Logic (FarmHandler, MachineController), ScenarioParser implementation,  | Incident implementations (Drought, BeeHappy), SimulationData, HarvestCalculator |
@@ -22,12 +22,12 @@ The following table summarizes the primary responsibilities for each team member
 This section should outline a rough timeline for the implementation phase, specifying the planned activities for each day. You may also group several days together if appropriate (e.g., Days 1-3).
 
 - **Day 1:**  
-  - Ozy: Begin work on Parsers (Parser, MapParser) and Core Simulation (Simulation, Main).
+  - Oguzhan: Begin work on Parsers (Parser, MapParser) and Core Simulation (Simulation, Main).
   - Gagan: Start Logger, Cloud, and Handlers (EnvironmentHandler, CloudHandler).
   - Anh: Initiate Tile, TileMap, Plant, and FarmParser implementation.
 
 - **Day 2:**  
-  - Ozy: Continue Core Simulation development.
+  - Oguzhan: Continue Core Simulation development.
   - Gagan: Implement Incident(CloudCreation).
   - Anh: Progress on FarmParser implementation.
 
@@ -42,7 +42,7 @@ This section should outline a rough timeline for the implementation phase, speci
   - Titus: Work on SimulationData.
 
 - **Day 5:**  
-  - Ozy: Refine Parsers and Core Simulation.
+  - Oguzhan: Refine Parsers and Core Simulation.
   - Gagan: Enhance Logger and Handlers.
   - Anh: Complete Tile, TileMap, Plant implementations.
 
@@ -52,7 +52,7 @@ This section should outline a rough timeline for the implementation phase, speci
   - Titus: Finish IncidentHandler and SimulationData.
 
 - **Day 7:**  
-  - Ozy: Begin initial testing of IncidentHandler, Farm, Machine, Farm Logic.
+  - Oguzhan: Begin initial testing of IncidentHandler, Farm, Machine, Farm Logic.
   - Gagan: Start testing FarmParser, incidents (AnimalAttack, CityExpansion).
   - Anh: Begin testing Cloud, Handlers (EnvironmentHandler, CloudHandler), incidents (CloudCreation, BrokenMachine).
 
@@ -62,7 +62,7 @@ This section should outline a rough timeline for the implementation phase, speci
   - Titus: Test ScenarioParser implementation, Tile, TileMap, Plant.
 
 - **Day 9:**  
-  - Ozy: Conduct comprehensive testing of Core Simulation and Parsers.
+  - Oguzhan: Conduct comprehensive testing of Core Simulation and Parsers.
   - Gagan: Verify Logger, Cloud, Handlers, and Incident(CloudCreation).
   - Anh: Ensure all Tile-related components pass tests.
 
@@ -77,7 +77,7 @@ This section should outline a rough timeline for the implementation phase, speci
 
 Choose the correct option that applies to each individual student:
 
-**Ozy:**
+**Oguzhan:**
 **Gagan:**
 **Anh:**
 **Florian:**

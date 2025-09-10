@@ -1,0 +1,494 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant log as "log: Logger"
+participant sim as "sim: Simulation"
+participant EnvH as "en: EnviromentHandler"
+participant ch as "ch: CloudHandler"
+participant fh as "fh: FarmHandler"
+participant ih as "ih: IncidentHandler"
+participant farm_2 as "farm_2: Farm"
+participant map as "map: TileMap"
+participant Forest_23 as "Forest_23: Tile"
+participant cl_3 as "cl_3: Cloud"
+participant cl_5 as "cl_5: Cloud"
+participant cl_9 as "cl_9: Cloud"
+
+participant inc_1 as "inc_1: BeeHappyIncident"
+participant inc_2 as "inc_2: AnimalAttackIncident"
+
+
+activate sim
+sim -> log : LogSimStart(7)
+activate log
+log --> sim
+deactivate log
+sim -> sim: canTick()
+activate sim
+sim --> sim: true
+deactivate sim
+sim -> sim: startTick()
+activate sim
+sim -> sim: currentTick++
+activate sim
+sim --> sim
+deactivate sim
+alt yearTick < 24
+    sim -> sim: yearTick++
+    activate sim
+    sim --> sim
+    deactivate sim
+else yearTick == 24
+    sim -> sim: yearTick = 1
+    activate sim
+    sim --> sim
+    deactivate sim
+end
+
+
+sim --> sim
+deactivate sim
+sim -> log : LogTickStartedInYearTick(8)
+activate log
+log --> sim
+deactivate log
+sim -> EnvH: setSunlightForTick(44, 8)
+activate EnvH
+loop for each plantable tiles
+    EnvH -> Field_1: setSunlight(140)
+    activate Field_1
+    Field_1 --> EnvH
+    deactivate Field_1
+end
+EnvH --> sim
+deactivate EnvH
+sim -> EnvH: reduceSoilMoisture()
+activate EnvH
+loop for all plantable tiles in map
+    alt plant exists
+        EnvH -> Field_1: getPlant()
+        activate Field_1
+        Field_1 --> EnvH: NULL
+        deactivate Field_1
+        EnvH -> EnvH: adjustMoisture(plantable, -70)
+        activate EnvH
+        EnvH -> Field_1: getMoisture()
+        activate Field_1
+        Field_1 --> EnvH: moistureLevel
+        deactivate Field_1
+        EnvH -> Field_1: setMoisture(moistureLevel - 70)
+        activate Field_1
+        Field_1 --> EnvH
+        deactivate Field_1
+        EnvH --> EnvH
+        deactivate EnvH
+    else no plant exists
+        EnvH -> Field_2: getPlant()
+        activate Field_2
+        Field_2 --> EnvH: Pumpkin
+        deactivate Field_2
+        EnvH -> EnvH: adjustMoistureBy(plantable, -100)
+        activate EnvH
+        EnvH -> Field_2: getMoisture()
+        activate Field_2
+        Field_2 --> EnvH : moistureLevel
+        deactivate Field_2
+        EnvH -> Field_2: setMoisture(moistureLevel - 100)
+        activate Field_2
+        Field_2 --> EnvH
+        deactivate Field_2
+        EnvH --> EnvH
+        deactivate EnvH
+    end
+end
+EnvH -> log: LogInfoSoilMoisture(0,0)
+activate log
+log --> EnvH
+deactivate log
+
+EnvH --> sim
+deactivate EnvH
+sim -> ch : moveClouds()
+activate ch
+loop for each cloud in clouds
+    ch -> ch: rain(cl_3)
+    activate ch
+    ch -> cl_3: getAmount()
+    activate cl_3
+    cl_3 --> ch : 4000
+    deactivate cl_3
+end
+ch --> ch
+deactivate ch
+
+loop for each cloud in clouds
+    loop while cloud.tileTraversalsLeft > 10
+        alt no merge or rain
+            ch -> cl_3: getLocation()
+            activate cl_3
+            cl_3 --> ch : 23
+            deactivate cl_3
+            ch -> map: getTileById(23)
+            activate map
+            map --> ch : Forest_23
+            deactivate map
+            ch -> Forest_23: getAirflow()
+            activate Forest_23
+            Forest_23 --> ch : true
+            deactivate Forest_23
+            Forest_23 -> ch: getDirection()
+            activate Forest_23
+            Forest_23 --> ch : NORTHWEST
+            deactivate Forest_23
+            ch -> map : getTileIdInDirection(23, NORTHWEST)
+            activate map
+            map --> ch : 22
+            deactivate map
+            ch -> ch : moveCloudTo(cl_3, 22)
+            activate ch
+            ch -> cl_3 : setLocation(22)
+            activate cl_3
+            cl_3 --> ch
+            deactivate cl_3
+            ch -> cl_3 : setTileTraversalsLeft(cl_3.tileTraversalsLeft - 1)
+            activate cl_3
+            cl_3 --> ch
+            deactivate cl_3
+            ch -> ch: shouldMerge(cl_3)
+            activate ch
+            ch --> ch : NULL
+            deactivate ch
+            ch -> ch: rain(cl_3)
+            activate ch
+            ch --> ch
+            deactivate ch
+            ch --> ch
+            deactivate ch
+        else merge and rain
+            ch -> cl_3: getLocation()
+            activate cl_3
+            cl_3 --> ch : 20
+            deactivate cl_3
+            ch -> map: getTileById(20)
+            activate map
+            map --> ch : Field_20
+            deactivate map
+            ch -> Field_20: getAirflow()
+            activate Field_20
+            Field_20 --> ch : true
+            deactivate Field_20
+            Field_20 -> ch: getDirection()
+            activate Field_20
+            Field_20 --> ch : WEST
+            deactivate Field_20
+            ch -> map : getTileIdInDirection(20, WEST)
+            activate map
+            map --> ch : 18
+            deactivate map
+            ch -> ch : moveCloudTo(cl_3, 18)
+            activate ch
+            ch -> cl_3 : setLocation(18)
+            activate cl_3
+            cl_3 --> ch
+            deactivate cl_3
+            ch -> cl_3 : setTileTraversalsLeft(cl_3.tileTraversalsLeft - 1)
+            activate cl_3
+            cl_3 --> ch
+            deactivate cl_3
+
+
+            ch -> ch: shouldMerge(cl_3)
+            activate ch
+            ch --> ch : cl_5
+            deactivate ch
+            ch -> ch: mergeClouds(cl_3, cl_5)
+            activate ch
+            create cl_10
+            ch -> cl_10: Cloud(cl_3.maxId + 1, 18, cl_3.duration, 4000 + 2000)
+            activate cl_10
+            cl_10 --> ch
+            deactivate cl_10
+            destroy cl_3
+            destroy cl_5
+            ch --> ch : cl_10
+            deactivate ch
+            ch -> ch: rain(cl_10)
+            activate ch
+            ch -> Field_18 : getMoisture()
+            activate Field_18
+            Field_18 --> ch : 200
+            deactivate Field_18
+            ch -> Field_18: getCapacity()
+            activate Field_18
+            Field_18 --> ch : 1000
+            deactivate Field_18
+            ch -> Field_18: setMoisture(1000)
+            activate Field_18
+            Field_18 --> ch
+            deactivate Field_18
+            ch -> cl_10 : setAmount(cl_10, 6000 - (1000 - 200))
+            activate cl_10
+            cl_10 --> ch
+            deactivate cl_10
+            ch -> Field_18: getSunlight()
+            activate Field_18
+            Field_18 --> ch : 140
+            deactivate Field_18
+            ch -> cl_10 : setSunlight(cl_10, 140-50)
+            activate cl_10
+            cl_10 --> ch
+            deactivate cl_10
+            ch --> ch
+            deactivate ch
+            ch --> ch
+            deactivate ch
+    end
+end
+
+loop for each cloud in clouds
+    ch -> cl_9: getDuration()
+    activate cl_9
+    cl_9 --> ch : durationOf_9
+    deactivate cl_9
+    ch -> ch: setDuration(durationOf_9 - 1)
+    activate ch
+    ch --> ch
+    deactivate ch
+end
+
+ch --> sim
+deactivate ch
+sim -> fh : startFarmPhase()
+activate fh
+loop for each farm in farms
+    fh -> fh: startFarming(farm_2)
+    activate fh
+    fh -> fh : resetAllMachines(farm_2.machines)
+    activate fh
+    fh --> fh
+    deactivate fh
+    fh -> fh : startSowing(farm_2)
+    activate fh
+    fh -> fh : filterAndOrderActivePlans(farm_2.sowingPlans)
+    activate fh
+    fh --> fh: listOf()
+    deactivate fh
+    fh --> fh
+    deactivate fh
+
+    fh -> fh : startOperation(HARVESTING, farm.plantations, 44, 8)
+    activate fh
+    fh -> fh : getSuitablePlantablesOrdered(HARVESTING, farm_2.plantations, 44, 8)
+    activate fh
+    fh --> fh: listOf()
+    deactivate fh
+    fh --> fh
+    deactivate fh
+
+    fh -> fh : startOperation(HARVESTING, farm.fields, current)
+    activate fh
+    fh -> fh : getSuitablePlantablesOrdered(HARVESTING, farm_2.fields, 44, 8)
+    activate fh
+    fh --> fh: listOf()
+    deactivate fh
+    fh --> fh
+    deactivate fh
+
+    fh -> fh : startOperation(CUTTING, farm.plantations, current)
+    activate fh
+    fh -> fh : getSuitablePlantablesOrdered(CUTTING, farm_2.plantations, 44, 8)
+    activate fh
+    fh --> fh: listOf()
+    deactivate fh
+    fh --> fh
+    deactivate fh
+
+    fh -> fh : findBestActionThatRemainingMachinesCanDo(farm.machines)
+    activate fh
+    fh --> fh : NULL
+    deactivate fh
+
+    fh --> fh
+    deactivate fh
+
+    fh --> sim
+    deactivate fh
+end
+sim -> ih : handleIncidents(44)
+activate ih
+
+ih -> inc_1 : execute(map)
+activate inc_1
+loop for tileId in inc_1.tileIdsInRadius
+    alt plant exist
+        inc_1 -> map : getTileById(150)
+        activate map
+        map --> inc_1 : plantation_150
+        deactivate map
+        inc_1 -> plantation_150 : getPlant()
+        activate plantation_150
+        plantation_150 --> inc_1 : plant
+        deactivate plantation_150
+        inc_1 -> inc_1: plant.isBlooming(44)
+        activate inc_1
+        inc_1 --> inc_1 : true
+        deactivate inc_1
+        inc_1 -> plantation_150 : getPollinatedEffects()
+        activate plantation_150
+        plantation_150 --> inc_1 : listOf()
+        deactivate plantation_150
+        inc_1 -> plantation_150 : setPollinatedEffects(listOf() + listOf(inc_1.effect))
+        activate plantation_150
+        plantation_150 --> inc_1
+        deactivate plantation_150
+    else plant does not exist
+        deactivate plantation_150
+        inc_1 -> map : getTileById(150)
+        activate map
+        map --> inc_1 : plantation_150
+        deactivate map
+        inc_1 -> plantation_150 : getPlant()
+        activate plantation_150
+        plantation_150 --> inc_1 : NULL
+        deactivate plantation_150
+    end
+end
+inc_1 --> ih
+deactivate inc_1
+ih -> inc_2 : execute(map)
+activate inc_2
+
+loop for tileId in inc_2.tileIdsInRadius
+    inc_2 -> map : getTileById(18)
+    activate map
+    map --> inc_2 : field_18
+    alt field_18.getTileType == Plantation
+        deactivate map
+        inc_2 -> field_18 : getPlant()
+        activate field_18
+        field_18 --> inc_2 : Plant
+        deactivate field_18
+        inc_2 -> Plant: getPlantType()
+        activate Plant
+        Plant --> inc_2 : Cherry
+        deactivate Plant
+        inc_2 -> Plant : getAnimalEffects()
+        activate Plant
+        Plant --> inc_2 : listOf()
+        deactivate Plant
+        inc_2 -> Plant : setAnimalEffects(listOf() + listOf(Cherry.animalAttackPenalty))
+        activate Plant
+        Plant --> inc_2
+        deactivate Plant
+        deactivate field_18
+    else field_18.getTileType == Field
+        deactivate map
+        inc_2 -> field_18 : getPlant()
+        activate field_18
+        field_18 --> inc_2 : NULL
+        deactivate field_18
+    end
+end
+inc_2 --> ih
+deactivate inc_2
+ih --> sim
+deactivate ih
+
+sim -> HarvestCalculator: calculateHarvestEstimates(44, 8, plantables)
+activate HarvestCalculator
+loop for each plantable in plantables
+    HarvestCalculator -> HarvestCalculator: checkAndApplyLateSowingEffects(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplySunlightEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMoistureEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedMowingEffect(8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedCuttingEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedWeedingEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyLateHarvestingEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyPollinationEffect(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyAnimalEffects(44,8)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+end
+
+HarvestCalculator -> HarvestCalculator: calculateStatistics(plantables)
+activate HarvestCalculator
+HarvestCalculator --> HarvestCalculator
+deactivate HarvestCalculator
+
+HarvestCalculator --> sim
+deactivate HarvestCalculator
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@enduml
