@@ -341,6 +341,9 @@ deactivate Simulation
 main -> Simulation : run()
 activate Simulation
 Simulation -> Logger : LogSimStart(yearTick)
+activate Logger
+Logger --> Simulation
+deactivate Logger
 Simulation -> Simulation : canTick()
 activate Simulation
 Simulation --> Simulation : false
