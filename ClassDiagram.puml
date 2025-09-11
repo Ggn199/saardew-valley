@@ -20,13 +20,13 @@ enum PlantableState {
 }
 together{
 class Tile {
-    id: Int
-    type: TileType
-    coordinates : Coordinate
-    direction: Direction?
-    airflow: Boolean = false
-    ownerId : Int?
-    shed : Boolean = false
+    -id: Int
+    -type: TileType
+    -coordinates : Coordinate
+    -direction: Direction?
+    -airflow: Boolean = false
+    -ownerId : Int?
+    -shed : Boolean = false
 
 }
 Tile o-- TileType
@@ -62,11 +62,11 @@ abstract class Plantable {
 
 }
 abstract class Plant {
-    +plantType : PlantType
+    -plantType : PlantType
 
-    +harvestEstimate : Int
-    +pollinatedEffects : List<Int>?
-    +animalEffects : List<Int>?
+    -harvestEstimate : Int
+    -pollinatedEffects : List<Int>
+    -animalEffects : List<Int>
 
 
 
@@ -75,7 +75,7 @@ abstract class Plant {
 
 Plant <|-- PlantationPlant
 class PlantationPlant {
-     +plantType : PlantationPlantType
+     -plantType : PlantationPlantType
      -alreadyCut : Boolean = false
      -cutAtTick : Int?
      -needToBeMowedAfter : Int = 0
@@ -85,7 +85,7 @@ class PlantationPlant {
 
 Plant <|-- FieldPlant
 class FieldPlant {
-    +plantType : FieldPlantType
+    -plantType : FieldPlantType
     -lastWeededAt : Int?
     -sowedAtTick : Int
 
@@ -267,6 +267,7 @@ class FarmParser {
     -validateParameters(farm : JSONObject) : Boolean
     -validateAndCreateFarm(farm: JSONObject) : Farm
     -validateFarmHasAtLeastOneFarmstead(farm: JSONObject) : Boolean
+    -validateAtLeastOneMachineExistInFarm(farm: JSONObject) : Boolean
     -parseSowingPlans(sowingPlans: JSONArray) : List<SowingPlan>
     -validateParameters(sowingPlan : JSONObject) : Boolean
     -validateAndCreateSowingPlan(sowingPlan: JSONObject) : SowingPlan
@@ -274,6 +275,7 @@ class FarmParser {
     -validateAtLeastOneFieldExistInSowingPlan(farm: JSONObject) : Boolean
     -parseMachines(Machines: JSONArray) : List<Machine>
     -validateParameters(machine : JSONObject) : Boolean
+    -validateAtLeastOneActionExistInMachine(machine : JSONObject) : Boolean
     -validateAndCreateMachine(machine: JSONObject, tileMap : TileMap) : Machine
     -validateInitialLocationFarmstead(machine: JSONObject, tileMap : TileMap) : Boolean
     -validateFarmsAndMachines(farms: List<Farm>) : Boolean
@@ -286,11 +288,11 @@ class ScenarioParser {
     -parseClouds(Clouds: JSONArray) : List<Cloud>
     -validateParameters(cloud : JSONObject) : Boolean
     -validateAndCreateCloud(cloud: JSONObject) : Cloud
+    -validateSingleCloudOnSameTile(clouds : List<Cloud>) : Boolean
     -createCloudHandler(clouds : List<Cloud>) : CloudHandler
     -parseIncidents(Incidents: JSONArray, TileMap, List<Farm>, cloudHandler : CloudHandler) : List<Incident>
     -validateParameters(incident : JSONObject) : Boolean
     -validateAndCreateIncident(incident: JSONObject, TileMap, List<Farm>, cloudHandler : CloudHandler) : Incident
-    -validateSingleCloudOnSameTile(incidents : List<Incident>) : Boolean
 }
 Main -.-> Parser : calls
 
@@ -373,7 +375,6 @@ class TileMap {
     + getCoordinateByTileId(id : Int) : Coordinate
     + getTileIdInDirection(tileId: Int, direction: Direction) : Int?
     + getAdjacentTiles(tile: Tile) : List<Tile>
-    + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
     + getTileIdsInRadius(tileId : Int, radius : Int) : List<Int>
 
 }
@@ -383,6 +384,8 @@ class TileMap {
 class Coordinate <<object>>{
     + x : Int
     + y : Int
+
+    + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
 }
 
 
@@ -485,24 +488,24 @@ class FarmHandler {
 }
 
 class Farm {
-    id : Int
-    name : String
-    farmsteads : List<Int>
-    fields : List<Int>
-    plantations : List<Int>
-    machines : List<Machine>
-    sowingPlans : List<SowingPlan>
+    -id : Int
+    -name : String
+    -farmsteads : List<Int>
+    -fields : List<Int>
+    -plantations : List<Int>
+    -machines : List<Machine>
+    -sowingPlans : List<SowingPlan>
 }
 
 Farm o-- SowingPlan
 
 class SowingPlan {
-    id : Int
-    tick : Int
-    fieldPlantType : FieldPlantType
-    fields : List<Field>?
-    location : Int?
-    radius : Int?
+    -id : Int
+    -tick : Int
+    -fieldPlantType : FieldPlantType
+    -fields : List<Field>?
+    -location : Int?
+    -radius : Int?
 }
 
 
@@ -532,6 +535,7 @@ class CloudHandler {
     - moveCloudTo(cloud : Cloud, targetTileId : Int) : Unit
     - rain(cloud : Cloud): Unit
     - destroyCloud(cloud : Cloud): Unit
+    - shouldMerge(cloud : Cloud) : Cloud?
     - mergeClouds(c1: Cloud, c2: Cloud): Cloud
 
 }
@@ -550,17 +554,17 @@ class MachineController {
 
 
 class Machine {
-    id : Int
-    name : String
-    actions : List<ActionType>
-    duration : Const Int {0 <? duration < 14}
-    plants : List<PlantType>
-    homeFarmsteadTileId : Int
-    locatedTileId : Int
-    used : Boolean = False
-    dayCounter : Int = 0
-    brokenTicksLeft : Int = 0
-    isCarryingHarvest : Boolean = False
+    -id : Int
+    -name : String
+    -actions : List<ActionType>
+    -duration : Const Int {0 <? duration < 14}
+    -plants : List<PlantType>
+    -homeFarmsteadTileId : Int
+    -locatedTileId : Int
+    -used : Boolean = False
+    -dayCounter : Int = 0
+    -brokenTicksLeft : Int = 0
+    -isCarryingHarvest : Boolean = False
 
     +isAvailable(machine: Machine) : Boolean
 }
