@@ -19,10 +19,7 @@ participant inc_2 as "inc_2: AnimalAttackIncident"
 
 
 activate sim
-sim -> log : LogSimStart(7)
-activate log
-log --> sim
-deactivate log
+
 sim -> sim: canTick()
 activate sim
 sim --> sim: true
@@ -150,6 +147,10 @@ loop for each cloud in clouds
             activate cl_3
             cl_3 --> ch
             deactivate cl_3
+            ch -> log : LogCloudMoved(cl_3.id, 4000, 23, 22)
+            activate log
+            log --> ch
+            deactivate log
             ch -> cl_3 : setTileTraversalsLeft(cl_3.tileTraversalsLeft - 1)
             activate cl_3
             cl_3 --> ch
@@ -191,6 +192,10 @@ loop for each cloud in clouds
             activate cl_3
             cl_3 --> ch
             deactivate cl_3
+            ch -> log : LogCloudMoved(cl_3.id, 4000, 20, 18)
+            activate log
+            log --> ch
+            deactivate log
             ch -> cl_3 : setTileTraversalsLeft(cl_3.tileTraversalsLeft - 1)
             activate cl_3
             cl_3 --> ch
@@ -212,6 +217,10 @@ loop for each cloud in clouds
             destroy cl_5
             ch --> ch : cl_10
             deactivate ch
+            ch -> log : LogCloudUnion(cl_3.id, cl_5.id, cl_10.id, 6000, cl_3.duration, 18)
+            activate log
+            log --> ch
+            deactivate log
             ch -> ch: rain(cl_10)
             activate ch
             ch -> Field_18 : getMoisture()
@@ -230,19 +239,54 @@ loop for each cloud in clouds
             activate cl_10
             cl_10 --> ch
             deactivate cl_10
-            ch -> Field_18: getSunlight()
-            activate Field_18
-            Field_18 --> ch : 140
-            deactivate Field_18
-            ch -> cl_10 : setSunlight(cl_10, 140-50)
+            ch --> ch
+            deactivate ch
+            ch -> log : LogRain(cl_10.id, 18, 800)
+            activate log
+            log --> ch
+            deactivate log
+            ch --> ch
+            deactivate
+            ch -> ch : moveCloudTo(cl_10, 16)
+            activate ch
+            ch -> cl_10 : setLocation(16)
             activate cl_10
             cl_10 --> ch
             deactivate cl_10
+            ch -> log : LogCloudMoved(cl_10.id, 3400, 150, 16)
+            activate log
+            log --> ch
+            deactivate log
+            ch -> Field_150: setSunlight(140-3)
+            activate Field_150
+            Field_150 --> ch
+            deactivate Field_150
+            ch -> log : LogCloudMoveSunlight(150, 137)
+            activate log
+            log --> ch
+            deactivate log
+            ch -> cl_10 : setTileTraversalsLeft(cl_10.tileTraversalsLeft - 1)
+            activate cl_10
+            cl_10 --> ch
+            deactivate cl_10
+            ch -> ch: shouldDestroy(cl_10)
+            activate ch
+            ch --> ch : true
+            deactivate ch
+            ch -> ch : destroyCloud(cl_10)
+            activate ch
+            destroy cl_10
             ch --> ch
             deactivate ch
+            ch -> log : logCloudGotStuck(cl_10.id, 16)
+            activate log
+            log --> ch
+            deactivate log
             ch --> ch
             deactivate ch
+
     end
+end
 end
 
 loop for each cloud in clouds
@@ -261,6 +305,10 @@ deactivate ch
 sim -> fh : startFarmPhase()
 activate fh
 loop for each farm in farms
+    fh -> log : LogFarmStart(farm.id)
+    activate log
+    log --> fh
+    deactivate log
     fh -> fh: startFarming(farm_2)
     activate fh
     fh -> fh : resetAllMachines(farm_2.machines)
@@ -273,6 +321,10 @@ loop for each farm in farms
     activate fh
     fh --> fh: listOf()
     deactivate fh
+    fh -> log: LogFarmSowingPlans(farm.id, listOf())
+    activate log
+    log --> fh
+    deactivate log
     fh --> fh
     deactivate fh
 
@@ -307,6 +359,11 @@ loop for each farm in farms
     activate fh
     fh --> fh : NULL
     deactivate fh
+
+    fh -> log : LogFarmFinished(farm.id)
+    activate log
+    log --> fh
+    deactivate log
 
     fh --> fh
     deactivate fh
@@ -353,6 +410,10 @@ loop for tileId in inc_1.tileIdsInRadius
         deactivate plantation_150
     end
 end
+inc_1 -> log : logStatistics(incident.id, listOf(150))
+activate log
+log --> inc_1
+deactivate log
 inc_1 --> ih
 deactivate inc_1
 ih -> inc_2 : execute(map)
@@ -389,10 +450,15 @@ loop for tileId in inc_2.tileIdsInRadius
         deactivate field_18
     end
 end
+inc_2 -> log : logIncident(incident.id, listOf(18))
+activate log
+log --> inc_2
+deactivate log
 inc_2 --> ih
 deactivate inc_2
 ih --> sim
 deactivate ih
+
 
 sim -> HarvestCalculator: calculateHarvestEstimates(44, 8, plantables)
 activate HarvestCalculator
@@ -441,16 +507,65 @@ loop for each plantable in plantables
     activate HarvestCalculator
     HarvestCalculator --> HarvestCalculator
     deactivate HarvestCalculator
+
+    HarvestCalculator -> log : logActionNotPerformed(plantable.id, plantable.getRequiredActions())
+    activate log
+    log --> HarvestCalculator
+    deactivate log
+
+    HarvestCalculator -> log : logHarvestEstimateChanged(plantable.id, plantable.plant.harvestEstimate, plantable.plant.plantType)
+    activate log
+    log --> HarvestCalculator
+    deactivate log
+
 end
 
 HarvestCalculator -> HarvestCalculator: calculateStatistics(plantables)
 activate HarvestCalculator
+
+HarvestCalculator -> log : logStatisticsCalculated()
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsForEachFarm(farm.id, total_harvest_per_farm_per_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestedAmountForEachPlantType(plantType, total_harvest_per_plant_per_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestEstimateInMap(amount_for_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
 HarvestCalculator --> HarvestCalculator
 deactivate HarvestCalculator
 
+HarvestCalculator -> log : logStatisticsForEachFarm(farm.id, total_harvest_per_farm_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+
+HarvestCalculator -> log : logStatisticsTotalHarvestedAmountForEachPlantType(plantType, total_harvest_per_plant_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestEstimateInMap(amount_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+
+
 HarvestCalculator --> sim
 deactivate HarvestCalculator
-
 
 
 
