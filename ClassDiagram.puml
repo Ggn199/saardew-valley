@@ -341,7 +341,7 @@ class EnvironmentHandler {
     - sunlightPerTick : Map<Int, Int>
 
     + EnvironmentHandler(simData: SimulationData, sunlightPerTick: Map<Int, Int>) : Unit
-    + setSunlightForTick(currentTick : Int, plantables: List<Plantable>) : Unit
+    + setSunlightForTick(yearTick : Int) : Unit
     + reduceSoilMoisture(): Unit
     - adjustMoistureBy(plantable : Plantable, amount : Int) : Unit
 
@@ -519,9 +519,8 @@ class Cloud {
     location : Int
     amount : Int
     duration : Int
+    tileTraversalsLeft : Int
     {static} maxCloudId : Int
-
-
 }
 
 EnvironmentHandler o-- CloudHandler
