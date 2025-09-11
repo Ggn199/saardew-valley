@@ -27,10 +27,10 @@ participant Machine_3 as "machine_3 : Machine"
 participant CloudHandler as "cloudHandler : CloudHandler"
 
 activate Simulation
-Simulation -> log : LogSimStart(32)
-activate log
-log --> Simulation
-deactivate log
+'Simulation -> log : LogSimStart(32)
+'activate log
+'log --> Simulation
+'deactivate log
 Simulation -> Simulation: canTick()
 activate Simulation
 Simulation --> Simulation: true
@@ -42,6 +42,12 @@ activate Simulation
 Simulation --> Simulation
 deactivate Simulation
 Simulation -> Simulation: yearTick++
+
+activate log
+Simulation --> log : logTickStartedInYearTick(currentTick, yearTick)
+log --> Simulation
+deactivate log
+
 activate Simulation
 Simulation --> Simulation
 deactivate Simulation
@@ -98,6 +104,11 @@ loop for all plantable tiles in map
     end
 end
 
+activate log
+EnvironmentHandler --> log : logInfoSoilMoisture(4, 0)
+log --> EnvironmentHandler
+deactivate log
+
 EnvironmentHandler --> Simulation
 deactivate EnvironmentHandler
 Simulation -> CloudHandler: moveClouds()
@@ -108,7 +119,14 @@ deactivate CloudHandler
 Simulation -> FarmHandler: startFarmPhase()
 activate FarmHandler
 loop for each farm in farms
+
     FarmHandler -> FarmHandler: startFarming(farm)
+
+    activate log
+        FarmHandler --> log : logFarmStart(34)
+        log --> FarmHandler
+        deactivate log
+
     activate FarmHandler
     FarmHandler -> FarmHandler: resetAllMachines(farm.machines)
     activate FarmHandler
@@ -123,6 +141,13 @@ loop for each farm in farms
     FarmHandler -> FarmHandler: startSowing(farm.sowingPlans)
     activate FarmHandler
     FarmHandler -> FarmHandler: filterAndOrderActivePlans(farm.sowingPlans)
+
+    activate log
+    FarmHandler --> log : logFarmSowingPlans(34, list_plans)
+    log --> FarmHandler
+    deactivate log
+
+
     activate FarmHandler
     FarmHandler --> FarmHandler: ListOf(sp)
     deactivate FarmHandler
@@ -215,7 +240,25 @@ loop for each farm in farms
             Field_40 --> MachineController
             deactivate Field_40
             MachineController --> MachineController
+
+
+            MachineController --> log : logFarmAction(1, SOWING, 40, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController --> log : logFarmAction(1, SOWING, 40, 4)
+            activate log
+            log --> MachineController :
+            deactivate log
+
+
+
             deactivate MachineController
+
+
+
+
             MachineController -> MachineController : canContinue(machine_1)
             activate MachineController
             MachineController --> MachineController : true
@@ -243,6 +286,17 @@ loop for each farm in farms
             Field_44 --> MachineController
             deactivate Field_44
             MachineController --> MachineController
+
+                        MachineController --> log : logFarmAction(Machine_1, SOWING, 40, 4)
+                        activate log
+                        log --> MachineController
+                        deactivate log
+
+                        MachineController --> log : logFarmAction(1, SOWING, 44, 4)
+                        activate log
+                        log --> MachineController :
+                        deactivate log
+
             deactivate MachineController
             MachineController -> MachineController : canContinue(machine_1)
             activate MachineController
@@ -256,6 +310,12 @@ loop for each farm in farms
             activate MachineController
             MachineController --> MachineController
             deactivate MachineController
+
+            MachineController --> log : logFarmMachineReturned(1)
+            activate log
+            log --> MachineController
+            deactivate log
+
             MachineController --> FarmHandler: true
             deactivate MachineController
         end
@@ -403,10 +463,10 @@ end
 
                     MachineController -> plant : getHarvestEstimate()
                     activate plant
-                    plant --> MachineController : 12345
+                    plant --> MachineController : 320850
                     deactivate plant
 
-                    MachineController -> Field_42 : setHarvestedAmount(12345)
+                    MachineController -> Field_42 : setHarvestedAmount(320850)
                     activate Field_42
                     Field_42 --> MachineController
                     deactivate Field_42
@@ -422,6 +482,17 @@ end
                     Field_42 --> MachineController
                     deactivate Field_42
                     MachineController --> MachineController
+
+                                MachineController --> log : logFarmAction(2, HARVESTING, 42, 10)
+                                activate log
+                                log --> MachineController
+                                deactivate log
+
+                                MachineController --> log : logFarmHarvest(2, 320850, PUMPKIN)
+                                activate log
+                                log --> MachineController
+                                deactivate log
+
                     deactivate MachineController
                     MachineController -> MachineController : canContinue()
                     activate MachineController
@@ -431,6 +502,17 @@ end
                     activate MachineController
                     MachineController --> MachineController
                     deactivate MachineController
+            MachineController --> log : logFarmMachineReturned(2)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController --> log : logMachineHarvested(2, 320850, PUMPKIN)
+            activate log
+            log --> MachineController
+            deactivate log
+
+
                     MachineController --> FarmHandler
                     deactivate MachineController
 
@@ -601,6 +683,13 @@ end
             Field_5 --> MachineController
             deactivate Field_5
             MachineController --> MachineController
+
+            MachineController --> log : logFarmAction(3, IRRIGATING, 46, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+
+
             deactivate MachineController
             MachineController -> MachineController : canContinue()
             activate MachineController
@@ -608,9 +697,9 @@ end
             deactivate MachineController
             MachineController -> MachineController : getNextTileInRange()
             activate MachineController
-            MachineController --> MachineController : Field_52
+            MachineController --> MachineController : Field_50
             deactivate MachineController
-            MachineController -> MachineController : moveMachineTo(machine_1, Field_52)
+            MachineController -> MachineController : moveMachineTo(machine_3, Field_50)
             activate MachineController
             MachineController --> MachineController
             deactivate MachineController
@@ -621,6 +710,12 @@ end
             Field_5 --> MachineController
             deactivate Field_5
             MachineController --> MachineController
+
+            MachineController --> log : logFarmAction(3, IRRIGATING, 52, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+
             deactivate MachineController
             MachineController -> MachineController : canContinue()
             activate MachineController
@@ -634,6 +729,12 @@ end
             activate MachineController
             MachineController --> MachineController
             deactivate MachineController
+
+            MachineController --> log : logFarmMachineReturned(3)
+            activate log
+            log --> MachineController
+            deactivate log
+
             MachineController --> FarmHandler
             deactivate MachineController
         FarmHandler --> FarmHandler
@@ -641,6 +742,12 @@ end
 end
 end
 FarmHandler --> Simulation
+
+FarmHandler --> log : logFarmFinished(34)
+            activate log
+            log --> FarmHandler
+            deactivate log
+
 deactivate FarmHandler
 
 Simulation -> IncidentHandler: handleIncidents(currentTick)
