@@ -122,8 +122,9 @@ loop for each farm in farms
 
     FarmHandler -> FarmHandler: startFarming(farm)
 
-    activate log
+
         FarmHandler --> log : logFarmStart(34)
+        activate log
         log --> FarmHandler
         deactivate log
 
@@ -142,8 +143,9 @@ loop for each farm in farms
     activate FarmHandler
     FarmHandler -> FarmHandler: filterAndOrderActivePlans(farm.sowingPlans)
 
-    activate log
+
     FarmHandler --> log : logFarmSowingPlans(34, list_plans)
+    activate log
     log --> FarmHandler
     deactivate log
 
@@ -758,6 +760,12 @@ deactivate IncidentHandler
 Simulation -> HarvestCalculator: updateHarvestEstimates(32, 19, plantables)
 activate HarvestCalculator
 loop for each plantable in plantables
+
+HarvestCalculator --> log : logActionNotPerformed(plantable.id, plantable.getRequiredActions(currentTick, yearTick))
+activate log
+log --> HarvestCalculator
+deactivate log
+
     HarvestCalculator -> HarvestCalculator: checkAndApplyLateSowingEffects(32, 19)
     activate HarvestCalculator
     HarvestCalculator --> HarvestCalculator
@@ -802,6 +810,13 @@ loop for each plantable in plantables
     activate HarvestCalculator
     HarvestCalculator --> HarvestCalculator
     deactivate HarvestCalculator
+
+HarvestCalculator --> log : logHarvestEstimateChanged(plantable.id, plantable.plant.getHarvestEstimate())
+activate log
+log --> HarvestCalculator
+deactivate log
+
+
 end
 
 HarvestCalculator -> HarvestCalculator: calculateStatistics(plantables)
