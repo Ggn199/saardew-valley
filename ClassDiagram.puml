@@ -127,7 +127,7 @@ class HarvestCalculator{
      - checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int) : Unit
      - checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int) : Unit
      - checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int) : Unit
-     - calculateStatistics(plantables : List<Plantable>) : Int
+     - calculateStatistics(plantables : List<Plantable>) : unit
 
 }
 
@@ -203,7 +203,6 @@ enum FieldPlantType{
 
     -weedingTicks : List<Int>
     -weedingStep : Int?
-    -bloomingTicksAfterSowing : List<Int>
     -pollinationRelativeToSowing : List<Int>
     -weedingPenalty : Double = 0.9
     -lateSowingPenalty : Double = 0.8
@@ -220,7 +219,6 @@ PlantationPlant o-- PlantationPlantType
 enum PlantationPlantType{
     -cuttingWindow : List<Int>
     -mowingWindow : List<Int>
-    -bloomingYearTicks : List<Int>
     -pollinationWindow: List<Int>
     -mowingPenalty : Double = 0.9
     -cuttingPenalty : Double = 0.5
@@ -250,6 +248,8 @@ class Parser {
     -crossValidateFarmsAndTheirSowingPlans() : Boolean
     -crossValidationIncidents(incidents : List<Incident>) : Boolean
     -crossValidationIncidentsAndMap(incidents : List<Incident>, tileMap : TileMap) : Boolean
+    -crossValidateIncidentsAndSowingPlans(incidents : List<Incident> , farms : List<farms> )
+
 }
 
 class MapParser {
@@ -507,9 +507,7 @@ class SowingPlan {
     -id : Int
     -tick : Int
     -fieldPlantType : FieldPlantType
-    -fields : List<Field>?
-    -location : Int?
-    -radius : Int?
+    -fields : List<int>
 }
 
 
@@ -584,8 +582,8 @@ enum ActionType {
     IRRIGATING
     HARVESTING
 }
-
-
+Coordinate --o TileMap
+Coordinate --o Tile
 
 
 
