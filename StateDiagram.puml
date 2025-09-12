@@ -1,14 +1,15 @@
 @startuml
 'https://plantuml.com/state-diagram
 
-scale 350 width
+skinparam linetype polyline
+
 [*] --> ParsingStarted : parse(filenames : List<String>)
-ParsingStarted --> MapParsed: parseMap(filenames : JSONString)
+ParsingStarted --> TileMapParsed: parseMap(filename : JSONString)
 ParsingStarted --> [*] : Parsing Failed
-MapParsed --> FarmsParsed : parseFarm(filenames : List<String>)
-MapParsed --> [*] : Parsing Failed
-FarmsParsed -->CloudHandlerCreated : CloudHandler(map : TileMap, clouds : List<Clouds>)
-CloudHandlerCreated --> ScenarioParsed : parseScenario(filenames : List<String>)
+TileMapParsed --> FarmsParsed : parseFarm(filename: JSONString, map : TileMap)
+TileMapParsed --> [*] : Parsing Failed
+FarmsParsed --> ScenarioParsed : parseScenario(filename: JSONString, map : TileMap, farms : List<Farm>)
+ScenarioParsed --> ScenarioParsed : CloudHandler(tilemap, clouds)
 FarmsParsed --> [*] : Parsing Failed
 ScenarioParsed --> SimulationDataCreated : SimulationData(map : Map, farms : List<Farm>, incidents : List<Incident>, clouds : List<Cloud>)
 ScenarioParsed --> [*] : Parsing Failed
@@ -20,23 +21,41 @@ FarmHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : Simula
 IncidentHandlerCreated -> SimulationCreated : Simulation(yearTick: Int, simData : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
 SimulationCreated --> SimulationRunning : run()
 SimulationRunning --> SimulationCanRun : canTick() [true]
-SimulationRunning --> SimulationStatistics : canTick() [false]
+SimulationRunning --> SimulationEnded : canTick() [false]
+SimulationEnded --> SimulationStatisticsCalculatedAndLogged : calculateStatistics()
+SimulationStatisticsCalculatedAndLogged --> [*]
 SimulationCanRun --> SimulationNewTick : startTick()
 SimulationNewTick --> SunlightsUpdated : setSunlightForTick()
 SunlightsUpdated --> ReducedMoisture : reduceSoilMoisture()
 ReducedMoisture --> MovingClouds : moveClouds()
-MovingClouds --> MovingClouds : moveCloudTo()
-MovingClouds --> Farming : startFarmPhase() [no clouds left]
-Farming -->  FarmingForFarm : startFarming(farm:Farm) [there are farms left]
-Farming --> StartHandlingIncidents : handleIncidents() [no more farms are left]
-FarmingForFarm --> MachinesReset : resetAllMachines(farm.machines)
-MachinesReset --> Sowing : startSowing(farm.sowingPlans:List<sowingPlan>)
+MovingClouds --> CloudInMove : moveCloudTo() [cloud can move]
+CloudInMove --> CloudInMove : moveCloudTo(), mergeClouds(), rain()
 
-Sowing --> SowingPriorityPlan : filterAndOrderActivePlans(farm.sowingPlans)
-SowingPriorityPlan --> PriorityOfSowingTiles : filterPlantablesThatRequire(SOWING, prioritySowingPlan.fields).sort()
-PriorityOfSowingTiles --> PriorityOfMachinesSowingPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(action, machines)))
-PriorityOfMachinesSowingPlant --> FoundBestMachineSowingTileCombination : [a combination exists and canReach()]
-PriorityOfMachinesSowingPlant --> HarvestPlantation : startOperation(HARVESTING, farm.plantations) [no suitable combination for sowing]
+ReducedMoisture --> FarmingPhaseStarted : startFarmPhase() [no clouds exist]
+'FARMING PHASE STARTING
+MovingClouds --> FarmingPhaseStarted : startFarmPhase() [cloud cannnot move]
+CloudInMove --> FarmingPhaseStarted : startFarmPhase() [cloud cannnot move]
+FarmingPhaseStarted -->  StartHandlingIncidents : handleIncidents() [there are no farms]
+
+'FOR EACH FARM
+FarmingPhaseStarted -->  FarmingForEachFarm : startFarming(farm:Farm) [there are farms]
+Farming --> StartHandlingIncidents : handleIncidents() [no more farms are left]
+FarmingForEachFarm --> MachinesReset : resetAllMachines(farm.machines)
+MachinesReset --> SowingPhase : startSowing(farm.sowingPlans:List<sowingPlan>)
+
+SowingPhase --> ActiveSowingPlansOrdered : filterAndOrderActivePlans(farm.sowingPlans)
+'sowingPlans is empty
+SowingPhase --> FilteredPlantables : skip to harvesting [no sowingPlan exist]
+ActiveSowingPlansOrdered --> SortedPlantablesOfThePlan : sortPlantablesByAscendingId(SOWING, prioritySowingPlan.fields)
+SortedPlantablesOfThePlan --> FilteredPlantables : filterPlantablesThatareOfPlantType(sp.PlantType, sorted_plantables)
+FilteredPlantables --> MachinesForFilteredPlantables : getSuitableMachinesOrdered(SOWING, farm.machines)
+MachinesForFilteredPlantables --> MachinesForFilteredPlantables : sortMachinesByDurationAndAscendingId(MutableListOf(Machine_1))
+
+MachinesForFilteredPlantables --> MachinesRanForPlantables : runMachine(machine,tilemap, filtered_plantables, SOWING, type, farm.farmsteads)
+MachinesForFilteredPlantables --> SowingPhase : looping
+
+FilteredPlantables --> FoundBestMachineSowingTileCombination : [a combination exists and canReach()]
+FilteredPlantables --> HarvestPlantation : startOperation(HARVESTING, farm.plantations) [no suitable machine for sowing]
 FoundBestMachineSowingTileCombination --> MachineReadyToPerform : moveMachineTo(plantable:Plantable)
 
 MachineReadyToPerform-->MachineStopsAction :  doAction(machine,action,planttype)
@@ -48,13 +67,13 @@ MachineStays --> Sowing: startSowing(farm.sowingPlans:List<sowingPlan>)
 MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
 MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
 
-HarvestPlantation --> PriorityOfHarvestPlantation : filterPlantablesThatRequire(HARVESTING, farm.plantations).sort()
-PriorityOfHarvestPlantation --> PriorityOfMachinesHarvestPlantationPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(HARVESTING, machines)))
-PriorityOfMachinesHarvestPlantationPlant --> FoundBestMachineHarvestPlantationTileCombination : [a combination exists and canReach()]
-PriorityOfMachinesHarvestPlantationPlant --> HarvestFields : startOperation(HARVESTING, farm.fields) [no suitable combination for harvesting plantations]
+HarvestPlantation --> PlantablesFilteredOrdered : getSuitablePlantablesOrdered(HARVESTING, farm.plantations)
+PlantablesFilteredOrdered --> MachinesFilteredOrderedForPlantables : getSuitableMachinesOrdered(HARVESTING, farm.plantations)
+MachinesFilteredOrderedForPlantables --> FoundBestMachineHarvestPlantationTileCombination : [a combination exists and canReach()]
+MachinesFilteredOrderedForPlantables --> HarvestFields : startOperation(HARVESTING, farm.fields) [no suitable combination for harvesting plantations]
 FoundBestMachineHarvestPlantationTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
 
-HarvestFields --> PriorityOfHarvestField : filterPlantablesThatRequire(HARVESTING, farm.fields).sort()
+HarvestFields --> FilteredFields : filterPlantablesThatRequire(HARVESTING, farm.fields).sort()
 PriorityOfHarvestField --> PriorityOfMachinesHarvestFieldPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(HARVESTING, machines)))
 PriorityOfMachinesHarvestFieldPlant --> FoundBestMachineHarvestFieldTileCombination : [a combination exists and canReach()]
 PriorityOfMachinesHarvestFieldPlant --> CuttingPlantation : startOperation(CUTTING, farm.plantations)[no suitable combination for harvesting fields]
@@ -122,7 +141,7 @@ CalculatingStatisticsTick --> TickStatisticsCalculated: [no more plantables to u
 TickStatisticsCalculated --> SimulationRunning
 
 
-SimulationStatistics --> [*]
+
 
 
 
