@@ -112,15 +112,21 @@ BeeHappy --> StartHandlingIncidents :  [no plants to pollinate left]
 
 
 StartHandlingIncidents --> Drought : incident.execute() [incident is Drought and is suitable]
-Drought --> StartHandlingIncidents
+Drought --> DryThingOut : SoilMoistureTo0()
+DryThingOut --> DryThingOut : DestroyPlant()
+DryThingOut --> StartHandlingIncidents 
+
 
 
 StartHandlingIncidents --> CityExpansion : incident.execute() [incident is CityExpansion and is suitable]
 CityExpansion --> StartHandlingIncidents
-
+CityExpansion --> PlaceCutOff: createVILLAGE()
+PlaceCutOff --> PlaceCutOff : DestroyPlant() [there are plants on tile] 
+PlaceCutOff --> StartHandlingIncidents 
 
 StartHandlingIncidents --> AnimalAttack : incident.execute() [incident is AnimalAttack and is suitable]
-AnimalAttack --> StartHandlingIncidents
+AnimalAttack --> AffectedByAnimal: ReduceHarvest()
+AffectedByAnimal --> AffectedByAnimal : ResetMowing() [plantation tiles]
 
 
 StartHandlingIncidents --> StartUpdatingHarvestEstimates :  updateHarvestEstimates(currentTick, yearTick, plantables)[no more incidents left]
