@@ -58,14 +58,15 @@ FilteredPlantables --> FoundBestMachineSowingTileCombination : [a combination ex
 FilteredPlantables --> HarvestPlantation : startOperation(HARVESTING, farm.plantations) [no suitable machine for sowing]
 FoundBestMachineSowingTileCombination --> MachineReadyToPerform : moveMachineTo(plantable:Plantable)
 
-MachineReadyToPerform-->MachineStopsAction :  doAction(machine,action,planttype)
-MachineStopsAction --> MachineCanContinueAction: [canContinue()]
-MachineStopsAction --> MachineReturnsToShed : machine.was_used=true [!canContinue() & !canReach(homeshed)]
-MachineStopsAction --> MachineStays : machine.was_used=true [!canContinue() & canReach(homeshed)]
+MachineReadyToPerform-->ActionDone :  doAction(machine,action,planttype)
+ActionDone --> MachineCanContinueAction: [canContinue()]
+'ActionDone --> MachineReturnsToAnotherShed : machine.was_used=true [!canContinue() & !canReach(homeshed)]
+ActionDone --> MachineReturnsToHomeshed : returnToFarmstead[!canContinue() & canReach(List<farmStead>)]
+ActionDone --> MachineStuck : returnToFarmstead[!canContinue() & !canReach(List<farmStead>)]
 MachineReturnsToShed --> Sowing: , startSowing(farm.sowingPlans:List<sowingPlan>)
-MachineStays --> Sowing: startSowing(farm.sowingPlans:List<sowingPlan>)
+'MachineStays --> Sowing: startSowing(farm.sowingPlans:List<sowingPlan>)
 MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
-MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
+'MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
 
 HarvestPlantation --> PlantablesFilteredOrdered : getSuitablePlantablesOrdered(HARVESTING, farm.plantations)
 PlantablesFilteredOrdered --> MachinesFilteredOrderedForPlantables : getSuitableMachinesOrdered(HARVESTING, farm.plantations)
