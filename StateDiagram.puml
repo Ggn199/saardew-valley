@@ -75,7 +75,31 @@ SuitableMachineFound --> DecideOnMachineLevel : machine.was_used=true [no suitab
 FoundBestRemainingMachineTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
 MachineReadyToPerform : moveMachineTo(plantable:Plantable)
 
-StartHandlingIncidents --> StartHandlingIncidents : incident.execute(map) [there are suitabale incidents left]
+'StartHandlingIncidents --> StartHandlingIncidents : incident.execute(map) [there are suitabale incidents left]
+StartHandlingIncidents --> BrokenMachine : incident.execute() [incident is BrokenMachineIncident and is suitable]
+BrokenMachine --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> CloudCreation : incident.execute() [incident is CloudCreation and is suitable]
+CloudCreation --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> BeeHappy : incident.execute() [incident is BeeHappy and is suitable]
+BeeHappy --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> Drought : incident.execute() [incident is Drought and is suitable]
+Drought --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> CityExpansion : incident.execute() [incident is CityExpansion and is suitable]
+CityExpansion --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> AnimalAttack : incident.execute() [incident is AnimalAttack and is suitable]
+AnimalAttack --> StartHandlingIncidents
+
+
 StartHandlingIncidents --> StartUpdatingHarvestEstimates :  updateHarvestEstimates(currentTick, yearTick, plantables)[no more incidents left]
 StartUpdatingHarvestEstimates --> MissedMowingApplied : checkAndApplyMissedMowingEffects(yearTick)
 
