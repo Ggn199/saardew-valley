@@ -7,7 +7,7 @@ class Main {
     + main(args: Array<String>) : Unit
     - validateArgs(args) : Boolean
     - createLogger(logLevel: String, out: String) : Unit
-    - startParsing(mapJsonFile: String, farmsJsonFile : String, scenarioJsonFile: String) : SimulationData
+    - startParsing(mapJsonFile: String, farmsJsonFile : String, scenarioJsonFile: String) : Tuple<SimulationData, CloudHandler>
 }
 
 Simulation <-.- Main : calls
@@ -44,18 +44,18 @@ enum TileType {
 Tile <|-- Plantable
 Plantable o-- Plant
 Plantable o-- PlantableState
-abstract class Plantable {
+class Plantable {
     -state : PlantableState
-    -type : TileType
     -plant : Plant?
     -possiblePlantTypes : List<PlantType>
     -sunlight :  Int? {0 < sunlight} = NULL
     -moistureCapacity : Const Int
     -moisture : Int = moistureCapacity
-    -lastHarvestedAtTick : Int? = NULL
+    -fallowForTicks : Int? = NULL
     -operatedOnCurrentTick : Boolean = false
 
-    -harvestedAmount : Int = 0
+    -harvestedAmountInTick : Int = 0
+    -harvestedAmountInSimulation : Int = 0
 
 
     +getRequiredActions(currentTick : Int, yearTick: Int): List<ActionType>
@@ -126,7 +126,7 @@ class HarvestCalculator{
      - checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int) : Unit
      - checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int) : Unit
      - checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int) : Unit
-     - checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int)
+     - checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int) : Unit
      - calculateStatistics(plantables : List<Plantable>) : Int
 
 }
@@ -289,7 +289,7 @@ class ScenarioParser {
     -validateParameters(cloud : JSONObject) : Boolean
     -validateAndCreateCloud(cloud: JSONObject) : Cloud
     -validateSingleCloudOnSameTile(clouds : List<Cloud>) : Boolean
-    -createCloudHandler(clouds : List<Cloud>) : CloudHandler
+    -createCloudHandler(clouds : List<Cloud>, map : TileMap) : CloudHandler
     -parseIncidents(Incidents: JSONArray, TileMap, List<Farm>, cloudHandler : CloudHandler) : List<Incident>
     -validateParameters(incident : JSONObject) : Boolean
     -validateAndCreateIncident(incident: JSONObject, TileMap, List<Farm>, cloudHandler : CloudHandler) : Incident
@@ -334,11 +334,13 @@ class Simulation {
 
 Simulation o-- HarvestCalculator
 
-
+class SunlightValues {
+    + sunlightPerTick : Map<Int, Int>
+}
 
 class EnvironmentHandler {
     - map : TileMap
-    - sunlightPerTick : Map<Int, Int>
+    - sunlightPerTick : SunlightValues
 
     + EnvironmentHandler(simData: SimulationData, sunlightPerTick: Map<Int, Int>) : Unit
     + setSunlightForTick(yearTick : Int) : Unit
@@ -347,6 +349,7 @@ class EnvironmentHandler {
 
 }
 
+EnvironmentHandler o-- SunlightValues
 
 class IncidentHandler {
     - map : TileMap
@@ -381,7 +384,7 @@ class TileMap {
 
 
 
-class Coordinate <<object>>{
+class Coordinate {
     + x : Int
     + y : Int
 
@@ -466,16 +469,17 @@ class FarmHandler {
     -map : TileMap
     -farms : List<Farm>
     -machineController : MachineController
-    +startFarmPhase(currentTick : Int) : Unit
-    -startFarming(farm : Farm) :
+    +startFarmPhase(currentTick : Int, yearTick : Int) : Unit
+    -startFarming(farm : Farm, currentTick : Int, yearTick : Int) : Unit
+    -resetAllPlantables(farm: Farm) : Unit
     -resetAllMachines(machines : List<Machine>) : Unit
-    -filterAndOrderActivePlans(sowingPlans : List<SowingPlan>) : List<SowingPlan>
-    -startSowing(plantables: List<Plantables>, sowingPlans : Unit
-    -startOperation(action : ActionType,plantables: List<Plantables>) : Unit
+    -filterAndOrderActivePlans(sowingPlans : List<SowingPlan>, currentTick : Int) : List<SowingPlan>
+    -startSowing(plantables: List<Plantables>, sowingPlans : List<SowingPlan>, yearTick : Int) : Unit
+    -startOperation(action : ActionType,plantables: List<Plantables>, currentTick : Int, yearTick : Int) : Unit
     -findBestActionThatRemainingMachinesCanDo() : ActionType?
-    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType) : List<Plantable>
+    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType, currentTick : Int, yearTick : Int) : List<Plantable>
 
-    -filterPlantablesThatRequire(action : ActionType, plantables: List<Plantables>) : List<Plantable>
+    -filterPlantablesThatRequire(action : ActionType, plantables: List<Plantables>, currentTick : Int, yearTick : Int) : List<Plantable>
     -filterPlantablesThatAreOfPlantType(plantType : PlantType, plantables: List<Plantables>) : List<Plantable>
     -sortPlantablesByAscendingId(plantables: List<Plantables>) : List<Plantable>
 
@@ -523,7 +527,7 @@ class Cloud {
     {static} maxCloudId : Int
 }
 
-EnvironmentHandler o-- CloudHandler
+Simulation o-- CloudHandler
 CloudHandler o-- Cloud
 
 class CloudHandler {
@@ -531,12 +535,13 @@ class CloudHandler {
     -clouds : List<Cloud>
 
     + moveClouds(): Unit
+    - resetAllClouds() : Unit
     - moveCloudTo(cloud : Cloud, targetTileId : Int) : Unit
     - rain(cloud : Cloud): Unit
+    - shouldDestroy(cloud: Cloud) : Unit
     - destroyCloud(cloud : Cloud): Unit
     - shouldMerge(cloud : Cloud) : Cloud?
     - mergeClouds(c1: Cloud, c2: Cloud): Cloud
-
 }
 
 

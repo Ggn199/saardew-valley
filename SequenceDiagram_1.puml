@@ -306,6 +306,49 @@ Parser -> SimulationData : SimulationData(map, farms, clouds, incidents)
 activate SimulationData
 SimulationData --> Parser: simulationData
 deactivate SimulationData
+Parser --> Parser : Tuple<List<Incident>, CloudHandler>
+deactivate Parser
+
+Parser -> Parser : crossValidationOnTiles(TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationOnFarms(TileMap, farms)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationAdjacentTilesCategory(TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationOnFarmsAndTiles(TileMap, farms)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationBrokenMachineExistInFarms(farms, incidents)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationFarmsAndTheirSowingPlans()
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationIncidents(incidents)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationIncidentsAndMap(incidents, TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
 Parser --> main : simulationData
 deactivate Parser
 
@@ -351,19 +394,6 @@ deactivate Simulation
 Simulation --> main
 
 
-
-
-
-
-
-
-
-
-
-
-'create SimulationData
-'Parser -> SimulationData : SimulationData(Map, Farms, Scenario)
-'SimulationData --> Parser
 
 
 
