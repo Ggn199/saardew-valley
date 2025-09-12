@@ -77,15 +77,18 @@ MachineReadyToPerform : moveMachineTo(plantable:Plantable)
 
 'StartHandlingIncidents --> StartHandlingIncidents : incident.execute(map) [there are suitabale incidents left]
 StartHandlingIncidents --> BrokenMachine : incident.execute() [incident is BrokenMachineIncident and is suitable]
-BrokenMachine --> StartHandlingIncidents
+BrokenMachine --> BrokenTicksLeftUpdated : setBrokenTicksLeft(maxOf(duration, machine.getBrokenTicksLeft()))
+BrokenTicksLeftUpdated --> StartHandlingIncidents
 
 
 StartHandlingIncidents --> CloudCreation : incident.execute() [incident is CloudCreation and is suitable]
-CloudCreation --> StartHandlingIncidents
+CloudCreation --> CloudCreation : Cloud(tile_id, amount, duration) [there are tileIdsInRadius left]
+CloudCreation --> StartHandlingIncidents : [no more clouds should be created]
 
 
 StartHandlingIncidents --> BeeHappy : incident.execute() [incident is BeeHappy and is suitable]
-BeeHappy --> StartHandlingIncidents
+BeeHappy --> BeeHappy : plant.setPollinatedEffects(plant.getPollinatedEffects()) [there are plants left to pollinate]
+BeeHappy --> StartHandlingIncidents :  [no plants to pollinate left]
 
 
 StartHandlingIncidents --> Drought : incident.execute() [incident is Drought and is suitable]
