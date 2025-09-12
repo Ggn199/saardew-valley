@@ -20,7 +20,7 @@ FarmHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : Simula
 IncidentHandlerCreated -> SimulationCreated : Simulation(yearTick: Int, simData : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
 SimulationCreated --> SimulationRunning : run()
 SimulationRunning --> SimulationCanRun : canTick() [true]
-SimulationRunning --> [*] : canTick() [false]
+SimulationRunning --> SimulationStatistics : canTick() [false]
 SimulationCanRun --> SimulationNewTick : startTick()
 SimulationNewTick --> SunlightsUpdated : setSunlightForTick()
 SunlightsUpdated --> ReducedMoisture : reduceSoilMoisture()
@@ -76,21 +76,26 @@ FoundBestRemainingMachineTileCombination --> MachineReadyToPerform : moveMachine
 MachineReadyToPerform : moveMachineTo(plantable:Plantable)
 
 StartHandlingIncidents --> StartHandlingIncidents : incident.execute(map) [there are suitabale incidents left]
-StartHandlingIncidents --> UpdateHarvestEstimates :  [no more incidents left]
-UpdateHarvestEstimates --> HarvestEstimatesUpdated : updateHarvestEstimate(currentTick, yearTick)
-HarvestEstimatesUpdated --> StatisticsCalculated : calculateStatistics()
-StatisticsCalculated --> SimulationRunning
+StartHandlingIncidents --> StartUpdatingHarvestEstimates :  updateHarvestEstimates(currentTick, yearTick, plantables)[no more incidents left]
+StartUpdatingHarvestEstimates --> MissedMowingApplied : checkAndApplyMissedMowingEffects(yearTick)
 
-'ComputeHarvestEstimates --> MissedMowingApplied : checkAndApplyMissedMowingEffects(yearTick)
-'MissedMowingApplied --> MissedCuttingApplied : checkAndApplyMissedCuttingEffects(currentTick, yearTick)
-'MissedCuttingApplied --> MissedWeedingApplied:checkAndApplyMissedWeedingEffects(currentTick, yearTick)
-'MissedWeedingApplied --> MissedHarvestingApplied : checkAndApplyLateHarvestingEffects(currentTick, yearTick)
-'MissedHarvestingApplied --> SunlightProblemsApplied:checkAndApplySunlightEffects(currentTick, yearTick)
-'SunlightProblemsApplied --> MoistureProblemsApplied:checkAndApplyMoistureEffects(currentTick, yearTick)
-'MoistureProblemsApplied --> LateSowingApplied:checkAndApplyLateSowingEffects(currentTick, yearTick)
-'LateSowingApplied --> PollinationApplied : checkAndApplyPollinationEffects(currentTick, yearTick)
-'PollinationApplied --> AnimalsApplied : checkAndApplyAnimalEffects(currentTick, yearTick)
 
+MissedMowingApplied --> MissedCuttingApplied : checkAndApplyMissedCuttingEffects(currentTick, yearTick)
+MissedCuttingApplied --> MissedWeedingApplied:checkAndApplyMissedWeedingEffects(currentTick, yearTick)
+MissedWeedingApplied --> MissedHarvestingApplied : checkAndApplyLateHarvestingEffects(currentTick, yearTick)
+MissedHarvestingApplied --> SunlightProblemsApplied:checkAndApplySunlightEffects(currentTick, yearTick)
+SunlightProblemsApplied --> MoistureProblemsApplied:checkAndApplyMoistureEffects(currentTick, yearTick)
+MoistureProblemsApplied --> LateSowingApplied:checkAndApplyLateSowingEffects(currentTick, yearTick)
+LateSowingApplied --> PollinationApplied : checkAndApplyPollinationEffects(currentTick, yearTick)
+PollinationApplied --> AnimalsApplied : checkAndApplyAnimalEffects(currentTick, yearTick)
+AnimalsApplied --> CalculatingStatisticsTick: calculateStatistics(plantables)
+CalculatingStatisticsTick --> CalculatingStatisticsTick : [there are plantables left to update]
+CalculatingStatisticsTick --> TickStatisticsCalculated: [no more plantables to update]
+
+TickStatisticsCalculated --> SimulationRunning
+
+
+SimulationStatistics --> [*]
 
 
 
