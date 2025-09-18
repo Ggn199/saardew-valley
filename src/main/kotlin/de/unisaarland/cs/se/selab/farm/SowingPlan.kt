@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.classes
+package de.unisaarland.cs.se.selab.farm
 
  data class SowingPlan(
     val id: Int,

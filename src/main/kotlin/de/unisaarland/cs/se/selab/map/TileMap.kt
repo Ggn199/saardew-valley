@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.classes
+package de.unisaarland.cs.se.selab.map
 
 data class TileMap(
     val idToTile: Map<Int, Tile>,
