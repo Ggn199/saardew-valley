@@ -8,6 +8,6 @@ import de.unisaarland.cs.se.selab.incidents.Incident
 data class SimulationData(
     var tileMap: TileMap,
     var farms: MutableList<Farm>,
-    var scenarioData : MutableList<Incident>,
+    var incidents : MutableList<Incident>,
     var cloudHandler: CloudHandler
 )
