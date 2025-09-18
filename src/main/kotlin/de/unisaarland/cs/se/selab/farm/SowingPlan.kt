@@ -1,6 +1,8 @@
 package de.unisaarland.cs.se.selab.farm
 
- data class SowingPlan(
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+
+data class SowingPlan(
     val id: Int,
     val tick: Int,
     val fieldPlantType: FieldPlantType,

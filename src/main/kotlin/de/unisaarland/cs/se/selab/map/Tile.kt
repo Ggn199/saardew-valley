@@ -1,6 +1,6 @@
 package de.unisaarland.cs.se.selab.map
 
-public final data class Tile(
+open class Tile(
   public final  val id: Int,
   public final  val type: TileType,
   public final  val coordinates: Coordinate,
