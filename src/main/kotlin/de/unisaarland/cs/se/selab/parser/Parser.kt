@@ -4,6 +4,8 @@ import de.unisaarland.cs.se.selab.incidents.Incident
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
+import de.unisaarland.cs.se.selab.SimulationData
+import de.unisaarland.cs.se.selab.Logger
 
 /** A parser to parse the JSON files and create the simulation objects */
 class Parser {
@@ -14,21 +16,44 @@ class Parser {
      * @param farmJsonFile The path to the farm JSON file.
      * @param scenarioJsonFile The path to the scenario JSON file.
      */
-    fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String) {
-        TODO()
+    fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
+    : Result<Pair<SimulationData, CloudHandler>> {
+
+        var tileMap = parseMap(mapJsonFile).getOrElse { e ->
+            Logger.logInvalidFile(mapJsonFile)
+            return Result.failure(e)
+        }
+        Logger.logParsedAndValidated(mapJsonFile)
+
+        var farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
+            Logger.logInvalidFile(farmJsonFile)
+            return Result.failure(e)
+        }
+        Logger.logParsedAndValidated(farmJsonFile)
+
+        var (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
+            Logger.logInvalidFile(scenarioJsonFile)
+            return Result.failure(e)
+        }
+        Logger.logParsedAndValidated(scenarioJsonFile)
+
+        var simData = SimulationData(tileMap, farms,incidents, chandler)
+
+        return Result.success(Pair(simData, chandler))
     }
 
     /**
      * Parses the map JSON file and creates the TileMap object.
      */
-    private fun parseMap(mapJsonFile: String) : TileMap {
+    private fun parseMap(mapJsonFile: String) : Result<TileMap> {
         TODO()
     }
+
 
     /**
      * Parses the farm JSON file and creates the list of Farm objects.
      */
-    private fun parseFarm(tileMap : TileMap, farmJsonFile: String) : MutableList<Farm> {
+    private fun parseFarm(tileMap : TileMap, farmJsonFile: String) : Result<MutableList<Farm>> {
         TODO()
     }
 
@@ -37,8 +62,8 @@ class Parser {
      */
     private fun parseScenario(scenarioJsonFile: String,
                               tileMap: TileMap,
-                              farms: List<Farm>
-    ): Pair<List<Incident>, CloudHandler> {
+                              farms: MutableList<Farm>
+    ): Result<Pair<MutableList<Incident>, CloudHandler>> {
         TODO()
     }
 
