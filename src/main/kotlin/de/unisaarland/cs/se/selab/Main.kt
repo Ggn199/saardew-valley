@@ -1,5 +1,7 @@
 package de.unisaarland.cs.se.selab
 
+import de.unisaarland.cs.se.selab.parser.Parser
+
 import java.io.File
 
 
@@ -24,10 +26,23 @@ Main Function
  **/
 fun main(args: Array<String>) {
     if (!validateArgs(args)) {
-        println("[IMPORTANT] Initialization Info: Arguments are invalid.")
+        println("Arguments are invalid.")
         return
     }
+    val (simData, chandler) = startParsing(args[0], args[1], args[2]).getOrElse { e ->
+        return
+    }
+    // create the simulation
+    // var simulation = Simulation(simData, ...)
 
+
+
+}
+
+private fun startParsing(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
+: Result<Pair<SimulationData, CloudHandler>> {
+    val parser = Parser()
+    return parser.parse(mapJsonFile, farmJsonFile, scenarioJsonFile)
 }
 
 /** Validation **/
