@@ -22,6 +22,11 @@ import de.unisaarland.cs.se.selab.incidents.Incident
 
 class ScenarioParser {
 
+        companion object {
+            private const val DEFAULT_TILE_TRAVERSAL = 10
+        }
+
+
         fun parse(filePath: String, tilemap:TileMap, farms: List<Farm>): Pair<List<Incident>, CloudHandler> {
         val json = Json { ignoreUnknownKeys = true }
         val jsonString = java.io.File(filePath).readText()
@@ -124,7 +129,7 @@ class ScenarioParser {
     private fun validateAndCreateCloud(cloud: CloudJson, maxId: Int, tilemap: TileMap): Cloud {
 
         require(validateParametersCloud(cloud, tilemap)) { "Invalid cloud parameters for cloud id: ${cloud.id}" }
-        val tileTraversalLeft = 10
+        val tileTraversalLeft = DEFAULT_TILE_TRAVERSAL
         return Cloud(
              cloud.id,
              cloud.location,
