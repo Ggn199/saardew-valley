@@ -1,22 +1,38 @@
-package scenarioparser
-import kotlinx.serialization.*
-import kotlinx.serialization.json.*
+package de.unisaarland.cs.se.selab.parser.scenarioparser
+
+import kotlinx.serialization.json.Json
+import de.unisaarland.cs.se.selab.map.Tile
+import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.Cloud
+import de.unisaarland.cs.se.selab.CloudHandler
+import de.unisaarland.cs.se.selab.farm.Farm
+
+import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
+import de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident
+import de.unisaarland.cs.se.selab.incidents.BeeHappyIncident
+import de.unisaarland.cs.se.selab.incidents.DroughtIncident
+import de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident
+import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
+import de.unisaarland.cs.se.selab.incidents.Incident
+
+
+
+
 
 class ScenarioParser {
 
         fun parse(filePath: String, tilemap:TileMap, farms: List<Farm>): Pair<List<Incident>, CloudHandler> {
-        val json = Json { ignoreUnknownKeys = true } // havent been checked
+        val json = Json { ignoreUnknownKeys = true }
         val jsonString = java.io.File(filePath).readText()
         val scenario = json.decodeFromString<Scenario>(jsonString)
 
-        if (!validateJsonData(scenario)) {
-            throw IllegalArgumentException("Invalid JSON data structure")
-        }
+            require(validateJsonData(scenario)) { "Invalid JSON data structure" }
         val clouds = parseClouds(scenario.clouds, tilemap)
         val cloudHandler = createCloudHandler(clouds, tilemap)
         val incidents = parseIncidents(scenario.incidents, tilemap, farms,  cloudHandler)
 
-            return Pair<List<Incident>, CloudHandler>(incidents, cloudHandler)
+            return Pair(incidents, cloudHandler)
 
     }
 
@@ -35,7 +51,7 @@ class ScenarioParser {
     private fun validateCloudData(cloud: CloudJson): Boolean {
         return cloud.id >= 0 &&
                cloud.location >= 0 &&
-               (cloud.duration != null && cloud.duration > 0 || cloud.duration == -1) &&
+               (  cloud.duration > 0 || cloud.duration == -1) &&
                cloud.amount > 0
     }
 
@@ -64,7 +80,7 @@ class ScenarioParser {
     private fun validateIncidentCloudCreationData(incident: CloudCreation): Boolean {
         return incident.location >= 0 &&
                incident.radius >= 0 &&
-               (incident.duration != null && incident.duration > 0 || incident.duration == -1) &&
+               ( incident.duration > 0 || incident.duration == -1) &&
                incident.amount > 0
     }
     private fun validateIncidentAnimalAttackData(incident: AnimalAttack): Boolean {
@@ -82,7 +98,7 @@ class ScenarioParser {
     }
     private fun validateIncidentBrokenMachineData(incident: BrokenMachine): Boolean {
         return incident.machineid >= 0 &&
-                (incident.duration != null && incident.duration > 0 || incident.duration == -1)
+                ( incident.duration > 0 || incident.duration == -1)
     }
     private fun validateIncidentCityExpansionData(incident: CityExpansion): Boolean {
         return incident.location >= 0
@@ -101,24 +117,21 @@ class ScenarioParser {
             cloudList.add(cloud)
 
         }
-        if (!validateCloudPlacement(cloudList, tilemap) || !validateUniqueCloudIds(cloudList)) {
-            throw IllegalArgumentException("Invalid cloud placement // Single Cloud per tile// No cloud on village tile")
-        }
+        require(validateCloudPlacement(cloudList, tilemap) && validateUniqueCloudIds(cloudList))
+        { "Invalid cloud placement: Single Cloud per tile and no cloud on village tile required" }
         return cloudList
     }
     private fun validateAndCreateCloud(cloud: CloudJson, maxId: Int, tilemap: TileMap): Cloud {
-        if (!validateParametersCloud(cloud, tilemap)) {
-            throw IllegalArgumentException("Invalid cloud parameters for cloud id: ${cloud.id}")
-        }
+
+        require(validateParametersCloud(cloud, tilemap)) { "Invalid cloud parameters for cloud id: ${cloud.id}" }
         val tileTraversalLeft = 10
         return Cloud(
-            id = cloud.id,
-            location = cloud.location,
-            duration = cloud.duration,
-            amount = cloud.amount,
-            initialAmount = cloud.amount,
-            tileTraversalLeft,
-            maxId = maxId
+             cloud.id,
+             cloud.location,
+                cloud.amount,
+                cloud.duration,
+                tileTraversalLeft,
+                maxId
         )
     }
     private fun validateParametersCloud(cloud: CloudJson, tilemap: TileMap): Boolean {
@@ -148,20 +161,23 @@ class ScenarioParser {
         return true
     }
     private fun createCloudHandler(clouds: List<Cloud>, map: TileMap): CloudHandler {
-        return CloudHandler(clouds, map)
+        return CloudHandler(map, clouds)
     }
 
     // Incident related methods
-    private fun parseIncidents(scenario: List<IncidentJson>, tilemap: TileMap, farms: List<Farm>, cloudhandler: CloudHandler ): List<Incident>{
+    private fun parseIncidents(scenario: List<IncidentJson>, tilemap: TileMap, farms: List<Farm>,
+                               cloudhandler: CloudHandler ): List<Incident>{
         val incidentList = mutableListOf<Incident>()
         for (incidentJs in scenario) {
             val incident = validateAndCreateIncident(incidentJs, tilemap, farms, cloudhandler)
             incidentList.add(incident)
         }
 
-        if (!validateUniqueIncidentIds(incidentList) || !validateNotTwoCloudsCreationAtSameTickAndTile(incidentList)) {
-            throw IllegalArgumentException("Invalid incident configuration: Duplicate IDs or conflicting CloudCreations")
-        }
+
+        require(validateUniqueIncidentIds(incidentList)
+                && validateNotTwoCloudsCreationAtSameTickAndTile(incidentList))
+        { "Invalid incident configuration: Duplicate IDs or conflicting CloudCreations" }
+
         return incidentList
     }
 
@@ -176,7 +192,8 @@ class ScenarioParser {
     */
 
     // Factory method to validate and create specific incident types
-    private fun validateAndCreateIncident(incident: IncidentJson, tilemap: TileMap, farms: List<Farm>, cloudhandler: CloudHandler): Incident {
+    private fun validateAndCreateIncident(incident: IncidentJson, tilemap: TileMap, farms: List<Farm>,
+                                          cloudhandler: CloudHandler): Incident {
         return when (incident) {
             is CloudCreation -> validateAndCreateCloudCreation(incident, tilemap, cloudhandler)
             is AnimalAttack -> validateAndCreateAnimalAttack(incident, tilemap)
@@ -188,25 +205,26 @@ class ScenarioParser {
     }
 
     //CloudCreation
-    private fun validateAndCreateCloudCreation(incident: CloudCreation, tilemap: TileMap, cloudhandler: CloudHandler): CloudCreationIncident {
-        if (!validateAtLeastOneTileNotVillage(incident, tilemap)) {
-            throw IllegalArgumentException("CloudCreation incident id: ${incident.id} has no valid tiles to create cloud")
-        }
+    private fun validateAndCreateCloudCreation(incident: CloudCreation,
+                                               tilemap: TileMap, cloudhandler: CloudHandler): CloudCreationIncident {
+
+        require(validateAtLeastOneTileNotVillage(incident, tilemap))
+        { "CloudCreation incident id: ${incident.id} has no valid tiles to create cloud" }
         //Get a list of tiles in the radius
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         return CloudCreationIncident(
-            id = incident.id,
-            tick = incident.tick,
-            cloudHandler = cloudhandler,
-            tilesInRadius = tilesInRadius,
-            amount = incident.amount,
-            duration = incident.duration
+            incident.id,
+            incident.tick,
+            cloudhandler,
+            tilesInRadius,
+            incident.amount,
+            incident.duration
         )
     }
     private fun validateAtLeastOneTileNotVillage(incident: CloudCreation, tilemap: TileMap): Boolean {
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         for (id in tilesInRadius) {
-            if (tilemap.getTileById(id).type != TileType.VILLAGE) {
+            if (tilemap.getTileById(id)?.type != TileType.VILLAGE) {
                 return true
             }
         }
@@ -214,22 +232,23 @@ class ScenarioParser {
     }
 
     //Animal Attack
-    private fun validateAndCreateAnimalAttack(incident: AnimalAttack, tilemap: TileMap): AnimalAttackIncident {
-        if (!validateForestTileConstraint(incident, tilemap)) {
-            throw IllegalArgumentException("AnimalAttack incident id: ${incident.id} has no forest tiles in radius")
-        }
+    private fun validateAndCreateAnimalAttack(incident: AnimalAttack,
+                                              tilemap: TileMap): AnimalAttackIncident {
+
+        require (validateForestTileConstraint(incident, tilemap))
+        { "AnimalAttack incident id: ${incident.id} has no forest tiles in radius" }
         // At least one of the impacted tiles must be a forest tile (include center tile)
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         return AnimalAttackIncident(
-            id = incident.id,
-            tick = incident.tick,
-            tilesInRadius = tilesInRadius,
+            incident.id,
+            incident.tick,
+             tilesInRadius,
         )
     }
     private fun validateForestTileConstraint(incident: AnimalAttack, tilemap: TileMap): Boolean {
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         for (id in tilesInRadius) {
-            if (tilemap.getTileById(id).type == TileType.FOREST) {
+            if (tilemap.getTileById(id)?.type == TileType.FOREST) {
                 return true
             }
         }
@@ -238,22 +257,22 @@ class ScenarioParser {
 
     // Bee Happy
     private fun validateAndCreateBeeHappy(incident: BeeHappy, tilemap: TileMap ): BeeHappyIncident {
-        if (!validateMeadowTileConstraint(incident, tilemap )) {
-            throw IllegalArgumentException("BeeHappy incident id: ${incident.id} has no meadow tiles in radius")
-        }
+
+        require(validateMeadowTileConstraint(incident, tilemap))
+        { "BeeHappy incident id: ${incident.id} has no meadow tiles in radius" }
         // At least one of the impacted tiles must be a meadow tile (include center tile)
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         return BeeHappyIncident(
-            id = incident.id,
-            tick = incident.tick,
-            tilesInRadius = tilesInRadius,
-            effect = incident.effect
+            incident.id,
+            incident.tick,
+            tilesInRadius,
+            incident.effect
         )
     }
     private fun validateMeadowTileConstraint(incident: BeeHappy, tilemap: TileMap): Boolean {
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         for (id in tilesInRadius) {
-            if (tilemap.getTileById(id).type == TileType.MEADOW) {
+            if (tilemap.getTileById(id)?.type == TileType.MEADOW) {
                 return true
             }
         }
@@ -262,21 +281,22 @@ class ScenarioParser {
 
     // Drought
     private fun validateAndCreateDrought(incident: Drought, tilemap: TileMap ): DroughtIncident {
-        if (!validateFieldPlantationTileConstraint(incident, tilemap)) {
-            throw IllegalArgumentException("Drought incident id: ${incident.id} has no field or plantation tiles in radius")
-        }
+
+        require(validateFieldPlantationTileConstraint(incident, tilemap))
+        { "Drought incident id: ${incident.id} has no field or plantation tiles in radius" }
         // At least one of the impacted tiles must be a field or plantation tile (include center tile)
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         return DroughtIncident(
-            id = incident.id,
-            tick = incident.tick,
-            tilesInRadius = tilesInRadius,
+            incident.id,
+            incident.tick,
+            tilesInRadius,
+            incident.location
         )
     }
     private fun validateFieldPlantationTileConstraint(incident: Drought, tilemap: TileMap): Boolean {
         val tilesInRadius: List<Int> = tilemap.getTileIdsInRadius(incident.location, incident.radius)
         for (id in tilesInRadius) {
-            val type = tilemap.getTileById(id).type
+            val type = tilemap.getTileById(id)?.type
             if (type == TileType.FIELD || type == TileType.PLANTATION) {
                 return true
             }
@@ -285,26 +305,19 @@ class ScenarioParser {
     }
 
     // Broken Machine
-    private fun validateAndCreateBrokenMachine(incident: BrokenMachine,  farms: List<Farm>): BrokenMachineIncident {
-        if (!validateMachineIdExists(incident, farms)) {
-            throw IllegalArgumentException("BrokenMachine incident id: ${incident.id} references non-existent machine id: ${incident.machineid}")
-        }
-        //get the machine object from farms
-        val machines: List<Machine> = farms.machines
-        var machinee: Machine? = null
-        val id: Int = incident.machineid
-        for (machine in machines) {
-            if (machine.id == id) {
-                machinee = machine
-                break
-            }
-        }
+    private fun validateAndCreateBrokenMachine(incident: BrokenMachine, farms: List<Farm>): BrokenMachineIncident {
+        require(validateMachineIdExists(incident, farms))
+        { "BrokenMachine incident id: ${incident.id} references non-existent machine id: ${incident.machineid}" }
+
+        // Find the machine object from farms
+        val machinee = farms.flatMap { it.machines }
+            .first { it.id == incident.machineid }
 
         return BrokenMachineIncident(
-            id = incident.id,
-            tick = incident.tick,
-            machine = machinee,
-            duration = incident.duration
+            incident.id,
+            incident.tick,
+            machinee,
+            incident.duration
         )
     }
     private fun validateMachineIdExists(incident: BrokenMachine, farms: List<Farm>): Boolean {
@@ -320,22 +333,23 @@ class ScenarioParser {
 
     // City Expansion
     private fun validateAndCreateCityExpansion(incident: CityExpansion, tilemap: TileMap): CityExpansionIncident {
-        if (!validateAdjacencyConstraint(incident, tilemap)) {
-            throw IllegalArgumentException("CityExpansion incident id: ${incident.id} has no adjacent city tiles")
-        }
-        if (!validateTileTypeConstraint(incident, tilemap)) {
-            throw IllegalArgumentException("CityExpansion incident id: ${incident.id} is not expanding into a valid tile type")
-        }
+
+        require(validateAdjacencyConstraint(incident, tilemap))
+        { "CityExpansion incident id: ${incident.id} has no adjacent city tiles" }
+
+        require(validateTileTypeConstraint(incident, tilemap))
+        { "CityExpansion incident id: ${incident.id} is not expanding into a valid tile type" }
         return CityExpansionIncident(
-            id = incident.id,
-            tick = incident.tick,
-            location = incident.location
+            incident.id,
+            incident.tick,
+            incident.location
         )
     }
     private fun validateAdjacencyConstraint(incident: CityExpansion, tilemap: TileMap): Boolean {
         // At least one of the adjacent tiles must be a village tile
-        val adjacentTiles: List<Tile> = tilemap.getAdjacentTiles(incident.location)
-        for (tile in adjacentTiles) {
+        val adjacentTiles: List<Int> = tilemap.getTileIdsInRadius(incident.location, 1)
+        for (id in adjacentTiles) {
+            val tile: Tile = tilemap.getTileById(id) ?: continue
             if (tile.type == TileType.VILLAGE) {
                 return true
             }
@@ -344,8 +358,8 @@ class ScenarioParser {
     }
     private fun validateTileTypeConstraint(incident: CityExpansion, tilemap: TileMap): Boolean {
         //Target tile can only be ROAD or FIELD
-        val tile: Tile = tilemap.getTileById(incident.location)
-        return tile.type == TileType.ROAD || tile.type == TileType.FIELD
+        val tile: Tile? = tilemap.getTileById(incident.location)
+        return tile?.type == TileType.ROAD || tile?.type == TileType.FIELD
     }
 
 
@@ -366,7 +380,8 @@ class ScenarioParser {
         for (incident in incidents) {
             if (incident is CloudCreationIncident) {
                 // Check each affected tile for this cloud creation
-                for (tileId in incident.tilesInRadius) {
+                val ids : List<Int> = incident.tileIdsInRadius
+                for (tileId in ids) {
                     val key = Pair(incident.tick, tileId)
                     if (cloudCreationMap.containsKey(key)) {
                         // Found another cloud creation affecting the same tile at the same tick
