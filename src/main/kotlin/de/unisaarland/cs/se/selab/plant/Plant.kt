@@ -3,7 +3,7 @@ package de.unisaarland.cs.se.selab.plant
 
 public abstract class Plant(
 
-    var harvestEstimate: Int,
+    val harvestEstimate: Int,
     val pollinatedEffects: List<Int>,
     val animalEffects: List<Int>
 ) {
