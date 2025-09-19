@@ -1,5 +1,4 @@
 package de.unisaarland.cs.se.selab.map
-import de.unisaarland.cs.se.selab.farm.ActionType
 import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.Plant
 
@@ -23,8 +22,7 @@ class Plantable(
     var harvestedAmountInSimulation: Int = 0
 ) : Tile(id, type, coordinates, direction, airflow, ownerId, shed) {
 
-    fun getRequiredActions(currentTick: Int, yearTick: Int): List<ActionType> {
-        // Implement logic here
-        return emptyList()
+    fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
+        TODO()
     }
 }

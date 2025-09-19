@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab.farm
 import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.plant.PlantType
 
 data class Machine(
     val id: Int,

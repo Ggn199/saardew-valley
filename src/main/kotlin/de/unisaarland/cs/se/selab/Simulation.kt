@@ -18,7 +18,7 @@ class Simulation(
 
     private val environmentHandler: EnvironmentHandler = EnvironmentHandler(tilemap)
 
-    private val farmHandler: FarmHandler = FarmHandler(simData.farms, tilemap, environmentHandler)
+    private val farmHandler: FarmHandler = FarmHandler(tilemap, simData.farms)
 
     private val incidentHandler: IncidentHandler =
         IncidentHandler(simData.incidents, cloudHandler, tilemap, farmHandler)
