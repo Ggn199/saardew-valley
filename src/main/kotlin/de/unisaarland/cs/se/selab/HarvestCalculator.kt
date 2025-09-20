@@ -34,7 +34,7 @@ class HarvestCalculator(private var tilemap : TileMap) {
     private fun checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int) : Unit {
         TODO("Not yet implemented")
     }
-    private fun calculateStatistics(plantables : List<Plantable> ) : unit {
+    private fun calculateStatistics(plantables : List<Plantable> ) : Unit {
         TODO("Not yet implemented")
     }
 

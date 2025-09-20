@@ -202,4 +202,7 @@ object Constants {
         PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_FULL_LOSS
     ) // -5% per tick, up to 3 ticks
     const val GRAPE_ANIMAL_PENALTY = 0.2
+
+    //Number constants
+    const val DAYS_IN_TICK = 14
 }
