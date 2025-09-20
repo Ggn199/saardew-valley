@@ -1,28 +1,143 @@
 package de.unisaarland.cs.se.selab.farm
 
+import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.map.Tile
+import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.plant.PlantType
+import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.FieldPlant
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlant
+
 class MachineController {
 
-    fun runMachine(machine : Machine ,tileMap : TileMap, plantables : List< Plantable> , actiontype: ActionType, plantType : PlantType, farmsteads: List< Farmstead> ) : Unit {
-        TODO("Implement runMachine later")
-    }
-    fun moveMachineTo(machine : Machine, tile : Tile) : Unit {
-        TODO("Implement moveMachineTo later")
-    }
-    fun doAction(machine : Machine, action: ActionType, plantType : PlantType, plantable : Plantable) : Unit {
-        TODO("Implement doAction later")
-    }
-    fun isBroken(machine: Machine) : Boolean {
-        TODO("Implement isBroken later")
-    }
-    fun canContinue(machine: Machine) : Boolean {
-        TODO("Implement canContinue later")
-    }
-    fun returnToFarmstead(machine: Machine, farmsteads: List< Farmstead> ) : Unit {
-        TODO("Implement returnToFarmstead later")
+    fun runMachine(
+        machine: Machine, tileMap: TileMap, plantables: MutableList<Plantable>,
+        actiontype: ActionType, plantType: PlantType, farmsteadIds: List<Int>, currentTick: Int, sowingPlanId: Int?
+    ) {
+        if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
+            val plantablesVisited = mutableListOf<Int>()
+            moveMachineTo(machine, tileMap.getTileById(plantables.first().id))
+            plantablesVisited.add(plantables.first().id)
+            doAction(machine, actiontype, plantType, plantables.first(), currentTick, sowingPlanId)
+            plantables.removeAt(0)
+            while (canContinue(machine)) {
+                val nextTile = tileMap.getNextTileInRange(
+                    machine.locatedTileId,
+                    plantables.mapNotNull { tileMap.getTileById(it.id) }
+                )
+                if (nextTile != null) {
+                    moveMachineTo(machine, nextTile)
+                    plantablesVisited.add(nextTile.id)
+                    doAction(machine, actiontype, plantType, plantables.first(), currentTick, sowingPlanId)
+                    plantables.removeAt(0)
+                }
+            }
+            returnToFarmstead(machine, farmsteadIds,plantablesVisited, tileMap, plantType)
+        } else {
+            return
+        }
     }
 
+    fun moveMachineTo(machine: Machine, tile: Tile?) {
+        machine.locatedTileId = tile?.id ?: machine.locatedTileId
+    }
 
+    fun doAction(
+        machine: Machine,
+        action: ActionType,
+        plantType: PlantType,
+        plantable: Plantable,
+        currentTick: Int,
+        sowingPlanId : Int?
+    ) {
+        Logger.logFarmAction(machine.id, action, plantable.id, machine.duration)
+        when (action) {
+            ActionType.SOWING -> {
+                val plant = FieldPlant(plantType as FieldPlantType, 0, currentTick)
+                plantable.plant = plant
+                plantable.state = PlantableState.GROWING
+                plant.harvestEstimate = plantType.initialHarvestEstimate
+                Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
+            }
+            ActionType.HARVESTING -> {
+                val amount = plantable.plant?.harvestEstimate ?: 0
+                val planttype = plantable.plant?.plantType
+                plantable.plant?.harvestEstimate = 0
+                plantable.harvestedAmountInTick += amount
+                plantable.harvestedAmountInSimulation += amount
+                if (plantable.type == TileType.FIELD) {
+                    plantable.plant = null
+                }
+                machine.isCarryingHarvest = true
+                when (plantable.type) {
+                    TileType.FIELD -> plantable.state = PlantableState.FALLOW
+                    //TileType.PLANTATION -> plantable.state = PlantableState.EMPTY // I did not add this for now because plantations will grow continuously
+                    else -> {}
+                }
+                Logger.logFarmHarvest(machine.id, amount, planttype)
+            }
+            ActionType.CUTTING -> {
+                val plant = plantable.plant as PlantationPlant
+                plant.alreadyCut = true
+                plant.cutAtTick = currentTick
+            }
+            ActionType.IRRIGATING -> {
+                plantable.moisture = plantable.moistureCapacity
+            }
+            ActionType.WEEDING -> {
+                val plant = plantable.plant as FieldPlant
+                plant.lastWeededAt = currentTick
+            }
+            ActionType.MOWING -> {
+                val plant = plantable.plant as PlantationPlant
+                plant.needToBeMowedAfter = 1
+            }
+        }
+        machine.dayCounter += machine.duration
+        machine.used = true
+    }
 
+    fun isBroken(machine: Machine): Boolean {
+        return machine.brokenTicksLeft > 0
+    }
 
+    fun canContinue(machine: Machine): Boolean {
+        return !(isBroken(machine) || (14 - machine.dayCounter) < machine.duration)
+    }
 
+    fun returnToFarmstead(
+        machine: Machine,
+        farmsteadIds: List<Int>,
+        plantablesVisited: MutableList<Int>,
+        tileMap: TileMap,
+        plantType: PlantType
+    ) {
+        val targetId: Int? =
+            if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
+                machine.homeFarmsteadTileId
+            } else {
+                farmsteadIds.sorted().firstOrNull {
+                    tileMap.canReach(machine.locatedTileId, it, machine.isCarryingHarvest)
+                }
+            }
+
+        if (targetId != null) {
+            moveMachineTo(machine, tileMap.getTileById(targetId))
+            machine.isCarryingHarvest = false
+            Logger.logFarmMachineReturned(machine.id, machine.locatedTileId)
+
+            val sumOfHarvest = plantablesVisited
+                .mapNotNull { tileMap.getTileById(it) as? Plantable }
+                .sumOf { it.harvestedAmountInTick }
+
+            Logger.logMachineHarvested(machine.id, sumOfHarvest, plantType)
+            return
+        }
+
+        Logger.logFarmMachineDidNotReturn(machine.id)
+    }
 }
