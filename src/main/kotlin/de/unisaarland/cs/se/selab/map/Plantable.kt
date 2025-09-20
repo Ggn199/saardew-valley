@@ -1,12 +1,12 @@
 package de.unisaarland.cs.se.selab.map
+
 import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.Plant
 import de.unisaarland.cs.se.selab.ActionType
-import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
-
 
 
 class Plantable(
@@ -43,47 +43,47 @@ class Plantable(
             return mutableListOf()
         }
 
-        var actionsNeeded = mutableListOf<ActionType>()
+        val actionsNeeded = mutableListOf<ActionType>()
 
 
         // IRRIGATING
-        if (plant != null){
-             if (moisture < plant!!.plantType.minMoisture) {
-                 actionsNeeded.add(ActionType.IRRIGATING)
-             }
+        if (plant != null) {
+            if (moisture < plant!!.plantType.minMoisture) {
+                actionsNeeded.add(ActionType.IRRIGATING)
+            }
         }
 
         // WEEDING
         if (type == TileType.FIELD && state == PlantableState.GROWING) {
-            if (plant!!.plantType is FieldPlantType) {
-                val fieldPlantType = plant!!.plantType as FieldPlantType
-                val fieldPlant = plant as FieldPlant
-                if (fieldPlantType.weedingStep != null) {
-                    if (fieldPlant.lastWeededAt == null) {
-                        val ticksSinceSowing = currentTick - fieldPlant.sowedAtTick
-                        if (ticksSinceSowing == fieldPlantType.weedingStep!!) {
-                            actionsNeeded.add(ActionType.WEEDING)
-                        }
-                    }else {
-                        val ticksSinceWeeding = currentTick - fieldPlant.lastWeededAt!!
-                        if (ticksSinceWeeding == fieldPlantType.weedingStep!!) {
-                            actionsNeeded.add(ActionType.WEEDING)
-                        }
-                    }
-
-                }else {
+            val fieldPlantType = plant!!.plantType as FieldPlantType
+            val fieldPlant = plant as FieldPlant
+            if (fieldPlantType.weedingStep != null) { // steps like every 2 ticks
+                if (fieldPlant.lastWeededAt == null) { // first time weeding
                     val ticksSinceSowing = currentTick - fieldPlant.sowedAtTick
-                    if (ticksSinceSowing in fieldPlantType.weedingTicks) {
+                    if (ticksSinceSowing == fieldPlantType.weedingStep) {
+                        actionsNeeded.add(ActionType.WEEDING)
+                    }
+                } else { // not first time weeding
+                    val ticksSinceWeeding = currentTick - fieldPlant.lastWeededAt!!
+                    if (ticksSinceWeeding == fieldPlantType.weedingStep) {
                         actionsNeeded.add(ActionType.WEEDING)
                     }
                 }
+
+            } else { // specific ticks
+                val ticksSinceSowing = currentTick - fieldPlant.sowedAtTick
+                if (ticksSinceSowing in fieldPlantType.weedingTicks && fieldPlant.lastWeededAt != currentTick) {
+                    actionsNeeded.add(ActionType.WEEDING)
+                }
             }
+
 
         }
         // MOWING // year tick
         if (type == TileType.PLANTATION && state == PlantableState.GROWING) {
-            val plantationPlantType = plant!!.plantType as PlantationPlantType
-            if (yearTick in plantationPlantType.mowingTicks) {
+            val plant = plant as PlantationPlant
+            val plantationPlantType = plant.plantType
+            if (yearTick in plantationPlantType.mowingTicks && plant.needToBeMowedAfter == 0) {
                 actionsNeeded.add(ActionType.MOWING)
             }
         }
@@ -91,7 +91,7 @@ class Plantable(
         // CUTTING // year tick
         if (type == TileType.PLANTATION && state == PlantableState.GROWING) {
             val plantationPlantType = plant!!.plantType as PlantationPlantType
-            if (yearTick in plantationPlantType.cuttingWindow) {
+            if (yearTick in plantationPlantType.cuttingWindow && !(plant as PlantationPlant).alreadyCut) {
                 actionsNeeded.add(ActionType.CUTTING)
             }
         }
