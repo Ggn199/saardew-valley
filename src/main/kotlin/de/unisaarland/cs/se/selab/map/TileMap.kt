@@ -1,12 +1,28 @@
 package de.unisaarland.cs.se.selab.map
 
-import kotlin.collections.get
 
+
+/**
+ * Represents a  map composed of tiles.
+ * Provides functionality for tile navigation, adjacency checks, and path finding.
+ * Manages both square and octagonal tile layouts.
+ *
+ * @property idToTile Maps tile IDs to their corresponding Tile objects
+ * @property coordinateToTile Maps coordinates to their corresponding Tile objects
+ */
 
 class TileMap(
     val idToTile: Map<Int, Tile>,
     val coordinateToTile: Map<Coordinate, Tile>
 ) {
+
+    /**
+     * Checks if there is a valid path between two tiles for a machine.
+     * @param startingTileId The ID of the starting tile
+     * @param targetTileId The ID of the target tile
+     * @param withHarvest Whether the machine is in harvest mode
+     * @return true if a valid path exists, false otherwise
+     */
     fun canReach(startingTileId: Int, targetTileId: Int, withHarvest: Boolean): Boolean {
         val machineTile = idToTile[startingTileId]
         val machineFarmId = machineTile?.ownerId
@@ -39,20 +55,31 @@ class TileMap(
         return false
     }
 
+    /**
+     * Determines if a tile can be stepped on based on tile type and ownership.
+     * @param tile The tile to check
+     * @param machineFarmId The farm ID of the machine
+     * @param withHarvest Whether the machine is in harvest mode
+     */
     fun isValidStep(tile: Tile, machineFarmId: Int, withHarvest: Boolean): Boolean {
-        var ret: Boolean = false
-        ret = when(tile.type) {
+
+        return when (tile.type) {
             TileType.FOREST -> false
             TileType.ROAD -> true
             TileType.MEADOW -> true
             TileType.VILLAGE -> !withHarvest
             TileType.FARMSTEAD,
             TileType.FIELD,
-            TileType.PLANTATION -> tile.ownerId  == machineFarmId
+            TileType.PLANTATION -> tile.ownerId == machineFarmId
         }
-        return ret
     }
 
+    /**
+     * Finds the next tile within range 2 from a list of possible tiles.
+     * @param centerTileId The starting tile ID
+     * @param searchList List of tiles to search from
+     * @return The closest tile from the search list or null if none found
+     */
     fun getNextTileInRange(centerTileId: Int, searchList: List<Tile>): Tile? {
         if (searchList.isEmpty()) return null
 
@@ -87,24 +114,39 @@ class TileMap(
         return result.minByOrNull { it.id }
     }
 
+    /**
+     * Gets the tile ID at a given coordinate.
+     */
     fun getTileIdByCoordinate(coord: Coordinate): Int? {
         return coordinateToTile[coord]?.id
     }
 
+    /**
+     * Gets the tile at a given coordinate.
+     */
     fun getTileByCoordinate(coord: Coordinate): Tile? {
         return coordinateToTile[coord]
     }
 
+    /**
+     * Gets a tile by its ID.
+     */
     fun getTileById(id: Int): Tile? {
         return idToTile[id]
     }
 
-    fun getCoordinateByTileId(id: Int): Coordinate?{
+    /**
+     * Gets the coordinate for a given tile ID.
+     */
+    fun getCoordinateByTileId(id: Int): Coordinate? {
         // Check if the tile exists
-        val tile : Tile = idToTile[id] ?: return null
+        val tile: Tile = idToTile[id] ?: return null
         return tile.coordinates
     }
 
+    /**
+     * Gets the ID of an adjacent tile in a specific direction.
+     */
     fun getTileIdInDirection(tileId: Int, direction: Direction): Int? {
         // Handle different logics for square tile and octagonal tile
         val tile: Tile = idToTile[tileId] ?: return null
@@ -116,6 +158,10 @@ class TileMap(
         }
         return getTileIdInDirectionOctagonal(tileId, direction)
     }
+
+    /**
+     * Gets adjacent tile ID for square tiles.
+     */
     fun getTileIdInDirectionSquare(tileId: Int, direction: Direction): Int? {
         val tile: Tile = idToTile[tileId] ?: return null
         val x: Int = tile.coordinates.x
@@ -131,6 +177,10 @@ class TileMap(
 
         return coordinateToTile[newCoord]?.id
     }
+
+    /**
+     * Gets adjacent tile ID for octagonal tiles.
+     */
     fun getTileIdInDirectionOctagonal(tileId: Int, direction: Direction): Int? {
         val tile: Tile = idToTile[tileId] ?: return null
         val x: Int = tile.coordinates.x
@@ -149,6 +199,9 @@ class TileMap(
         return coordinateToTile[newCoord]?.id
     }
 
+    /**
+     * Gets all tiles adjacent to a given tile.
+     */
     fun getAdjacentTiles(tile: Tile): List<Tile> {
         val adjacentTiles = mutableListOf<Tile>()
         val directions = if (tile.coordinates.x % 2 != 0 && tile.coordinates.y % 2 != 0) {
@@ -185,6 +238,12 @@ class TileMap(
         return adjacentTiles
     }
 
+    /**
+     * Gets all tile IDs within a specified radius from a center tile.
+     * @param tileId Center tile ID
+     * @param radius Search radius
+     * @return List of tile IDs within the radius
+     */
     fun getTileIdsInRadius(tileId: Int, radius: Int): List<Int> {
         //Radius 0: Just the central tile itself.
         //Radius 1: The central tile plus all tiles directly adjoining it.
@@ -202,20 +261,20 @@ class TileMap(
 
         while (toVisit.isNotEmpty()) {
             val (currentTileId, currentRadius) = toVisit.removeFirst()
-            if (currentRadius < radius) {
-                val currentTile = idToTile[currentTileId]
-                if (currentTile != null) {
-                    val adjacentTiles = getAdjacentTiles(currentTile)
-                    for (adjacentTile in adjacentTiles) {
-                        if (!visited.contains(adjacentTile.id)) {
-                            visited.add(adjacentTile.id)
-                            result.add(adjacentTile.id)
-                            toVisit.add(Pair(adjacentTile.id, currentRadius + 1))
-                        }
-                    }
+            if (currentRadius >= radius) continue
+
+            val currentTile = idToTile[currentTileId] ?: continue
+            val adjacentTiles = getAdjacentTiles(currentTile)
+
+            adjacentTiles
+                .filterNot { visited.contains(it.id) }
+                .forEach { adjacentTile ->
+                    visited.add(adjacentTile.id)
+                    result.add(adjacentTile.id)
+                    toVisit.add(Pair(adjacentTile.id, currentRadius + 1))
                 }
-            }
         }
+
         return result
     }
 }

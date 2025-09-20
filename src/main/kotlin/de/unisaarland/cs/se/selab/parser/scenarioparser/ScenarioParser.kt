@@ -17,16 +17,25 @@ import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
 import de.unisaarland.cs.se.selab.incidents.Incident
 
 
-
-
-
+/**
+ * * ScenarioParser is responsible for parsing scenario JSON files to create Cloud and Incident objects.
+ */
 class ScenarioParser {
 
+        /**
+         * Contains companion object constants and default values used throughout the class.
+         */
         companion object {
             private const val DEFAULT_TILE_TRAVERSAL = 10
         }
 
-
+        /**
+         * Parses the scenario JSON file and creates CloudHandler and Incident objects.
+         * @param filePath The path to the scenario JSON file
+         * @param tilemap The TileMap object representing the  map
+         * @param farms The list of Farm objects
+         * @return A Pair containing the list of Incident objects and the CloudHandler
+         */
         fun parse(filePath: String, tilemap:TileMap, farms: List<Farm>): Pair<List<Incident>, CloudHandler> {
         val json = Json { ignoreUnknownKeys = true }
         val jsonString = java.io.File(filePath).readText()
@@ -46,40 +55,27 @@ class ScenarioParser {
         return validateCloudsData(scenario.clouds) && validateIncidentsData(scenario.incidents)
     }
     private fun validateCloudsData(clouds: List<CloudJson>): Boolean {
-        for (cloud in clouds) {
-            if (!validateCloudData(cloud)) {
-                return false
-            }
+        return clouds.all { cloud ->
+            cloud.id >= 0 &&
+                    cloud.location >= 0 &&
+                    (cloud.duration > 0 || cloud.duration == -1) &&
+                    cloud.amount > 0
         }
-        return true
-    }
-    private fun validateCloudData(cloud: CloudJson): Boolean {
-        return cloud.id >= 0 &&
-               cloud.location >= 0 &&
-               (  cloud.duration > 0 || cloud.duration == -1) &&
-               cloud.amount > 0
     }
 
     private fun validateIncidentsData(incidents: List<IncidentJson>): Boolean {
-        for (incident in incidents) {
-            if (!validateIncidentData(incident)) {
-                return false
-            }
+        return incidents.all { incident ->
+            incident.id >= 0 &&
+                    incident.tick >= 0 &&
+                    when (incident) {
+                        is CloudCreation -> validateIncidentCloudCreationData(incident)
+                        is AnimalAttack -> validateIncidentAnimalAttackData(incident)
+                        is BeeHappy -> validateIncidentBeeHappyData(incident)
+                        is Drought -> validateIncidentDroughtData(incident)
+                        is BrokenMachine -> validateIncidentBrokenMachineData(incident)
+                        is CityExpansion -> validateIncidentCityExpansionData(incident)
+                    }
         }
-        return true
-    }
-
-    private fun validateIncidentData(incident: IncidentJson): Boolean {
-        return incident.id >= 0 &&
-               incident.tick >= 0 &&
-               when (incident) {
-                   is CloudCreation -> validateIncidentCloudCreationData(incident)
-                   is AnimalAttack -> validateIncidentAnimalAttackData(incident)
-                   is BeeHappy -> validateIncidentBeeHappyData(incident)
-                   is Drought -> validateIncidentDroughtData(incident)
-                   is BrokenMachine -> validateIncidentBrokenMachineData(incident)
-                   is CityExpansion -> validateIncidentCityExpansionData(incident)
-               }
     }
 
     private fun validateIncidentCloudCreationData(incident: CloudCreation): Boolean {
@@ -126,24 +122,23 @@ class ScenarioParser {
         { "Invalid cloud placement: Single Cloud per tile and no cloud on village tile required" }
         return cloudList
     }
-    private fun validateAndCreateCloud(cloud: CloudJson, maxId: Int, tilemap: TileMap): Cloud {
 
-        require(validateParametersCloud(cloud, tilemap)) { "Invalid cloud parameters for cloud id: ${cloud.id}" }
+    private fun validateAndCreateCloud(cloud: CloudJson, maxId: Int, tilemap: TileMap): Cloud {
+        require(tilemap.getTileById(cloud.location) != null) {
+            "Invalid cloud parameters: Tile with id ${cloud.location} does not exist in tilemap"
+        }
+
         val tileTraversalLeft = DEFAULT_TILE_TRAVERSAL
         return Cloud(
-             cloud.id,
-             cloud.location,
-                cloud.amount,
-                cloud.duration,
-                tileTraversalLeft,
-                maxId
+            cloud.id,
+            cloud.location,
+            cloud.amount,
+            cloud.duration,
+            tileTraversalLeft,
+            maxId
         )
     }
-    private fun validateParametersCloud(cloud: CloudJson, tilemap: TileMap): Boolean {
-        //Does the tile exist in the map
-        return tilemap.getTileById(cloud.location) != null
 
-    }
     private fun validateCloudPlacement(clouds: List<Cloud>, tilemap: TileMap): Boolean {
         // No two clouds on the same tile and no cloud on village tile
         val occupiedTiles = mutableSetOf<Int>()
@@ -380,23 +375,22 @@ class ScenarioParser {
         return true
     }
     private fun validateNotTwoCloudsCreationAtSameTickAndTile(incidents: List<Incident>): Boolean {
+
         val cloudCreationMap = mutableMapOf<Pair<Int, Int>, Int>() // (tick, tileId) -> incidentId
 
-        for (incident in incidents) {
-            if (incident is CloudCreationIncident) {
-                // Check each affected tile for this cloud creation
-                val ids : List<Int> = incident.tileIdsInRadius
-                for (tileId in ids) {
+        return incidents
+            .filterIsInstance<CloudCreationIncident>()
+            .all { incident ->
+                incident.tileIdsInRadius.all { tileId ->
                     val key = Pair(incident.tick, tileId)
                     if (cloudCreationMap.containsKey(key)) {
-                        // Found another cloud creation affecting the same tile at the same tick
-                        return false
+                        false //stops the validation and indicates invalid data
+                    } else {
+                        cloudCreationMap[key] = incident.id
+                        true // allows the validation to continue checking other tiles
+
                     }
-                    cloudCreationMap[key] = incident.id
                 }
             }
-        }
-        return true
     }
-
 }
