@@ -29,14 +29,27 @@ fun main(args: Array<String>) {
         println("Arguments are invalid.")
         return
     }
+
+    createLogger(args[5], args.getOrElse(6) { "stdout" })
     val (simData, chandler) = startParsing(args[0], args[1], args[2]).getOrElse { e ->
         return
     }
     // create the simulation
-    // var simulation = Simulation(simData, ...)
+    var simulation = Simulation(simData, args[4].toInt(), args.getOrElse(3) { "1" }.toInt())
+    simulation.run()
 
 
 
+}
+
+private fun createLogger(logLevelStr: String, out: String) {
+    val level = when (logLevelStr.uppercase()) {
+        "DEBUG" -> LogLevel.DEBUG
+        "INFO" -> LogLevel.INFO
+        "IMPORTANT" -> LogLevel.IMPORTANT
+        else -> error("Invalid --log_level: $logLevelStr")
+    }
+    Logger.configure(level, out) // out is "stdout" or a file path
 }
 
 private fun startParsing(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)

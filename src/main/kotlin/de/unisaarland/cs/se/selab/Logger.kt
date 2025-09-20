@@ -1,11 +1,40 @@
 package de.unisaarland.cs.se.selab
+import java.io.File
 import java.io.PrintWriter
+import de.unisaarland.cs.se.selab.plant.PlantType
 /**
  * Logger for the simulation.
  */
 
 object Logger {
-    val writer = PrintWriter(System.out)
+
+    var logLevel: LogLevel = LogLevel.IMPORTANT
+        private set
+    private var isStdout = true
+    private var writer: PrintWriter = PrintWriter(System.out, true)
+
+    fun configure(level: LogLevel, out: String) {
+        // close old writer if it was a file
+        if (!isStdout) runCatching { writer.flush(); writer.close() }
+
+        logLevel = level
+        isStdout = (out == "stdout")
+        writer = if (isStdout) PrintWriter(System.out, true) else PrintWriter(File(out))
+    }
+
+    private fun shouldPrint(level: LogLevel): Boolean = when (logLevel) {
+        LogLevel.DEBUG -> true
+        LogLevel.INFO -> level != LogLevel.DEBUG
+        LogLevel.IMPORTANT -> level == LogLevel.IMPORTANT
+    }
+
+    private fun log(level: LogLevel, msg: String) {
+        if (shouldPrint(level)) writer.println(msg)
+    }
+
+    //fun flush() = writer.flush()
+    fun close() { if (!isStdout) runCatching { writer.flush(); writer.close() } }
+
 
     /**
      * Logs that the given file has been successfully parsed and validated.
@@ -13,7 +42,9 @@ object Logger {
      * @param filename The name of the file that was parsed and validated.
      */
     fun logParsedAndValidated(filename: String) {
-        writer.println("[INFO] Initialization Info: $filename successfully parsed and validated.")
+        log(LogLevel.INFO,"[INFO] Initialization Info: $filename successfully parsed and validated.")
+
+
     }
 
     /**
@@ -23,7 +54,7 @@ object Logger {
      */
 
     fun logInvalidFile(filename: String) {
-        writer.println("[IMPORTANT] Initialization Info: $filename is invalid.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Initialization Info: $filename is invalid.")
     }
 
     /**
@@ -33,7 +64,7 @@ object Logger {
      */
 
     fun logSimStart(yearTick : Int) {
-        writer.println("[INFO] Simulation Info: Simulation started at tick $yearTick within the year.")
+        log(LogLevel.INFO,"[INFO] Simulation Info: Simulation started at tick $yearTick within the year.")
     }
 
     /**
@@ -43,7 +74,7 @@ object Logger {
      */
 
     fun logSimEnd(tick: Int) {
-        writer.println("[IMPORTANT] Simulation Info: Simulation ended at tick $tick.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Simulation Info: Simulation ended at tick $tick.")
     }
 
     /**
@@ -54,7 +85,7 @@ object Logger {
      */
 
     fun logTickStartedInYearTick(tick : Int, yearTick : Int) {
-        writer.println("[INFO] Simulation Info: Tick $tick started at tick $yearTick within the year.")
+        log(LogLevel.INFO,"[INFO] Simulation Info: Tick $tick started at tick $yearTick within the year.")
     }
 
     /**
@@ -65,7 +96,7 @@ object Logger {
      */
 
     fun logInfoSoilMoisture(amountField : Int, amountPlantation : Int) {
-        writer.println("[INFO] Soil Moisture: The soil moisture is below threshold" +
+        log(LogLevel.INFO,"[INFO] Soil Moisture: The soil moisture is below threshold" +
                 " in $amountField FIELD and $amountPlantation PLANTATION tiles.")
     }
 
@@ -78,7 +109,7 @@ object Logger {
      */
 
     fun logRain(cloudID: Int, tileID : Int, amount : Int) {
-        writer.println("[IMPORTANT] Cloud Rain: Cloud $cloudID on tile $tileID rained down $amount L water.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Cloud Rain: Cloud $cloudID on tile $tileID rained down $amount L water.")
     }
 
     /**
@@ -91,7 +122,7 @@ object Logger {
      */
 
     fun logCloudMoved(cloudID : Int, amountFluid : Int, startTileID : Int, endTileID : Int) {
-        writer.println("[INFO] Cloud Movement: Cloud $cloudID with $amountFluid" +
+        log(LogLevel.INFO,"[INFO] Cloud Movement: Cloud $cloudID with $amountFluid" +
                 " L water moved from tile $startTileID to tile $endTileID.")
     }
 
@@ -103,7 +134,7 @@ object Logger {
      */
 
     fun logCloudMoveSunlight(startTileID : Int, amountSunlight : Int) {
-        writer.println("[DEBUG] Cloud Movement: On tile $startTileID, the amount of sunlight is $amountSunlight.")
+        log(LogLevel.DEBUG,"[DEBUG] Cloud Movement: On tile $startTileID, the amount of sunlight is $amountSunlight.")
     }
 
     /**
@@ -118,7 +149,7 @@ object Logger {
      */
 
     fun logCloudUnion(pair : Pair<Int,Int>, newCloudID : Int, newAmount : Int, newDuration : Int, tileID : Int) {
-        writer.println("[IMPORTANT] Cloud Union: Clouds ${pair.first} and" +
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Cloud Union: Clouds ${pair.first} and" +
                 " ${pair.second} united to cloud $newCloudID with" +
                 " $newAmount L water and duration $newDuration on tile $tileID.")
     }
@@ -131,7 +162,7 @@ object Logger {
      */
 
     fun logCloudGotStuck(cloudID : Int, tileID : Int) {
-        writer.println("[INFO] Cloud Dissipation: Cloud $cloudID got stuck on tile $tileID.")
+        log(LogLevel.INFO,"[INFO] Cloud Dissipation: Cloud $cloudID got stuck on tile $tileID.")
     }
 
     /**
@@ -142,7 +173,7 @@ object Logger {
      */
 
     fun logCloudDestroyed(cloudID : Int, tileID : Int) {
-        writer.println("[INFO] Cloud Dissipation: Cloud $cloudID dissipates on tile $tileID.")
+        log(LogLevel.INFO,"[INFO] Cloud Dissipation: Cloud $cloudID dissipates on tile $tileID.")
     }
 
     /**
@@ -155,7 +186,7 @@ object Logger {
      */
 
     fun logCloudPosition(cloudID : Int, tileID : Int, amountSunlight : Int) {
-        writer.println("[DEBUG] Cloud Position: Cloud $cloudID is on tile $tileID," +
+        log(LogLevel.DEBUG,"[DEBUG] Cloud Position: Cloud $cloudID is on tile $tileID," +
                 " where the amount of sunlight is $amountSunlight.")
     }
 
@@ -166,7 +197,7 @@ object Logger {
      */
 
     fun logFarmStart(farmID : Int) {
-        writer.println("[IMPORTANT] Farm: Farm $farmID starts its actions.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm: Farm $farmID starts its actions.")
     }
 
     /**
@@ -176,47 +207,45 @@ object Logger {
      * @param sowingPlanIDs The list of active sowing plan IDs that the farm intends to pursue.
      */
 
-    fun logFarmSowingPlans(farmID : Int, sowingPlanIDs: List< Int> ) {
-        writer.println("[DEBUG] Farm: Farm $farmID has the" +
+    fun logFarmSowingPlans(farmID : Int, sowingPlanIDs: List<Int> ) {
+        log(LogLevel.DEBUG,"[DEBUG] Farm: Farm $farmID has the" +
                 " following active sowing plans it intends to pursue in this tick: $sowingPlanIDs.")
     }
 
-    ///**
-    //* Logs that the given farm has hired the given machine for the given duration.
-    //*
-    //* @param farmID The ID of the farm that hired the machine.
-    //* @param machineID The ID of the machine that was hired.
-    //* @param duration The duration for which the machine was hired.
-    //*/
+    /**
+    * Logs that the given farm has hired the given machine for the given duration.
+    * @param machineID The ID of the machine that was hired.
+    * @param action The action that the machine is performing.
+    * @param tileID The ID of the tile on which the machine is operating.
+    * @param duration The duration for which the machine was hired.
+    */
 
-    //fun logFarmAction(machineID : Int, action : ActionType, tileID : Int, duration : Int) {
-    //  writer.println("[[IMPORTANT] Farm Action: Machine
-    //  $machineID performs $action on tile $tileID for $duration days.")
-    //}
+    fun logFarmAction(machineID : Int, action : ActionType, tileID : Int, duration : Int) {
+      log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Action: Machine" +
+              "$machineID performs $action on tile $tileID for $duration days.")
+    }
 
-    ///** Logs that the given farm has hired the given machine for the given duration.
-    //*
-    //* @param farmID The ID of the farm that hired the machine.
-    //* @param machineID The ID of the machine that was hired.
-    //* @param duration The duration for which the machine was hired.
-    //*/
+    /** Logs that the given farm has hired the given machine for the given duration.
+    * @param machineID The ID of the machine that was hired.
+    * @param type The type of plant that was sown.
+    * @param sowingPlanID The ID of the sowing plan according to which the machine sowed.
+    */
 
-    //fun logFarmSowing(machineID : Int, type : PlantType, sowingPlanID : Int) {
-    //   writer.println("[IMPORTANT] Farm Sowing: Machine $machineID has
-    //   sowed $type according to sowing plan $sowingPlanID.")
-    //}
+    fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int?) {
+       log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Sowing: Machine $machineID has " +
+               "sowed $type according to sowing plan $sowingPlanID.")
+    }
 
-    ///**
-    //* Logs that the given farm has hired the given machine for the given duration.
-    //*
-    //* @param farmID The ID of the farm that hired the machine.
-    //* @param machineID The ID of the machine that was hired.
-    //* @param tileID The ID of the tile on which the machine is operating.
-    //*/
+    /**
+    * Logs that the given farm has hired the given machine for the given duration.
+    * @param machineID The ID of the machine that was hired.
+    * @param amount The amount of harvest that was collected.
+    * @param plantType The type of plant that was harvested.
+    */
 
-    //fun logFarmHarvest(machineID : Int, amount : Int, plantType : PlantType) {
-    //   writer.println("[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest.")
-    //}
+    fun logFarmHarvest(machineID : Int, amount : Int, plantType : PlantType?) {
+       log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest.")
+    }
 
     /**
      * Logs that the given farm machine has finished its work and is returning to the shed at the given tile ID.
@@ -226,7 +255,7 @@ object Logger {
      */
 
     fun logFarmMachineReturned(machineID : Int, tileID : Int) {
-        writer.println("[IMPORTANT] Farm Machine: Machine $machineID is finished and returns to the shed at $tileID.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Machine: Machine $machineID is finished and returns to the shed at $tileID.")
     }
 
     /**
@@ -236,20 +265,20 @@ object Logger {
      */
 
     fun logFarmMachineDidNotReturn(machineID : Int) {
-        writer.println("[IMPORTANT] Farm Machine: Machine $machineID is finished but failed to return.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Machine: Machine $machineID is finished but failed to return.")
     }
 
-    ///**
-    //* Logs that the given farm machine has unloaded the given amount of harvest of the given type in the shed.
-    //*
-    //* @param machineID The ID of the farm machine that unloaded the harvest.
-    //* @param amount The amount of harvest that was unloaded.
-    //* @param type The type of plant that was harvested.
-    //*/
+    /**
+    * Logs that the given farm machine has unloaded the given amount of harvest of the given type in the shed.
+    *
+    * @param machineID The ID of the farm machine that unloaded the harvest.
+    * @param amount The amount of harvest that was unloaded.
+    * @param type The type of plant that was harvested.
+    */
 
-    //fun logMachineHarvested(machineID : Int, amount : Int, type : PlantType) {
-    //   writer.println("[IMPORTANT] Farm Machine: Machine $machineID unloads $amount g of $type harvest in the shed.")
-    //}
+    fun logMachineHarvested(machineID : Int, amount : Int, type : PlantType) {
+       log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Machine: Machine $machineID unloads $amount g of $type harvest in the shed.")
+    }
 
     /**
      * Logs that the given farm has finished its actions.
@@ -258,7 +287,7 @@ object Logger {
      */
 
     fun logFarmFinished(farmID: Int) {
-        writer.println("[IMPORTANT] Farm: Farm $farmID finished its actions.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm: Farm $farmID finished its actions.")
     }
 
     /**
@@ -270,38 +299,38 @@ object Logger {
      */
 
     fun logIncident(incidentID: Int, incidentType : String, tileIDs: List< Int> ) {
-        writer.println("[IMPORTANT] Incident: Incident $incidentID of type" +
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Incident: Incident $incidentID of type" +
                 " $incidentType happened and affected tiles $tileIDs.")
     }
 
-    ///**
-    //* Logs that the harvest estimate on the given tile is below the threshold.
-    //*
-    //* @param tileID The ID of the tile.
-    //*/
+    /**
+    * Logs that the harvest estimate on the given tile is below the threshold.
+    *
+    * @param tileID The ID of the tile.
+    */
 
-    //fun logActionNotPerformed(tileID : Int, actions : List< ActionType> ) {
-    //   writer.println("[DEBUG] Harvest Estimate: Required actions on tile $tileID were not performed: $actions.")
-    //}
+    fun logActionNotPerformed(tileID : Int, actions : List< ActionType> ) {
+       log(LogLevel.DEBUG,"[DEBUG] Harvest Estimate: Required actions on tile $tileID were not performed: $actions.")
+    }
 
-    ///**
-    //* Logs that the harvest estimate on the given tile has changed to the given amount of the given plant type.
-    //*
-    //* @param tileID The ID of the tile.
-    //* @param amount The new harvest estimate amount.
-    //* @param plantType The type of plant for which the harvest estimate has changed.
-    // */
+    /**
+    * Logs that the harvest estimate on the given tile has changed to the given amount of the given plant type.
+    *
+    * @param tileID The ID of the tile.
+    * @param amount The new harvest estimate amount.
+    * @param plantType The type of plant for which the harvest estimate has changed.
+     */
 
-    //fun logHarvestEstimateChanged(tileID : Int, amount : Int, plantType : PlantType) {
-    //   writer.println("[INFO] Harvest Estimate: Harvest estimate on tile $tileID changed to $amount g of $plantType.")
-    //}
+    fun logHarvestEstimateChanged(tileID : Int, amount : Int, plantType : PlantType) {
+       log(LogLevel.INFO,"[INFO] Harvest Estimate: Harvest estimate on tile $tileID changed to $amount g of $plantType.")
+    }
 
     /**
      * Logs that the simulation statistics have been calculated.
      */
 
     fun logStatisticsCalculated() {
-        writer.println("[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
     }
 
     /**
@@ -312,19 +341,19 @@ object Logger {
      */
 
     fun logStatisticsForEachFarm(farmID : Int, amount : Int) {
-        writer.println("[IMPORTANT] Simulation Statistics: Farm $farmID collected $amount g of harvest.")
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Simulation Statistics: Farm $farmID collected $amount g of harvest.")
     }
 
-    ///**
-    //* Logs the total amount of harvest collected for each plant type.
-    //*
-    //* @param plantType The type of plant.
-    //* @param amount The total amount of harvest collected for the plant type.
-    //*/
+    /**
+    * Logs the total amount of harvest collected for each plant type.
+    *
+    * @param plantType The type of plant.
+    * @param amount The total amount of harvest collected for the plant type.
+    */
 
-    //fun logStatisticsTotalHarvestedAmountForEachPlantType(plantType : PlantType, amount : Int) {
-    //   writer.println("[IMPORTANT] Simulation Statistics: Total amount of $plantType harvested: $amount g.")
-    //}
+    fun logStatisticsTotalHarvestedAmountForEachPlantType(plantType : PlantType, amount : Int) {
+       log(LogLevel.IMPORTANT,"[IMPORTANT] Simulation Statistics: Total amount of $plantType harvested: $amount g.")
+    }
 
     /**
      * Logs the total harvest estimate still in fields and plantations.
@@ -333,7 +362,7 @@ object Logger {
      */
 
     fun logStatisticsTotalHarvestEstimateInMap(amount : Int) {
-        writer.println("[IMPORTANT] Simulation Statistics: Total harvest estimate" +
+        log(LogLevel.IMPORTANT,"[IMPORTANT] Simulation Statistics: Total harvest estimate" +
                 " still in fields and plantations: $amount g.")
     }
 
