@@ -36,7 +36,9 @@ class FarmParser {
     fun parseFarms(jsonString: String, tileMap: TileMap): Result<List<Farm>> {
         val farmsSchemaPath: String = "src/main/resources/schema/farms.schema"
         val farmsSchema: Schema = SchemaLoader(farmsSchemaPath).load()
+
         val farmsJsonValue: JsonValue = JsonParser(jsonString).parse()
+
         val farmsValidator = Validator.create(farmsSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
         val farmsValidation: ValidationFailure? = farmsValidator.validate(farmsJsonValue)
         if (farmsValidation != null) {

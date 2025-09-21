@@ -208,4 +208,5 @@ object Constants {
 
     //String constants
     const val ID = "id"
+    const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
 }
