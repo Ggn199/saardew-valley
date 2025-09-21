@@ -205,4 +205,7 @@ object Constants {
 
     //Number constants
     const val DAYS_IN_TICK = 14
+
+    //String constants
+    const val ID = "id"
 }

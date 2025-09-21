@@ -42,13 +42,13 @@ class MapParser {
         val mapSchemaPath: String = "src/main/resources/schema/map.schema"
         val mapSchema: Schema = SchemaLoader(mapSchemaPath).load()
 
-        val mapJsonInstance: JsonValue = JsonParser(jsonString).parse()
+        val mapJsonValue: JsonValue = JsonParser(jsonString).parse()
 
-        val mapValidator = Validator.create(mapSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-
-        val failure: ValidationFailure? = mapValidator.validate(mapJsonInstance)
-        if (failure != null) {
-            return Result.failure(ParsingException(failure.message))
+        val mapValidator = Validator.
+        create(mapSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        val mapValidation: ValidationFailure? = mapValidator.validate(mapJsonValue)
+        if (mapValidation != null) {
+            return Result.failure(ParsingException(mapValidation.message))
         }
 
         val mapJson = JSONObject(jsonString)
@@ -93,11 +93,13 @@ class MapParser {
         val tileSchemaPath: String = "src/main/resources/schema/tile.schema"
         val tileSchema: Schema = SchemaLoader(tileSchemaPath).load()
 
-        val tileValidator = Validator.create(tileSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
         val tileJsonVal : JsonValue = JsonParser(tileJson.toString()).parse()
-        val failure: ValidationFailure? = tileValidator.validate(tileJsonVal)
-        if (failure != null) {
-            return Result.failure(ParsingException(failure.message))
+
+        val tileValidator = Validator.
+        create(tileSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        val tileValidation: ValidationFailure? = tileValidator.validate(tileJsonVal)
+        if (tileValidation != null) {
+            return Result.failure(ParsingException(tileValidation.message))
         }
         return createTile(tileJson)
     }
