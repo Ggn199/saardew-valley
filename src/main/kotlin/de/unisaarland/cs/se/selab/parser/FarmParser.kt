@@ -33,7 +33,7 @@ class FarmParser {
      * @param tileMap The tile map to validate farmsteads and fields.
      * @return A Result containing a list of farms if successful, or a ParsingException if parsing fails.
      */
-    fun parseFarms(jsonString: String, tileMap: TileMap): Result<List<Farm>> {
+    fun parseFarms(jsonString: String, tileMap: TileMap): Result<MutableList<Farm>> {
         val farmsSchemaPath: String = "src/main/resources/schema/farms.schema"
         val farmsSchema: Schema = SchemaLoader(farmsSchemaPath).load()
 

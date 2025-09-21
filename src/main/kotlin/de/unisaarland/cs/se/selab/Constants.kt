@@ -79,7 +79,7 @@ object Constants {
     val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING)           // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
     const val POTATO_MAX_SUNLIGHT = 130
-    const val POTATO_INITIAL_ESTIMATE = 1_000_000
+    const val POTATO_INITIAL_ESTIMATE = 1_000_000.toDouble()
     val POTATO_HARVEST_PENALTIES = emptyList<Double>() // harvest lost after frost
     const val POTATO_ANIMAL_PENALTY = 0.15
 
@@ -91,7 +91,7 @@ object Constants {
     val WHEAT_WEEDING_TICKS = listOf(THREE_TICKS_AFTER_SOWING, NINE_TICKS_AFTER_SOWING)
     const val WHEAT_MIN_MOISTURE = 450
     const val WHEAT_MAX_SUNLIGHT = 90
-    const val WHEAT_INITIAL_ESTIMATE = 1_500_000
+    const val WHEAT_INITIAL_ESTIMATE = 1_500_000.toDouble()
     val WHEAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     ) // -20% each tick, then 0
@@ -107,7 +107,7 @@ object Constants {
     val OAT_POLLINATION = listOf<Int>()                // self-pollinates
     const val OAT_MIN_MOISTURE = 300
     const val OAT_MAX_SUNLIGHT = 90
-    const val OAT_INITIAL_ESTIMATE = 1_200_000
+    const val OAT_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val OAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     )  // same as wheat
@@ -121,7 +121,7 @@ object Constants {
     val PUMPKIN_POLLINATION = listOf(TWO_TICKS_AFTER_SOWING)         // 2 ticks after sowing
     const val PUMPKIN_MIN_MOISTURE = 600
     const val PUMPKIN_MAX_SUNLIGHT = 120
-    const val PUMPKIN_INITIAL_ESTIMATE = 500_000
+    const val PUMPKIN_INITIAL_ESTIMATE = 500_000.toDouble()
     val PUMPKIN_HARVEST_PENALTIES = emptyList<Double>() // frost kills
     const val PUMPKIN_ANIMAL_PENALTY = 0.25
 
@@ -209,4 +209,9 @@ object Constants {
     //String constants
     const val ID = "id"
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
+
+    // helpers for penalty
+    const val SUNLIGHT_PENALTY_HELPER = 25
+    const val MOISTURE_PENALTY_HELPER = 100
+    const val LATE_SOWING_PENALTY_HELPER = 0.8
 }

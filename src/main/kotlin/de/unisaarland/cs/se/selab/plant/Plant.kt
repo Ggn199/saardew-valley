@@ -1,9 +1,9 @@
 package de.unisaarland.cs.se.selab.plant
 
 
-public abstract class Plant(
+abstract class Plant(
 
-    var harvestEstimate: Int,
+    var harvestEstimate: Double,
     var pollinatedEffects: MutableList<Double>,
     var animalEffects: MutableList<Double>
 ) {

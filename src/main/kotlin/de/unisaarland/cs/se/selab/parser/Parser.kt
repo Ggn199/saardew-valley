@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.parser.scenarioparser.ScenarioParser
 
 /** A parser to parse the JSON files and create the simulation objects */
 class Parser {
@@ -17,7 +18,7 @@ class Parser {
      * @param scenarioJsonFile The path to the scenario JSON file.
      */
     fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
-    : Result<Pair<SimulationData, CloudHandler>> {
+            : Result<Pair<SimulationData, CloudHandler>> {
 
         var tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(mapJsonFile)
@@ -37,7 +38,7 @@ class Parser {
         }
         Logger.logParsedAndValidated(scenarioJsonFile)
 
-        var simData = SimulationData(tileMap, farms,incidents, chandler)
+        var simData = SimulationData(tileMap, farms, incidents, chandler)
 
         return Result.success(Pair(simData, chandler))
     }
@@ -45,27 +46,76 @@ class Parser {
     /**
      * Parses the map JSON file and creates the TileMap object.
      */
-    private fun parseMap(mapJsonFile: String) : Result<TileMap> {
-        TODO()
+    private fun parseMap(mapJsonFile: String): Result<TileMap> {
+        val mapParser = MapParser()
+        return mapParser.parseMap(mapJsonFile)
     }
 
 
     /**
      * Parses the farm JSON file and creates the list of Farm objects.
      */
-    private fun parseFarm(tileMap : TileMap, farmJsonFile: String) : Result<MutableList<Farm>> {
-        TODO()
+    private fun parseFarm(tileMap: TileMap, farmJsonFile: String): Result<MutableList<Farm>> {
+        val farmParser = FarmParser()
+        return farmParser.parseFarms(farmJsonFile, tileMap)
     }
 
     /**
      * Parses the scenario JSON file and creates the list of Incident objects and CloudHandler.
      */
-    private fun parseScenario(scenarioJsonFile: String,
-                              tileMap: TileMap,
-                              farms: MutableList<Farm>
+    private fun parseScenario(
+        scenarioJsonFile: String,
+        tileMap: TileMap,
+        farms: MutableList<Farm>
     ): Result<Pair<MutableList<Incident>, CloudHandler>> {
-        TODO()
+        val scenarioParser = ScenarioParser()
+        return scenarioParser.parseScenario(scenarioJsonFile, tileMap, farms)
     }
 
+    /** Cross Validation functions **/
+    fun crossValidationOnTiles(tileMap: TileMap): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationOnFarms(tileMap: TileMap, farms: List<Farm>): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationAdjacentTilesCategory(tileMap: TileMap): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationOnFarmsAndTiles(tileMap: TileMap, farms: List<Farm>): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationBrokenMachineExistInFarms(farms: List<Farm>, incidents: List<Incident>): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidateFarmsAndTheirSowingPlans(): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationIncidents(incidents: List<Incident>): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidationIncidentsAndMap(incidents: List<Incident>, tileMap: TileMap): Boolean {
+        TODO()
+        return true
+    }
+
+    fun crossValidateIncidentsAndSowingPlans(incidents: List<Incident>, farms: List<Farm>): Boolean {
+        TODO()
+        return true
+    }
 
 }

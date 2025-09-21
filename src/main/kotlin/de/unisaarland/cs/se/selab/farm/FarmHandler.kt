@@ -91,7 +91,7 @@ class FarmHandler(
     private fun resetAllPlantables(plantables: MutableList<Plantable>) {
         for (plantable in plantables) {
             plantable.operatedOnCurrentTick = false
-            plantable.harvestedAmountInTick = 0
+            plantable.harvestedAmountInTick = 0.0
             plantable.fallowForTicks?.let {
                 if (it > 0) {
                     plantable.fallowForTicks = it - 1

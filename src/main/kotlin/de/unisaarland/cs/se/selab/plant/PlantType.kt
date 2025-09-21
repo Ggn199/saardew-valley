@@ -4,11 +4,11 @@ const val DEFAULT_SUNLIGHT_PENALTY = 0.9
 const val DEFAULT_MOISTURE_PENALTY_GRAMS = -50
 
 
-public interface PlantType {
+interface PlantType {
     val harvestingWindow: List<Int>
     val minMoisture: Int
     val maxSunlight: Int
-    val initialHarvestEstimate: Int
+    val initialHarvestEstimate: Double
     val harvestPenalties: List<Double>
     val sunlightPenalty: Double
         get() = DEFAULT_SUNLIGHT_PENALTY

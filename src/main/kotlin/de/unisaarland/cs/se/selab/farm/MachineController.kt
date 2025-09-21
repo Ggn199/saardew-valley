@@ -5,6 +5,7 @@ import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileType
@@ -64,9 +65,9 @@ class MachineController {
                 Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
             }
             ActionType.HARVESTING -> {
-                val amount = plantable.plant?.harvestEstimate ?: 0
+                val amount = plantable.plant?.harvestEstimate ?: 0.0
                 val planttype = plantable.plant?.plantType
-                plantable.plant?.harvestEstimate = 0
+                plantable.plant?.harvestEstimate = 0.0
                 plantable.harvestedAmountInTick += amount
                 plantable.harvestedAmountInSimulation += amount
                 if (plantable.type == TileType.FIELD) {
@@ -78,7 +79,7 @@ class MachineController {
                     //TileType.PLANTATION -> plantable.state = PlantableState.EMPTY // I did not add this for now because plantations will grow continuously
                     else -> {}
                 }
-                Logger.logFarmHarvest(machine.id, amount, planttype)
+                Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)
             }
             ActionType.CUTTING -> {
                 val plant = plantable.plant as PlantationPlant
@@ -106,7 +107,7 @@ class MachineController {
     }
 
     fun canContinue(machine: Machine): Boolean {
-        return !(isBroken(machine) || (14 - machine.dayCounter) < machine.duration)
+        return !(isBroken(machine) || (Constants.DAYS_IN_TICK - machine.dayCounter) < machine.duration)
     }
 
     fun returnToFarmstead(
@@ -134,7 +135,7 @@ class MachineController {
                 .mapNotNull { tileMap.getTileById(it) as? Plantable }
                 .sumOf { it.harvestedAmountInTick }
 
-            Logger.logMachineHarvested(machine.id, sumOfHarvest, plantType)
+            Logger.logMachineHarvested(machine.id, sumOfHarvest.toInt(), plantType)
             return
         }
 

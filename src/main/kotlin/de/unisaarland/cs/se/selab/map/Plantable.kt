@@ -16,7 +16,6 @@ class Plantable(
     ownerId: Int? = null,
     airflow: Boolean = false,
     direction: Direction? = null,
-    shed: Boolean = false,
     var state: PlantableState,
     var plant: Plant? = null,
     var possiblePlantTypes: List<PlantType>,
@@ -25,9 +24,9 @@ class Plantable(
     var moisture: Int = moistureCapacity,
     var fallowForTicks: Int? = null,
     var operatedOnCurrentTick: Boolean = false,
-    var harvestedAmountInTick: Int = 0,
-    var harvestedAmountInSimulation: Int = 0
-) : Tile(id, type, coordinates, direction, airflow, ownerId, shed) {
+    var harvestedAmountInTick: Double = 0.0,
+    var harvestedAmountInSimulation: Double = 0.0
+) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
 
     fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) {
@@ -91,7 +90,7 @@ class Plantable(
         // CUTTING // year tick
         if (type == TileType.PLANTATION && state == PlantableState.GROWING) {
             val plantationPlantType = plant!!.plantType as PlantationPlantType
-            if (yearTick in plantationPlantType.cuttingWindow && !(plant as PlantationPlant).alreadyCut) {
+            if (yearTick in plantationPlantType.cuttingWindow && (plant as PlantationPlant).cutAtTick != currentTick) {
                 actionsNeeded.add(ActionType.CUTTING)
             }
         }
@@ -105,7 +104,7 @@ class Plantable(
         // SOWING FOR FIELDS
         if (type == TileType.FIELD && state == PlantableState.EMPTY) {
             val fieldPlantType = plant!!.plantType as FieldPlantType
-            if (yearTick in fieldPlantType.sowingWindow) {
+            if (yearTick in fieldPlantType.sowingWindow && (plant as FieldPlant).sowedAtTick != currentTick) {
                 actionsNeeded.add(ActionType.SOWING)
             }
         }

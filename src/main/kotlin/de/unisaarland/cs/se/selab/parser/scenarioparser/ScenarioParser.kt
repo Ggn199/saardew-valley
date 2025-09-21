@@ -33,13 +33,13 @@ import org.json.JSONArray
 class ScenarioParser {
     /**
      * Parses the scenario JSON file and creates CloudHandler and Incident objects.
-     * @param filePath The path to the scenario JSON file
-     * @param tilemap The TileMap object representing the  map
+     * @param jsonString The path to the scenario JSON file
+     * @param tileMap The TileMap object representing the  map
      * @param farms The list of Farm objects
      * @return A Pair containing the list of Incident objects and the CloudHandler
      */
     fun parseScenario(jsonString: String, tileMap: TileMap, farms: List<Farm>):
-            Result<Pair<List<Incident>, CloudHandler>> {
+            Result<Pair<MutableList<Incident>, CloudHandler>> {
         val scenarioSchemaPath = "src/main/resources/schema/scenario.schema"
         val scenarioSchema : Schema = SchemaLoader(scenarioSchemaPath).load()
 
@@ -64,7 +64,7 @@ class ScenarioParser {
         if (incidentsResult.isFailure) return Result.failure(incidentsResult.exceptionOrNull()!!)
         val incidents = incidentsResult.getOrNull()!!
 
-        return Result.success(Pair(incidents, cloudHandler))
+        return Result.success(Pair(incidents.toMutableList(), cloudHandler))
     }
 
     private fun parseClouds(array: JSONArray, tileMap: TileMap): Result<List<Cloud>> {
