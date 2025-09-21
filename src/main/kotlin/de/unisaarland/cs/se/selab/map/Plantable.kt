@@ -11,11 +11,11 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 
 class Plantable(
     id: Int,
-    type: TileType,
     coordinates: Coordinate,
-    direction: Direction? = null,
-    airflow: Boolean = false,
+    type: TileType,
     ownerId: Int? = null,
+    airflow: Boolean = false,
+    direction: Direction? = null,
     shed: Boolean = false,
     var state: PlantableState,
     var plant: Plant? = null,
