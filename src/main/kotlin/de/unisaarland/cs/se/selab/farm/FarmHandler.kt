@@ -1,12 +1,12 @@
 package de.unisaarland.cs.se.selab.farm
 
-import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
-import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
 const val TICK_TO_RESET_HARVEST_ESTIMATE = 21
@@ -177,7 +177,6 @@ class FarmHandler(
         }
     }
 
-
     /**
      * Resets the harvest estimate of plantations at the start of a new year or game.
      *
@@ -212,8 +211,8 @@ class FarmHandler(
                     plantable.fallowForTicks = it - 1
                 }
             }
-            if (plantable.type == TileType.FIELD && plantable.state == PlantableState.FALLOW
-                && plantable.fallowForTicks == 0
+            if (plantable.type == TileType.FIELD && plantable.state == PlantableState.FALLOW &&
+                plantable.fallowForTicks == 0
             ) {
                 plantable.state = PlantableState.EMPTY
                 plantable.fallowForTicks = null
@@ -281,7 +280,10 @@ class FarmHandler(
     private fun startSowing(
         plantables: MutableList<Plantable>,
         activeSowingPlans: MutableList<SowingPlan>,
-        machines: MutableList<Machine>, farmsteadIds: MutableList<Int>, currentTick: Int, yearTick: Int
+        machines: MutableList<Machine>,
+        farmsteadIds: MutableList<Int>,
+        currentTick: Int,
+        yearTick: Int
     ) {
         for (sowingPlan in activeSowingPlans) {
             val suitablePlantables = getSuitablePlantablesOrdered(
@@ -298,7 +300,7 @@ class FarmHandler(
             if (suitablePlantables.isEmpty() || suitableMachines.isEmpty()) {
                 continue
             }
-            //val plantable = suitablePlantables.first()
+            // val plantable = suitablePlantables.first()
             val machine = suitableMachines.first()
             machineController.runMachine(
                 machine,
@@ -351,7 +353,6 @@ class FarmHandler(
                 currentTick,
                 yearTick, null
             )
-
         }
     }
 
@@ -427,7 +428,8 @@ class FarmHandler(
      */
     private fun filterPlantablesThatRequire(
         plantables: MutableList<Plantable>,
-        currentTick: Int, yearTick: Int
+        currentTick: Int,
+        yearTick: Int
     ): MutableList<Plantable> {
         return plantables.filter { p ->
             p.getRequiredActions(currentTick, yearTick).contains(ActionType.SOWING)

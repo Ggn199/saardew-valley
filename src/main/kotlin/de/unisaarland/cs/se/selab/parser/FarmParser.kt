@@ -34,13 +34,8 @@ class FarmParser {
      * @return A Result containing a list of farms if successful, or a ParsingException if parsing fails.
      */
     fun parseFarms(jsonString: String, tileMap: TileMap): Result<MutableList<Farm>> {
-        val farmsSchemaPath = "src/main/resources/schema/farms.schema"
-        val farmsSchema: Schema = SchemaLoader(farmsSchemaPath).load()
-
-        val farmsJsonValue: JsonValue = JsonParser(jsonString).parse()
-
-        val farmsValidator = Validator.create(farmsSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val farmsValidation: ValidationFailure? = farmsValidator.validate(farmsJsonValue)
+        val farmsSchemaPath = "classpath://schema/farms.schema"
+        val farmsValidation = validateJsonAgainstSchema(jsonString, farmsSchemaPath)
         if (farmsValidation != null) {
             return Result.failure(ParsingException(farmsValidation.message))
         }
@@ -71,42 +66,26 @@ class FarmParser {
      * @return A Result containing the Farm if successful, or a ParsingException if parsing fails.
      */
     private fun parseFarm(farmObj: JSONObject, tileMap: TileMap): Result<Farm> {
-        val farmSchemaPath = "src/main/resources/schema/farm.schema"
-        val farmSchema: Schema = SchemaLoader(farmSchemaPath).load()
+        val farmSchemaPath = "classpath://schema/farm.schema"
+        val farmSchema: Schema = SchemaLoader.forURL(farmSchemaPath).load()
         val farmJsonValue: JsonValue = JsonParser(farmObj.toString()).parse()
         val farmValidator: Validator = Validator.create(farmSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
         val farmValidation: ValidationFailure? = farmValidator.validate(farmJsonValue)
-        val valErrors = mutableListOf<String>()
         if (farmValidation != null) {
             return Result.failure(ParsingException(farmValidation.message))
         }
         val id = farmObj.getInt(Constants.ID)
         val name = farmObj.getString("name")
-        val farmsteads = farmObj.getJSONArray("farmsteads").let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        if (farmsteads.isEmpty()) {
-            valErrors.add("Farm must have at least one farmstead")
-        }
-        for (farmsteadIdx in 0 until farmsteads.size) {
-            val farmsteadId = farmsteads[farmsteadIdx]
-            if (tileMap.getTileById(farmsteadId)?.type != TileType.FARMSTEAD) {
-               valErrors.add("Farmstead ID $farmsteadId is not a FARMSTEAD tile")
-            }
-        }
-        val fields = farmObj.getJSONArray("fields").let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        for (field in fields) {
-            if (tileMap.getTileById(field)?.type != TileType.FIELD) {
-                valErrors.add("Field ID $field is not a FIELD tile")
-            }
-        }
+        val farmsteads = farmObj.getJSONArray("farmsteads").
+        let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
+        val fields = farmObj.getJSONArray("fields").
+        let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
         val plantations = farmObj.getJSONArray("plantations").
         let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
 
-        if (plantations.isEmpty() && fields.isEmpty()) {
-            valErrors.add("Farm must have at least one field or plantation")
-        }
-
-        if (valErrors.isNotEmpty()) {
-            return Result.failure(ValidationException(valErrors[0]))
+        val validationError = validateFarmComponents(farmsteads, fields, plantations, tileMap)
+        if (validationError != null) {
+            return Result.failure(ValidationException(validationError))
         }
 
         val machinesArray = farmObj.getJSONArray("machines")
@@ -124,6 +103,49 @@ class FarmParser {
         val sowingPlans = sowingPlansResult.getOrNull()!!
 
         return Result.success(Farm(id, name, farmsteads, fields, plantations, machines.toMutableList(), sowingPlans))
+    }
+
+    private fun validateFarmComponents(
+        farmsteads: List<Int>,
+        fields: List<Int>,
+        plantations: List<Int>,
+        tileMap: TileMap
+    ): String? {
+        val errors = mutableListOf<String>()
+        if (farmsteads.isEmpty()) {
+            errors.add("Farm must have at least one farmstead")
+        }
+        for ((idx, farmsteadId) in farmsteads.withIndex()) {
+            checkTileType(tileMap, farmsteadId, TileType.FARMSTEAD,
+                "Farmstead ID $farmsteadId is not a FARMSTEAD tile", errors)
+            if (farmsteads.indexOf(farmsteadId) != idx) {
+                errors.add("Duplicate farmstead ID $farmsteadId")
+            }
+        }
+        for (field in fields) {
+            checkTileType(tileMap, field, TileType.FIELD, "Field ID $field is not a FIELD tile", errors)
+        }
+        for (plantationId in plantations) {
+            checkTileType(tileMap, plantationId, TileType.PLANTATION,
+                "Plantation ID $plantationId is not a PLANTATION tile", errors)
+        }
+        if (plantations.isEmpty() && fields.isEmpty()) {
+            errors.add("Farm must have at least one field or plantation")
+        }
+        return if (errors.isNotEmpty()) errors.joinToString("; ") else null
+    }
+
+    private fun checkTileType(
+        tileMap: TileMap,
+        id: Int,
+        expectedType: TileType,
+        errorMsg: String,
+        errors: MutableList<String>
+    ) {
+        val tile = tileMap.getTileById(id)
+        if (tile?.type != expectedType) {
+            errors.add(errorMsg)
+        }
     }
 
     private fun parseMachines(machinesArray: JSONArray, farmsteads: List<Int>): Result<List<Machine>> {
@@ -152,8 +174,8 @@ class FarmParser {
      * @return A Result containing the Machine if successful, or a ParsingException if parsing fails.
      */
     private fun parseMachine(machineObj: JSONObject, farmsteads : List<Int>): Result<Machine> {
-        val machineSchemaPath = "src/main/resources/schema/machine.schema"
-        val machineSchema: Schema = SchemaLoader(machineSchemaPath).load()
+        val machineSchemaPath = "classpath://schema/machine.schema"
+        val machineSchema: Schema = SchemaLoader.forURL(machineSchemaPath).load()
         val machineValidator: Validator = Validator.
         create(machineSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
         val machineValidation: ValidationFailure? = machineValidator.validate(JsonParser(machineObj.toString()).parse())
@@ -212,11 +234,8 @@ class FarmParser {
     private fun parseSowingPlan
                 (spObj: JSONObject, tileMap: TileMap, machines: List<Machine>,
                  farmFields: List<Int>): Result<SowingPlan> {
-        val sPSchemaPath = "src/main/resources/schema/sowing-plan.schema"
-        val sPSchema: Schema = SchemaLoader(sPSchemaPath).load()
-        val sPJsonVal : JsonValue = JsonParser(spObj.toString()).parse()
-        val sPValidator: Validator = Validator.create(sPSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val sPValidation: ValidationFailure? = sPValidator.validate(sPJsonVal)
+        val sPSchemaPath = "classpath://schema/sowing-plan.schema"
+        val sPValidation = validateJsonAgainstSchema(spObj, sPSchemaPath)
         if (sPValidation != null) {
             return Result.failure(ParsingException(sPValidation.message))
         }
@@ -238,5 +257,12 @@ class FarmParser {
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
         return Result.success(SowingPlan(id, tick, plant, filteredFields))
+    }
+
+    private fun validateJsonAgainstSchema(json: Any, schemaPath: String): ValidationFailure? {
+        val schema = SchemaLoader.forURL(schemaPath).load()
+        val jsonValue = JsonParser(json.toString()).parse()
+        val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        return validator.validate(jsonValue)
     }
 }

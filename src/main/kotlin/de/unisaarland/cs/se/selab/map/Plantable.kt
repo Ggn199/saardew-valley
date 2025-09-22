@@ -37,8 +37,6 @@ class Plantable(
     val moistureCapacity: Int,
     var plant: Plant? = null
 ) : Tile(id, coordinates, type, ownerId, direction, false) {
-
-
     var sunlight: Int? = null
     var moisture: Int = moistureCapacity
     var fallowForTicks: Int? = null

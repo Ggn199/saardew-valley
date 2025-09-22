@@ -2,9 +2,7 @@ package de.unisaarland.cs.se.selab.parser
 
 import com.github.erosb.jsonsKema.SchemaLoader
 import com.github.erosb.jsonsKema.ValidatorConfig
-import com.github.erosb.jsonsKema.JsonValue
 import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.Schema
 import com.github.erosb.jsonsKema.Validator
 import com.github.erosb.jsonsKema.ValidationFailure
 import com.github.erosb.jsonsKema.FormatValidationPolicy
@@ -38,36 +36,33 @@ class ScenarioParser {
      */
     fun parseScenario(jsonString: String, tileMap: TileMap, farms: List<Farm>):
             Result<Pair<MutableList<Incident>, CloudHandler>> {
-        val scenarioSchemaPath = "src/main/resources/schema/scenario.schema"
-        val scenarioSchema : Schema = SchemaLoader(scenarioSchemaPath).load()
-
-        val scenarioJsonValue : JsonValue = JsonParser(jsonString).parse()
-
-        val scenarioValidator = Validator.create(scenarioSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val scenarioValidation : ValidationFailure? = scenarioValidator.validate(scenarioJsonValue)
+        val scenarioSchemaPath = "classpath://schema/scenario.schema"
+        val scenarioValidation = validateJson(jsonString, scenarioSchemaPath)
         if (scenarioValidation != null) {
             return Result.failure(ParsingException(scenarioValidation.message))
         }
-
         val scenarioJson = JSONObject(jsonString)
         val cloudsArray = scenarioJson.getJSONArray("clouds")
         val cloudsResult = parseClouds(cloudsArray, tileMap)
         if (cloudsResult.isFailure) return Result.failure(cloudsResult.exceptionOrNull()!!)
-        val clouds = cloudsResult.getOrNull()!!
-
-        val cloudHandler = CloudHandler(tileMap, clouds.toMutableList())
-
+        val clouds = cloudsResult.getOrNull()!!.toMutableList()
+        val cloudHandler = CloudHandler(tileMap, clouds)
         val incidentsArray = scenarioJson.getJSONArray("incidents")
         val incidentsResult = parseIncidents(incidentsArray, tileMap, farms, cloudHandler)
         if (incidentsResult.isFailure) return Result.failure(incidentsResult.exceptionOrNull()!!)
         val incidents = incidentsResult.getOrNull()!!
-
         return Result.success(Pair(incidents.toMutableList(), cloudHandler))
     }
 
+    private fun validateJson(json: String, schemaPath: String): ValidationFailure? {
+        val schema = SchemaLoader.forURL(schemaPath).load()
+        val jsonValue = JsonParser(json).parse()
+        val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        return validator.validate(jsonValue)
+    }
+
     private fun parseClouds(array: JSONArray, tileMap: TileMap): Result<List<Cloud>> {
-        val cloudSchemaPath = "src/main/resources/schema/cloud.schema"
-        val cloudSchema = SchemaLoader(cloudSchemaPath).load()
+        val cloudSchemaPath = "classpath://schema/cloud.schema"
         val clouds = mutableListOf<Cloud>()
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
@@ -75,8 +70,7 @@ class ScenarioParser {
             if (clouds.any { it.id == cloudId }) {
                 return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
             }
-            val cloudValidation = Validator.create(cloudSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-                .validate(JsonParser(obj.toString()).parse())
+            val cloudValidation = validateJson(obj.toString(), cloudSchemaPath)
             if (cloudValidation != null) {
                 return Result.failure(ParsingException(cloudValidation.message))
             }
@@ -96,14 +90,13 @@ class ScenarioParser {
 
     private fun parseIncidents(array: JSONArray, tileMap: TileMap,
                                farms: List<Farm>, cloudHandler: CloudHandler): Result<List<Incident>> {
-        val incidentSchemaPath = "src/main/resources/schema/incident.schema"
-        val incidentSchema = SchemaLoader(incidentSchemaPath).load()
+        val incidentSchemaPath = "classpath://schema/incident.schema"
         val incidents = mutableListOf<Incident>()
         val cloudCreationMap = mutableMapOf<Pair<Int, Int>, Int>() // (tick, tileId) -> incidentId
         val ids = mutableSetOf<Int>()
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
-            val result = createIncident(obj, incidentSchema, tileMap, farms, cloudHandler, cloudCreationMap, ids)
+            val result = createIncident(obj, incidentSchemaPath, tileMap, farms, cloudHandler, cloudCreationMap, ids)
             when {
                 result.isFailure -> return Result.failure(result.exceptionOrNull()!!)
                 else -> incidents.add(result.getOrNull()!!)
@@ -114,15 +107,14 @@ class ScenarioParser {
 
     private fun createIncident(
         obj: JSONObject,
-        incidentSchema: Schema,
+        incidentSchemaPath: String,
         tileMap: TileMap,
         farms: List<Farm>,
         cloudHandler: CloudHandler,
         cloudCreationMap: MutableMap<Pair<Int, Int>, Int>,
         ids: MutableSet<Int>
     ): Result<Incident> {
-        val incidentValidation = Validator.create(incidentSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-            .validate(JsonParser(obj.toString()).parse())
+        val incidentValidation = validateJson(obj.toString(), incidentSchemaPath)
         if (incidentValidation != null) {
             return Result.failure(ParsingException(incidentValidation.message))
         }

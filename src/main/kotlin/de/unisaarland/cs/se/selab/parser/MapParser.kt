@@ -1,10 +1,7 @@
 package de.unisaarland.cs.se.selab.parser
 
-import com.github.erosb.jsonsKema.Schema
 import com.github.erosb.jsonsKema.SchemaLoader
 import kotlin.math.absoluteValue
-
-import com.github.erosb.jsonsKema.JsonValue
 
 import com.github.erosb.jsonsKema.JsonParser
 import com.github.erosb.jsonsKema.ValidationFailure
@@ -23,8 +20,9 @@ import de.unisaarland.cs.se.selab.map.Direction
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
 
-import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
 
@@ -40,17 +38,10 @@ class MapParser {
      */
     fun parseMap(jsonString: String): Result<TileMap> {
         val mapSchemaPath = "classpath://schema/map.schema"
-
-        val mapSchema: Schema = SchemaLoader.forURL(mapSchemaPath).load() // THIS LINE IS AN INFINITE LOOP
-
-        val mapJsonValue: JsonValue = JsonParser(jsonString).parse()
-
-        val mapValidator = Validator.create(mapSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val mapValidation: ValidationFailure? = mapValidator.validate(mapJsonValue)
+        val mapValidation = validateJsonAgainstSchema(jsonString, mapSchemaPath)
         if (mapValidation != null) {
             return Result.failure(ParsingException(mapValidation.message))
         }
-
         val mapJson = JSONObject(jsonString)
         val tilesJsonArray = mapJson.getJSONArray("tiles")
 
@@ -63,13 +54,15 @@ class MapParser {
      * @param tilesJsonArray The JSON array containing tile data
      * @return Result containing a pair of maps (ID to Tile, Coordinate to Tile), or an error if parsing fails
      */
-    private fun parseTiles(tilesJsonArray: JSONArray):
-            Result<Pair<MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>>> {
+    private fun parseTiles
+                (tilesJsonArray: JSONArray): Result<Pair<MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>>> {
         val idTileMap = mutableMapOf<Int, Tile>()
         val coordinateMap = mutableMapOf<Coordinate, Tile>()
         tilesJsonArray.forEach { tileJson ->
             if (tileJson is JSONObject) {
-                val tile = validateAndCreateTile(tileJson).getOrElse { return Result.failure(it) }
+                val tileResult = validateAndCreateTile(tileJson)
+                if (tileResult.isFailure) return Result.failure(tileResult.exceptionOrNull()!!)
+                val tile = tileResult.getOrNull()!!
                 if (tile.id in idTileMap.keys) {
                     return Result.failure(ValidationException("Duplicate tile id ${tile.id}"))
                 }
@@ -91,12 +84,7 @@ class MapParser {
      */
     private fun validateAndCreateTile(tileJson: JSONObject): Result<Tile> {
         val tileSchemaPath = "classpath://schema/tile.schema"
-        val tileSchema: Schema = SchemaLoader.forURL(tileSchemaPath).load()
-
-        val tileJsonVal: JsonValue = JsonParser(tileJson.toString()).parse()
-
-        val tileValidator = Validator.create(tileSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val tileValidation: ValidationFailure? = tileValidator.validate(tileJsonVal)
+        val tileValidation = validateJsonAgainstSchema(tileJson, tileSchemaPath)
         if (tileValidation != null) {
             return Result.failure(ParsingException(tileValidation.message))
         }
@@ -108,7 +96,9 @@ class MapParser {
      * @return Result containing the created Tile or Plantable
      */
     private fun createTile(tileJson: JSONObject): Result<Tile> {
-        val coord = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
+        val coordResult = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
+        if (coordResult.isFailure) return Result.failure(coordResult.exceptionOrNull()!!)
+        val coord = coordResult.getOrNull()!!
         val airflow = tileJson.optBoolean("airflow")
         val dir: Direction? = if (airflow) {
             Direction.createDirection(tileJson.getString("direction"))
@@ -117,52 +107,82 @@ class MapParser {
         }
         val farm = if (tileJson.has("farm")) tileJson.getInt("farm") else null
         val type = TileType.valueOf(tileJson.getString("category"))
-        validateLocationCategoryAndDirection(coord, type, dir)
-        return if (type == TileType.FIELD || type == TileType.PLANTATION) {
-            val plants = when (type) {
-                TileType.FIELD -> tileJson.getJSONArray("possiblePlants").let { arr ->
-                    (0 until arr.length()).map { FieldPlantType.valueOf(arr.getString(it)) }
-                }
-
-                TileType.PLANTATION -> listOf(PlantationPlantType.valueOf(tileJson.getString("plant")))
-                else -> listOf()
-            }
-            val growingPlant = when (type) {
-                TileType.FIELD -> null
-                TileType.PLANTATION -> PlantationPlant(PlantationPlantType.valueOf(tileJson.getString("plant")))
-                else -> null
-            }
-            val state = when (type) {
-                TileType.FIELD -> PlantableState.EMPTY
-                TileType.PLANTATION -> PlantableState.GROWING
-                else -> PlantableState.EMPTY
-            }
-            Result.success(
-                Plantable(
-                    tileJson.getInt("id"),
-                    coord,
-                    type,
-                    farm,
-                    dir,
-                    state,
-                    plants,
-                    tileJson.optInt("capacity"),
-                    growingPlant
-                )
-            )
-        } else {
-            Result.success(
-                Tile(
-                    tileJson.getInt("id"),
-                    coord,
-                    type,
-                    farm,
-                    dir,
-                    tileJson.optBoolean("shed")
-                )
-            )
+        val locCatDirResult = validateLocationCategoryAndDirection(coord, type, dir)
+        if (locCatDirResult.isFailure) return Result.failure(locCatDirResult.exceptionOrNull()!!)
+        return when (type) {
+            TileType.FIELD, TileType.PLANTATION -> createPlantableTile(tileJson, coord, type, farm, dir)
+            else -> createBasicTile(tileJson, coord, type, farm, dir)
         }
+    }
 
+    private fun createPlantableTile(
+        tileJson: JSONObject,
+        coord: Coordinate,
+        type: TileType,
+        farm: Int?,
+        dir: Direction?
+    ): Result<Tile> {
+        val plants = getPlants(tileJson, type)
+        val growingPlant = getGrowingPlant(tileJson, type)
+        val state = getPlantableState(type)
+        return Result.success(
+            Plantable(
+                tileJson.getInt("id"),
+                coord,
+                type,
+                farm,
+                dir,
+                state,
+                plants,
+                tileJson.optInt("capacity"),
+                growingPlant
+            )
+        )
+    }
+
+    private fun createBasicTile(
+        tileJson: JSONObject,
+        coord: Coordinate,
+        type: TileType,
+        farm: Int?,
+        dir: Direction?
+    ): Result<Tile> {
+        return Result.success(
+            Tile(
+                tileJson.getInt("id"),
+                coord,
+                type,
+                farm,
+                dir,
+                tileJson.optBoolean("shed")
+            )
+        )
+    }
+
+    private fun getPlants(tileJson: JSONObject, type: TileType): List<PlantType> {
+        return when (type) {
+            TileType.FIELD -> tileJson.getJSONArray("possiblePlants").let { arr ->
+                (0 until arr.length()).map { FieldPlantType.valueOf(arr.getString(it)) }
+            }
+            TileType.PLANTATION -> listOf(PlantationPlantType.valueOf(tileJson.getString("plant")))
+            else -> listOf()
+        }
+    }
+
+    private fun getGrowingPlant(tileJson: JSONObject, type: TileType): PlantationPlant? {
+        return when (type) {
+            TileType.FIELD -> null
+            TileType.PLANTATION -> PlantationPlant(PlantationPlantType.valueOf(tileJson.getString("plant")))
+            else -> null
+        }
+    }
+
+    private fun getPlantableState(type: TileType): PlantableState {
+        return when (type) {
+            TileType.FIELD -> PlantableState.EMPTY
+            TileType.PLANTATION -> PlantableState.GROWING
+            else -> PlantableState.EMPTY
+        }
     }
 
     /** * Validates and creates a Coordinate object from a JSON object.
@@ -170,13 +190,14 @@ class MapParser {
      * @return The created Coordinate object
      * @throws ValidationException if the coordinates are not both even or both odd
      */
-    private fun validateAndCreateCoordinates(coordJson: JSONObject): Coordinate {
+    private fun validateAndCreateCoordinates(coordJson: JSONObject): Result<Coordinate> {
         val x = coordJson.getInt("x")
         val y = coordJson.getInt("y")
-        if (x.absoluteValue % 2 != y.absoluteValue % 2) {
-            throw ValidationException("Coordinates must be both even (octagonal) or both odd (square)")
+        return if (x.absoluteValue % 2 != y.absoluteValue % 2) {
+            Result.failure(ValidationException("Coordinates must be both even (octagonal) or both odd (square)"))
+        } else {
+            Result.success(Coordinate(x, y))
         }
-        return Coordinate(x, y)
     }
 
     /** * Validates the location, category, and direction of a tile based on its coordinates.
@@ -185,44 +206,37 @@ class MapParser {
      * @param dir The direction of airflow, if applicable
      * @throws ValidationException if the tile's shape does not match its type or if the direction is invalid
      */
-    private fun validateLocationCategoryAndDirection(coord: Coordinate, type: TileType, dir: Direction?) {
+    private fun validateLocationCategoryAndDirection(coord: Coordinate, type: TileType, dir: Direction?): Result<Unit> {
         val x = coord.x
         val y = coord.y
         val shapeSquare = "SQUARE"
         val shapeOctagonal = "OCTAGONAL"
-
-        // Determine tile shape based on coordinates
-        val shape = if (x.absoluteValue % 2 == 0) {
-            shapeOctagonal
-        } else {
-            shapeSquare
-        }
-
-        // Validate direction based on tile shape
+        val shape = if (x.absoluteValue % 2 == 0) shapeOctagonal else shapeSquare
         if (shape == shapeSquare && dir != null) {
             val allowedDirectionsforSquare =
                 setOf(Direction.SOUTHEAST, Direction.SOUTHWEST, Direction.NORTHEAST, Direction.NORTHWEST)
             if (dir !in allowedDirectionsforSquare) {
-                throw ValidationException("Invalid direction $dir for tile at ($x,$y)")
+                return Result.failure(ValidationException("Invalid direction $dir for tile at ($x,$y)"))
             }
         }
-
         when (type) {
             TileType.FARMSTEAD, TileType.MEADOW -> {
-                if (shape != shapeSquare) {
-                    throw ValidationException("$type must be square (odd/odd coordinates)")
-                }
+                if (shape != shapeSquare) {return Result.
+                failure(ValidationException("$type must be square (odd/odd coordinates)"))}
             }
-
-
             TileType.FIELD, TileType.PLANTATION -> {
-                if (shape != shapeOctagonal) {
-                    throw ValidationException("$type must be octagonal (even/even coordinates)")
-                }
+                if (shape != shapeOctagonal) {return Result.
+                failure(ValidationException("$type must be octagonal (even/even coordinates)"))}
             }
-
-            else -> {/* no specific shape requirement */
-            }
+            else -> {}
         }
+        return Result.success(Unit)
+    }
+
+    private fun validateJsonAgainstSchema(json: Any, schemaPath: String): ValidationFailure? {
+        val schema = SchemaLoader.forURL(schemaPath).load()
+        val jsonValue = JsonParser(json.toString()).parse()
+        val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        return validator.validate(jsonValue)
     }
 }
