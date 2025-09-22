@@ -213,12 +213,16 @@ class MapParser {
 
         when (type) {
             TileType.FARMSTEAD, TileType.MEADOW -> {
-                if (shape != shapeSquare) throw ValidationException("$type must be square (odd/odd coordinates)")
+                if (shape != shapeSquare) {
+                    throw ValidationException("$type must be square (odd/odd coordinates)")
+                }
             }
 
+
             TileType.FIELD, TileType.PLANTATION -> {
-                if (shape != shapeOctagonal) throw
-                ValidationException("$type must be octagonal (even/even coordinates)")
+                if (shape != shapeOctagonal) {
+                    throw ValidationException("$type must be octagonal (even/even coordinates)")
+                }
             }
 
             else -> {/* no specific shape requirement */

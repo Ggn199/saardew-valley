@@ -8,6 +8,7 @@ import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.collections.MutableMap
+import de.unisaarland.cs.se.selab.Constants
 
 
 class Plantable(
@@ -30,6 +31,13 @@ class Plantable(
     var harvestedAtYearTick : Int? = null
 ) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
 
+    /**
+     * Adds harvested amount to the given map for the specified plant type.
+     *
+     * @param harvestedAmountMap map to update with harvested amount
+     * @param type plant type for which harvested amount is added
+     * @param delta amount to add to harvested amount
+     */
     fun addHarvest(harvestedAmountMap : MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
         harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0.0) + delta
     }
@@ -108,11 +116,11 @@ class Plantable(
             val lastTick = currentWindow.maxOrNull()
             if (lastTick != null) {
                 when (lastTick) {
-                    23 -> {
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
+                    Constants.DECEMBER_FIRST_HALF -> {
+                        extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                        extendedWindow.add(Constants.JANUARY_FIRST_HALF)
                     }
-                    24 -> {
+                    Constants.DECEMBER_SECOND_HALF -> {
                         extendedWindow.add(1)
                         extendedWindow.add(2)
                     }
@@ -131,7 +139,7 @@ class Plantable(
             val lastTick = currentWindow.maxOrNull()
             if (lastTick != null) {
                 when (lastTick) {
-                    24 -> {
+                    Constants.DECEMBER_SECOND_HALF -> {
                         extendedWindow.add(1)
                     }
                     else -> {
@@ -148,17 +156,17 @@ class Plantable(
             val lastTick = currentWindow.maxOrNull()
             if (lastTick != null) {
                 when (lastTick) {
-                    22 -> {
-                        extendedWindow.add(23)
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
+                    Constants.NOVEMBER_SECOND_HALF -> {
+                        extendedWindow.add(Constants.DECEMBER_FIRST_HALF)
+                        extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                        extendedWindow.add(Constants.JANUARY_FIRST_HALF)
                     }
-                    23 -> {
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
-                        extendedWindow.add(2)
+                    Constants.DECEMBER_FIRST_HALF -> {
+                        extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                        extendedWindow.add(Constants.JANUARY_FIRST_HALF)
+                        extendedWindow.add(Constants.JANUARY_SECOND_HALF)
                     }
-                    24 -> {
+                    Constants.DECEMBER_SECOND_HALF -> {
                         extendedWindow.add(1)
                         extendedWindow.add(2)
                         extendedWindow.add(3)
@@ -238,7 +246,7 @@ class Plantable(
         if (type == TileType.FIELD && state == PlantableState.EMPTY) {
             val fieldPlantType = plant!!.plantType as FieldPlantType
             val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
-            if ((yearTick in sowingWindowWithLateSowing) && (plant as FieldPlant).sowedAtTick != currentTick) {
+            if (yearTick in sowingWindowWithLateSowing && (plant as FieldPlant).sowedAtTick != currentTick) {
                 actionsNeeded.add(ActionType.SOWING)
             }
         }
