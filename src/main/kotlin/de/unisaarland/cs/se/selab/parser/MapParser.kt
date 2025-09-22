@@ -146,11 +146,9 @@ class MapParser {
                     airflow,
                     dir,
                     state,
-                    growingPlant,
                     plants,
-                    null,
                     tileJson.optInt("capacity"),
-                    tileJson.optInt("capacity")
+                    growingPlant
                 )
             )
         } else {

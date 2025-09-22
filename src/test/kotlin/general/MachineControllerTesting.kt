@@ -143,7 +143,10 @@ class MachineControllerTesting {
         // ⚠ This next expectation reveals a bug in your current code:
         // after success, your implementation sets machine.stuck = true and logs DidNotReturn.
         // That is incorrect. The machine should NOT be stuck on success.
-        assertFalse(m.stuck, "Machine should not be marked stuck after successful return") // will FAIL with current code
+        assertFalse(
+            m.stuck,
+            "Machine should not be marked stuck after successful return"
+        ) // will FAIL with current code
     }
 
     //canContinue logic
@@ -171,8 +174,12 @@ class MachineControllerTesting {
         val a = road(2, 4, 2)
         val b = road(3, 6, 2)
 
-        val f1 = fieldPlantable(10, 8, 2).apply { state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 100.0 }
-        val f2 = fieldPlantable(11, 10, 2).apply { state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 200.0 }
+        val f1 = fieldPlantable(10, 8, 2).apply {
+            state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 100.0
+        }
+        val f2 = fieldPlantable(11, 10, 2).apply {
+            state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 200.0
+        }
 
         val map = tileMapOf(home, a, b, f1, f2)
         val mc = MachineController()
