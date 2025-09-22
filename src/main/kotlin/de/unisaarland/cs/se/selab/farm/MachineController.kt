@@ -119,7 +119,7 @@ class MachineController {
                 machine.isCarryingHarvest = true
                 when (plantable.type) {
                     TileType.FIELD -> plantable.state = PlantableState.FALLOW
-                    //TileType.PLANTATION -> plantable.state = PlantableState.EMPTY
+                    // TileType.PLANTATION -> plantable.state = PlantableState.EMPTY
                     // I did not add this for now because plantations will grow continuously
                     else -> {}
                 }
@@ -190,7 +190,7 @@ class MachineController {
             if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
                 if (tileMap.getTileById(machine.homeFarmsteadTileId)?.shed ?: false) {
                     machine.homeFarmsteadTileId
-                } else {null}
+                } else { null }
             } else {
                 farmsteadIds.sorted().firstOrNull {
                     tileMap.canReach(machine.locatedTileId, it, machine.isCarryingHarvest)

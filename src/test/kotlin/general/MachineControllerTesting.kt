@@ -4,7 +4,12 @@ import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.MachineController
-import de.unisaarland.cs.se.selab.map.*
+import de.unisaarland.cs.se.selab.map.Coordinate
+import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.Tile
+import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantType
@@ -29,9 +34,7 @@ class MachineControllerTesting {
             state = PlantableState.EMPTY, // start empty for sowing
             plant = FieldPlant(FieldPlantType.WHEAT, sowedAtTick = 0, lastWeededAt = null),
             possiblePlantTypes = listOf(FieldPlantType.WHEAT as PlantType),
-            sunlight = null,
             moistureCapacity = FieldPlantType.WHEAT.minMoisture * 2,
-            moisture = FieldPlantType.WHEAT.minMoisture * 2
         )
 
     private fun tileMapOf(vararg tiles: Tile): TileMap =
@@ -59,7 +62,6 @@ class MachineControllerTesting {
         val farm = farmstead(100, 2, 2)
         val f = fieldPlantable(10, 4, 2)
         val r = road(200, 6, 2)
-        val map = tileMapOf(farm, f, r)
         val mc = MachineController()
         val m = machine(home = farm.id, located = farm.id)
 
@@ -90,7 +92,6 @@ class MachineControllerTesting {
         f.state = PlantableState.GROWING
         (f.plant as FieldPlant).harvestEstimate = 250.0
 
-        val map = tileMapOf(farm, f)
         val mc = MachineController()
         val m = machine(home = farm.id, located = f.id)
 

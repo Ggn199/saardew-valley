@@ -117,8 +117,12 @@ class FarmHandler(
         yearTick: Int
     ) {
         startOperation(
-            ActionType.HARVESTING, plantations.toMutableList(), machines,
-            farmsteads.toMutableList(), currentTick, yearTick
+            ActionType.HARVESTING,
+            plantations.toMutableList(),
+            machines,
+            farmsteads.toMutableList(),
+            currentTick,
+            yearTick
         )
         startOperation(
             ActionType.HARVESTING,

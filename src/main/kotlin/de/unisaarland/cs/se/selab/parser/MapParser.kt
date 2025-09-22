@@ -143,7 +143,6 @@ class MapParser {
                     coord,
                     type,
                     farm,
-                    airflow,
                     dir,
                     state,
                     plants,
@@ -158,7 +157,6 @@ class MapParser {
                     coord,
                     type,
                     farm,
-                    airflow,
                     dir,
                     tileJson.optBoolean("shed")
                 )
