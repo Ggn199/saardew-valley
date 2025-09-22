@@ -131,6 +131,7 @@ class CloudHandler(
         if (cloud.tileTraversalsLeft == 0) ret = false
         val tile = tilemap.idToTile[cloud.location] ?: return false
         if (tile.type == TileType.VILLAGE) ret = false  // Cloud get stuck here and destroyed in the end of the tick
+        if (!tile.airflow) ret = false
         if (tile.direction == null) ret = false
         if (tilemap.getTileIdInDirection(cloud.location, tile.direction!!) == null) ret = false
 
@@ -139,8 +140,9 @@ class CloudHandler(
 
     private fun shouldMerge(cloud1: Cloud): Cloud? {
         val tile = tilemap.idToTile[cloud1.location]
+        val cloud2TileId = tilemap.getTileIdInDirection(tile!!.id, tile.direction!!)
         for (cloud2 in clouds) {
-            if (cloud1.id != cloud2.id && cloud2.location == tile?.id) {
+            if (cloud1.id != cloud2.id && cloud2.location == cloud2TileId) {
                 return cloud2
             }
         }
