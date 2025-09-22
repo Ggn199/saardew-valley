@@ -3,7 +3,7 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.TileType
-import de.unisaarland.cs.se.selab.map.Coordinate
+//import de.unisaarland.cs.se.selab.map.Coordinate
 
 /** An incident representing the city expansion */
 class CityExpansionIncident(
