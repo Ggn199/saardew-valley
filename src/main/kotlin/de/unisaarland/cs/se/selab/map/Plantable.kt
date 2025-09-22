@@ -7,6 +7,7 @@ import de.unisaarland.cs.se.selab.plant.Plant
 import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import kotlin.collections.MutableMap
 
 
 class Plantable(
@@ -24,9 +25,14 @@ class Plantable(
     var moisture: Int = moistureCapacity,
     var fallowForTicks: Int? = null,
     var operatedOnCurrentTick: Boolean = false,
-    var harvestedAmountInTick: Double = 0.0,
-    var harvestedAmountInSimulation: Double = 0.0
+    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf(),
+    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf(),
+    var harvestedAtYearTick : Int? = null
 ) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
+
+    fun addHarvest(harvestedAmountMap : MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
+        harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0.0) + delta
+    }
 
     fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) {
@@ -95,16 +101,144 @@ class Plantable(
             }
         }
 
+        // helpers for late actions
+
+        fun extendWithLateWindowWithTwoTicks(currentWindow : List<Int>): List<Int> {
+            val extendedWindow = currentWindow.toMutableList()
+            val lastTick = currentWindow.maxOrNull()
+            if (lastTick != null) {
+                when (lastTick) {
+                    23 -> {
+                        extendedWindow.add(24)
+                        extendedWindow.add(1)
+                    }
+                    24 -> {
+                        extendedWindow.add(1)
+                        extendedWindow.add(2)
+                    }
+                    else -> {
+                        for (i in 1..2) {
+                            extendedWindow.add(lastTick + i)
+                        }
+                    }
+                }
+            }
+            return extendedWindow
+        }
+
+        fun extendWithLateWindowWithOneTick(currentWindow : List<Int>): List<Int> {
+            val extendedWindow = currentWindow.toMutableList()
+            val lastTick = currentWindow.maxOrNull()
+            if (lastTick != null) {
+                when (lastTick) {
+                    24 -> {
+                        extendedWindow.add(1)
+                    }
+                    else -> {
+                        extendedWindow.add(lastTick + 1)
+                    }
+                }
+            }
+            return extendedWindow
+        }
+
+
+        fun extendWithLateWindowWithThreeTicks(currentWindow : List<Int>): List<Int> {
+            val extendedWindow = currentWindow.toMutableList()
+            val lastTick = currentWindow.maxOrNull()
+            if (lastTick != null) {
+                when (lastTick) {
+                    22 -> {
+                        extendedWindow.add(23)
+                        extendedWindow.add(24)
+                        extendedWindow.add(1)
+                    }
+                    23 -> {
+                        extendedWindow.add(24)
+                        extendedWindow.add(1)
+                        extendedWindow.add(2)
+                    }
+                    24 -> {
+                        extendedWindow.add(1)
+                        extendedWindow.add(2)
+                        extendedWindow.add(3)
+                    }
+                    else -> {
+                        for (i in 1..3) {
+                            extendedWindow.add(lastTick + i)
+                        }
+                    }
+                }
+            }
+            return extendedWindow
+        }
+
         // HARVESTING // year tick // for both FIELD AND PLANTATION
         if (state == PlantableState.GROWING) {
-            if (yearTick in plant!!.plantType.harvestingWindow) {
-                actionsNeeded.add(ActionType.HARVESTING)
+            if (type == TileType.FIELD){
+                when (val plantType = plant?.plantType as FieldPlantType) {
+                    FieldPlantType.POTATO -> {
+                        if (yearTick in plant!!.plantType.harvestingWindow) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    FieldPlantType.WHEAT -> {
+                        val windowIncludingLateHarvest = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    FieldPlantType.OAT -> {
+                        val windowIncludingLateHarvest = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    FieldPlantType.PUMPKIN -> {
+                        if (yearTick in plant!!.plantType.harvestingWindow) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                }
+
+            }
+            if (type == TileType.PLANTATION) {
+                when (val plantType = plant?.plantType as PlantationPlantType) {
+                    PlantationPlantType.APPLE -> {
+                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    PlantationPlantType.CHERRY -> {
+                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    PlantationPlantType.ALMOND -> {
+                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                    PlantationPlantType.GRAPE -> {
+                        val windowIncludingLateHarvest =
+                            extendWithLateWindowWithThreeTicks(plantType.harvestingWindow)
+                        if (yearTick in windowIncludingLateHarvest) {
+                            actionsNeeded.add(ActionType.HARVESTING)
+                        }
+                    }
+                }
+
             }
         }
+
         // SOWING FOR FIELDS
         if (type == TileType.FIELD && state == PlantableState.EMPTY) {
             val fieldPlantType = plant!!.plantType as FieldPlantType
-            if (yearTick in fieldPlantType.sowingWindow && (plant as FieldPlant).sowedAtTick != currentTick) {
+            val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
+            if ((yearTick in sowingWindowWithLateSowing) && (plant as FieldPlant).sowedAtTick != currentTick) {
                 actionsNeeded.add(ActionType.SOWING)
             }
         }

@@ -57,19 +57,19 @@ class FarmHandler(
         }
 
         startOperation(ActionType.HARVESTING, plantations, machines.toMutableList(),
-            farm.farmsteads.toMutableList(), currentTick)
+            farm.farmsteads.toMutableList(), currentTick, yearTick)
 
         startOperation(ActionType.HARVESTING, fields, machines.toMutableList(),
-            farm.farmsteads.toMutableList(), currentTick)
+            farm.farmsteads.toMutableList(), currentTick, yearTick)
 
         startOperation(ActionType.CUTTING, plantations, machines.toMutableList(),
-            farm.farmsteads.toMutableList(), currentTick)
+            farm.farmsteads.toMutableList(), currentTick, yearTick)
         if (machines.isNotEmpty()) {
             while (machines.any { it.isAvailable() }) {
                 val actionForFields = findBestActionThatRemainingMachinesCanDoForFields(machines.toMutableList())
                 if (actionForFields != null) {
                     startOperation(actionForFields, fields, machines.toMutableList(),
-                        farm.farmsteads.toMutableList(), currentTick)
+                        farm.farmsteads.toMutableList(), currentTick, yearTick)
                 }else{break}
             }
         }
@@ -79,7 +79,7 @@ class FarmHandler(
                 val actionForPlantations = findBestActionThatRemainingMachinesCanDoForPlantations(machines.toMutableList())
                 if (actionForPlantations != null) {
                     startOperation(actionForPlantations, plantations, machines.toMutableList(),
-                        farm.farmsteads.toMutableList(), currentTick)
+                        farm.farmsteads.toMutableList(), currentTick, yearTick)
                 }else{break}
             }
         }
@@ -87,11 +87,14 @@ class FarmHandler(
 
     }
 
+    private fun resetPlantations(plantations : MutableList<Plantable>, yearTick: Int) {
+        TODO()
+    }
 
     private fun resetAllPlantables(plantables: MutableList<Plantable>) {
         for (plantable in plantables) {
             plantable.operatedOnCurrentTick = false
-            plantable.harvestedAmountInTick = 0.0
+            plantable.harvestedAmountInTick = mutableMapOf()
             plantable.fallowForTicks?.let {
                 if (it > 0) {
                     plantable.fallowForTicks = it - 1
@@ -153,10 +156,10 @@ class FarmHandler(
             }
             //val plantable = suitablePlantables.first()
             val machine = suitableMachines.first()
-            machineController.runMachine(machine, tilemap, suitablePlantables, ActionType.SOWING, sowingPlan.fieldPlantType, farmsteadIds, currentTick, sowingPlan.id)
+            machineController.runMachine(machine, tilemap, suitablePlantables, ActionType.SOWING, sowingPlan.fieldPlantType, farmsteadIds, currentTick, yearTick,sowingPlan.id)
         }
     }
-    private fun startOperation(action: ActionType, plantables:MutableList<Plantable>,machines : MutableList<Machine>, farmsteadIds : MutableList<Int>, currentTick: Int) {
+    private fun startOperation(action: ActionType, plantables:MutableList<Plantable>,machines : MutableList<Machine>, farmsteadIds : MutableList<Int>, currentTick: Int,yearTick: Int) {
         for (plantable in plantables) {
             if (plantable.operatedOnCurrentTick) {
                 continue
@@ -174,7 +177,7 @@ class FarmHandler(
                 plantable.plant!!.plantType,
                 farmsteadIds,
                 currentTick,
-                null)
+                yearTick,null)
 
         }
     }

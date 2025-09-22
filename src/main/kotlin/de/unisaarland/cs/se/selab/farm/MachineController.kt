@@ -17,13 +17,13 @@ class MachineController {
 
     fun runMachine(
         machine: Machine, tileMap: TileMap, plantables: MutableList<Plantable>,
-        actiontype: ActionType, plantType: PlantType, farmsteadIds: List<Int>, currentTick: Int, sowingPlanId: Int?
+        actiontype: ActionType, plantType: PlantType, farmsteadIds: List<Int>, currentTick: Int, yearTick: Int, sowingPlanId: Int?
     ) {
         if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
             val plantablesVisited = mutableListOf<Int>()
             moveMachineTo(machine, tileMap.getTileById(plantables.first().id))
             plantablesVisited.add(plantables.first().id)
-            doAction(machine, actiontype, plantType, plantables.first(), currentTick, sowingPlanId)
+            doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
             plantables.removeAt(0)
             while (canContinue(machine)) {
                 val nextTile = tileMap.getNextTileInRange(
@@ -33,7 +33,7 @@ class MachineController {
                 if (nextTile != null) {
                     moveMachineTo(machine, nextTile)
                     plantablesVisited.add(nextTile.id)
-                    doAction(machine, actiontype, plantType, plantables.first(), currentTick, sowingPlanId)
+                    doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
                     plantables.removeAt(0)
                 }
             }
@@ -47,18 +47,20 @@ class MachineController {
         machine.locatedTileId = tile?.id ?: machine.locatedTileId
     }
 
+
     fun doAction(
         machine: Machine,
         action: ActionType,
         plantType: PlantType,
         plantable: Plantable,
         currentTick: Int,
+        yearTick: Int,
         sowingPlanId : Int?
     ) {
         Logger.logFarmAction(machine.id, action, plantable.id, machine.duration)
         when (action) {
             ActionType.SOWING -> {
-                val plant = FieldPlant(plantType as FieldPlantType, 0, currentTick)
+                val plant = FieldPlant(plantType as FieldPlantType, 0, yearTick)
                 plantable.plant = plant
                 plantable.state = PlantableState.GROWING
                 plant.harvestEstimate = plantType.initialHarvestEstimate
@@ -68,11 +70,12 @@ class MachineController {
                 val amount = plantable.plant?.harvestEstimate ?: 0.0
                 val planttype = plantable.plant?.plantType
                 plantable.plant?.harvestEstimate = 0.0
-                plantable.harvestedAmountInTick += amount
-                plantable.harvestedAmountInSimulation += amount
+                plantable.addHarvest(plantable.harvestedAmountInTick, plantType, amount)
+                plantable.addHarvest(plantable.harvestedAmountInSimulation, plantType, amount)
                 if (plantable.type == TileType.FIELD) {
                     plantable.plant = null
                 }
+                plantable.harvestedAtYearTick = yearTick
                 machine.isCarryingHarvest = true
                 when (plantable.type) {
                     TileType.FIELD -> plantable.state = PlantableState.FALLOW
@@ -133,7 +136,7 @@ class MachineController {
 
             val sumOfHarvest = plantablesVisited
                 .mapNotNull { tileMap.getTileById(it) as? Plantable }
-                .sumOf { it.harvestedAmountInTick }
+                .sumOf { p -> p.harvestedAmountInTick.values.sum() }
 
             Logger.logMachineHarvested(machine.id, sumOfHarvest.toInt(), plantType)
             return
