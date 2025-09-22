@@ -27,54 +27,70 @@ class CloudHandler(
      */
     fun moveClouds() {
         var previousCloudId = -1
-        // while there exists cloud with bigger id
+
         while (clouds.any { it.id > previousCloudId }) {
-            val currentCloud = clouds
-                .filter { it.id > previousCloudId }
-                .minBy { it.id }
-
-            if (!canMoveCloud(currentCloud)) {
-                // Rain
-                if (canRain5000L(currentCloud)) {
-                    rain(currentCloud)
-                }
-                previousCloudId = currentCloud.id
-                if (currentCloud.duration == 1) {
-                    Logger.logCloudDestroyed(currentCloud.id, currentCloud.location)
-                }
-                continue
-            }
-
-            while (canMoveCloud(currentCloud)) {
-                // Rain
-                if (canRain5000L(currentCloud)) {
-                    rain(currentCloud)
-                }
-                // Incase after raining, the cloud is destroyed
-                if (!clouds.contains(currentCloud)) {
-                    break
-                }
-                // Get the tile in the direction of the cloud
-                val tile = tilemap.idToTile[currentCloud.location]
-                val targetTileId = tilemap.getTileIdInDirection(currentCloud.location, tile!!.direction!!)
-                moveCloudTo(currentCloud, targetTileId!!) // Merging can happen here
-                // Incase after being merged, current cloud is destroyed
-                if (!clouds.contains(currentCloud)) {
-                    break
-                }
-            }
-            // if not be destroyed, rain at the end of movement
-            if (canRain5000L(currentCloud) && clouds.contains(currentCloud)) {
-                rain(currentCloud)
-            }
-
-            previousCloudId = currentCloud.id
-            if (currentCloud.duration == 1) {
-                Logger.logCloudDestroyed(currentCloud.id, currentCloud.location)
-            }
+            val currentCloud = getNextCloudToProcess(previousCloudId)
+            previousCloudId = processCloud(currentCloud)
         }
+
         resetAllClouds()
         reduceSunlightAtTheEnd()
+    }
+
+    private fun getNextCloudToProcess(previousCloudId: Int): Cloud {
+        return clouds
+            .filter { it.id > previousCloudId }
+            .minBy { it.id }
+    }
+
+    private fun processCloud(cloud: Cloud): Int {
+        if (!canMoveCloud(cloud)) {
+            handleStationaryCloud(cloud)
+            return cloud.id
+        }
+
+        moveCloudUntilStopped(cloud)
+        handleEndOfMovement(cloud)
+        return cloud.id
+    }
+
+    private fun handleStationaryCloud(cloud: Cloud) {
+        if (canRain5000L(cloud)) {
+            rain(cloud)
+        }
+        if (cloud.duration == 1) {
+            Logger.logCloudDestroyed(cloud.id, cloud.location)
+        }
+    }
+
+    private fun moveCloudUntilStopped(cloud: Cloud) {
+        while (canMoveCloud(cloud)) {
+            if (canRain5000L(cloud)) {
+                rain(cloud)
+            }
+
+            if (!clouds.contains(cloud)) {
+                break
+            }
+
+            val tile = tilemap.idToTile[cloud.location]
+            val targetTileId = tilemap.getTileIdInDirection(cloud.location, tile!!.direction!!)
+            moveCloudTo(cloud, targetTileId!!)
+
+            if (!clouds.contains(cloud)) {
+                break
+            }
+        }
+    }
+
+    private fun handleEndOfMovement(cloud: Cloud) {
+        if (canRain5000L(cloud) && clouds.contains(cloud)) {
+            rain(cloud)
+        }
+
+        if (cloud.duration == 1) {
+            Logger.logCloudDestroyed(cloud.id, cloud.location)
+        }
     }
 
     private fun rain(cloud: Cloud) { // Calling this, we ensure that the cloud has >= 5000L
