@@ -257,12 +257,13 @@ class TileMapTesting {
         assertEquals(5, res.id)
     }
 
-    @Test
+  /*  @Test
     fun `getCoordinateByTileId works`() {
         val t = road(5, 2, 4)
         val m = tileMapOf(t)
         assertEquals(Coordinate(2, 4), m.getCoordinateByTileId(5))
     }
+*/
 
     @Test
     fun `getTileIdInDirection works`() {

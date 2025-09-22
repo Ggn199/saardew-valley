@@ -67,10 +67,8 @@ object Constants {
     const val SUNLIGHT_NOVEMBER = 98
     const val SUNLIGHT_DECEMBER = 84
 
-
     const val DEFAULT_WEEDING_PENALTY = 0.9
     const val DEFAULT_LATE_SOWING_PENALTY = 0.8
-
 
     // Relative offsets for weeding & pollination
     const val ONE_TICK_AFTER_SOWING = 1
@@ -86,16 +84,19 @@ object Constants {
     const val PENALTY_MINUS_70_PERCENT = 0.3
     const val PENALTY_MINUS_5_PERCENT = 0.95
 
-
     // FIELD CONSTANTS
 
     // POTATO
-    val POTATO_HARVESTING_WINDOW = listOf(SEPTEMBER_FIRST_HALF, SEPTEMBER_SECOND_HALF
-        , OCTOBER_FIRST_HALF, OCTOBER_SECOND_HALF)
+    val POTATO_HARVESTING_WINDOW = listOf(
+        SEPTEMBER_FIRST_HALF,
+        SEPTEMBER_SECOND_HALF,
+        OCTOBER_FIRST_HALF,
+        OCTOBER_SECOND_HALF
+    )
     val POTATO_SOWING_WINDOW = listOf(APRIL_FIRST_HALF, APRIL_SECOND_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF)
-    val POTATO_WEEDING_TICKS = listOf<Int>()           // handled by step
+    val POTATO_WEEDING_TICKS = listOf<Int>() // handled by step
     const val POTATO_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
-    val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING)           // 3 ticks after sowing
+    val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING) // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
     const val POTATO_MAX_SUNLIGHT = 130
     const val POTATO_INITIAL_ESTIMATE = 1_000_000.toDouble()
@@ -112,7 +113,9 @@ object Constants {
     const val WHEAT_MAX_SUNLIGHT = 90
     const val WHEAT_INITIAL_ESTIMATE = 1_500_000.toDouble()
     val WHEAT_HARVEST_PENALTIES = listOf(
-        PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
+        PENALTY_MINUS_20_PERCENT,
+        PENALTY_MINUS_20_PERCENT,
+        PENALTY_FULL_LOSS
     ) // -20% each tick, then 0
     const val WHEAT_ANIMAL_PENALTY = 0.5
 
@@ -120,44 +123,53 @@ object Constants {
 
     val OAT_HARVESTING_WINDOW = listOf(JULY_FIRST_HALF, AUGUST_SECOND_HALF)
     val OAT_SOWING_WINDOW = listOf(MARCH_SECOND_HALF) // late Mar
-    val OAT_WEEDING_TICKS = listOf(ONE_TICK_AFTER_SOWING,
-        TWO_TICKS_AFTER_SOWING, THREE_TICKS_AFTER_SOWING)     // first 3 ticks after sowing
+    val OAT_WEEDING_TICKS = listOf(
+        ONE_TICK_AFTER_SOWING,
+        TWO_TICKS_AFTER_SOWING,
+        THREE_TICKS_AFTER_SOWING
+    ) // first 3 ticks after sowing
     val OAT_WEEDING_STEP = null
-    val OAT_POLLINATION = listOf<Int>()                // self-pollinates
+    val OAT_POLLINATION = listOf<Int>() // self-pollinates
     const val OAT_MIN_MOISTURE = 300
     const val OAT_MAX_SUNLIGHT = 90
     const val OAT_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val OAT_HARVEST_PENALTIES = listOf(
-        PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
-    )  // same as wheat
+        PENALTY_MINUS_20_PERCENT,
+        PENALTY_MINUS_20_PERCENT,
+        PENALTY_FULL_LOSS
+    ) // same as wheat
     const val OAT_ANIMAL_PENALTY = 0.5
 
     // PUMPKIN
     val PUMPKIN_HARVESTING_WINDOW = listOf(SEPTEMBER_FIRST_HALF, OCTOBER_SECOND_HALF)
     val PUMPKIN_SOWING_WINDOW = listOf(MAY_FIRST_HALF, JUNE_SECOND_HALF)
-    val PUMPKIN_WEEDING_TICKS = listOf<Int>()           // handled by step
+    val PUMPKIN_WEEDING_TICKS = listOf<Int>() // handled by step
     const val PUMPKIN_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
-    val PUMPKIN_POLLINATION = listOf(TWO_TICKS_AFTER_SOWING)         // 2 ticks after sowing
+    val PUMPKIN_POLLINATION = listOf(TWO_TICKS_AFTER_SOWING) // 2 ticks after sowing
     const val PUMPKIN_MIN_MOISTURE = 600
     const val PUMPKIN_MAX_SUNLIGHT = 120
     const val PUMPKIN_INITIAL_ESTIMATE = 500_000.toDouble()
     val PUMPKIN_HARVEST_PENALTIES = emptyList<Double>() // frost kills
     const val PUMPKIN_ANIMAL_PENALTY = 0.5
 
-
-
-    //PLANTATION CONSTANTS
+    // PLANTATION CONSTANTS
 
     // APPLE
     val APPLE_HARVESTING_WINDOW = listOf(
-        SEPTEMBER_FIRST_HALF, SEPTEMBER_SECOND_HALF, OCTOBER_FIRST_HALF
+        SEPTEMBER_FIRST_HALF,
+        SEPTEMBER_SECOND_HALF,
+        OCTOBER_FIRST_HALF
     ) // Sept – early Oct
 
     val APPLE_CUTTING_WINDOW = listOf(
-        NOVEMBER_FIRST_HALF, NOVEMBER_SECOND_HALF,
-        DECEMBER_FIRST_HALF, DECEMBER_SECOND_HALF,
-        JANUARY_FIRST_HALF, JANUARY_SECOND_HALF,
-        FEBRUARY_FIRST_HALF, FEBRUARY_SECOND_HALF
+        NOVEMBER_FIRST_HALF,
+        NOVEMBER_SECOND_HALF,
+        DECEMBER_FIRST_HALF,
+        DECEMBER_SECOND_HALF,
+        JANUARY_FIRST_HALF,
+        JANUARY_SECOND_HALF,
+        FEBRUARY_FIRST_HALF,
+        FEBRUARY_SECOND_HALF
     ) // Nov – Feb
     val APPLE_MOWING_TICKS = listOf(JUNE_FIRST_HALF, SEPTEMBER_FIRST_HALF) // June + Sept
     val APPLE_POLLINATION = listOf(APRIL_FIRST_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF) // Apr–May
@@ -169,22 +181,28 @@ object Constants {
 
     // ALMOND
     val ALMOND_HARVESTING_WINDOW = listOf(
-        AUGUST_FIRST_HALF, AUGUST_SECOND_HALF,
-        SEPTEMBER_FIRST_HALF, SEPTEMBER_SECOND_HALF,
+        AUGUST_FIRST_HALF,
+        AUGUST_SECOND_HALF,
+        SEPTEMBER_FIRST_HALF,
+        SEPTEMBER_SECOND_HALF,
         OCTOBER_FIRST_HALF
     ) // Aug – early Oct
 
     val ALMOND_CUTTING_WINDOW = listOf(
-        NOVEMBER_FIRST_HALF, NOVEMBER_SECOND_HALF,
-        DECEMBER_FIRST_HALF, DECEMBER_SECOND_HALF,
-        JANUARY_FIRST_HALF, JANUARY_SECOND_HALF,
-        FEBRUARY_FIRST_HALF, FEBRUARY_SECOND_HALF
+        NOVEMBER_FIRST_HALF,
+        NOVEMBER_SECOND_HALF,
+        DECEMBER_FIRST_HALF,
+        DECEMBER_SECOND_HALF,
+        JANUARY_FIRST_HALF,
+        JANUARY_SECOND_HALF,
+        FEBRUARY_FIRST_HALF,
+        FEBRUARY_SECOND_HALF
     ) // Nov – Feb
 
     val ALMOND_MOWING_TICKS = listOf(JUNE_FIRST_HALF, SEPTEMBER_FIRST_HALF) // June + Sept
     val ALMOND_POLLINATION = listOf(FEBRUARY_FIRST_HALF, MARCH_FIRST_HALF, MARCH_SECOND_HALF) // Feb–Mar
     const val ALMOND_MIN_MOISTURE = 400
-    const val  ALMOND_MAX_SUNLIGHT = 130
+    const val ALMOND_MAX_SUNLIGHT = 130
     const val ALMOND_INITIAL_ESTIMATE = 800_000.toDouble()
     val ALMOND_HARVEST_PENALTIES = listOf(PENALTY_MINUS_10_PERCENT, PENALTY_FULL_LOSS) // -10%, then loss
     const val ALMOND_ANIMAL_PENALTY = 0.9
@@ -193,10 +211,14 @@ object Constants {
     val CHERRY_HARVESTING_WINDOW = listOf(JULY_FIRST_HALF, JULY_SECOND_HALF) // July
 
     val CHERRY_CUTTING_WINDOW = listOf(
-        NOVEMBER_FIRST_HALF, NOVEMBER_SECOND_HALF,
-        DECEMBER_FIRST_HALF, DECEMBER_SECOND_HALF,
-        JANUARY_FIRST_HALF, JANUARY_SECOND_HALF,
-        FEBRUARY_FIRST_HALF, FEBRUARY_SECOND_HALF
+        NOVEMBER_FIRST_HALF,
+        NOVEMBER_SECOND_HALF,
+        DECEMBER_FIRST_HALF,
+        DECEMBER_SECOND_HALF,
+        JANUARY_FIRST_HALF,
+        JANUARY_SECOND_HALF,
+        FEBRUARY_FIRST_HALF,
+        FEBRUARY_SECOND_HALF
     ) // Nov – Feb
 
     val CHERRY_MOWING_TICKS = listOf(JUNE_FIRST_HALF) // June
@@ -204,12 +226,15 @@ object Constants {
     const val CHERRY_MIN_MOISTURE = 150
     const val CHERRY_MAX_SUNLIGHT = 120
     const val CHERRY_INITIAL_ESTIMATE = 1_200_000.toDouble()
-    val CHERRY_HARVEST_PENALTIES = listOf( PENALTY_MINUS_70_PERCENT, PENALTY_FULL_LOSS) // -70%, then loss
+    val CHERRY_HARVEST_PENALTIES = listOf(PENALTY_MINUS_70_PERCENT, PENALTY_FULL_LOSS) // -70%, then loss
     const val CHERRY_ANIMAL_PENALTY = 0.9
 
     // GRAPE
     val GRAPE_HARVESTING_WINDOW = listOf(
-        SEPTEMBER_FIRST_HALF, SEPTEMBER_SECOND_HALF, OCTOBER_FIRST_HALF, OCTOBER_SECOND_HALF
+        SEPTEMBER_FIRST_HALF,
+        SEPTEMBER_SECOND_HALF,
+        OCTOBER_FIRST_HALF,
+        OCTOBER_SECOND_HALF
     ) // early Sept + 3 ticks late harvest penalties
     val GRAPE_CUTTING_WINDOW = listOf(JULY_FIRST_HALF, AUGUST_FIRST_HALF, AUGUST_SECOND_HALF) // Jul–Aug
     val GRAPE_MOWING_TICKS = listOf(APRIL_FIRST_HALF, JULY_FIRST_HALF) // Apr + Jul
@@ -218,21 +243,23 @@ object Constants {
     const val GRAPE_MAX_SUNLIGHT = 150
     const val GRAPE_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val GRAPE_HARVEST_PENALTIES = listOf(
-        PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_FULL_LOSS
+        PENALTY_MINUS_5_PERCENT,
+        PENALTY_MINUS_5_PERCENT,
+        PENALTY_MINUS_5_PERCENT,
+        PENALTY_FULL_LOSS
     ) // -5% per tick, up to 3 ticks
     const val GRAPE_ANIMAL_PENALTY = 0.5
 
-    //Number constants
+    // Number constants
     const val DAYS_IN_TICK = 14
 
-    //String constants
+    // String constants
     const val ID = "id"
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
 
     // helpers for penalty
     const val SUNLIGHT_PENALTY_HELPER = 25
     const val MOISTURE_PENALTY_HELPER = 100
-
 
     // fallow duration
     const val FALLOW_DURATION = 4

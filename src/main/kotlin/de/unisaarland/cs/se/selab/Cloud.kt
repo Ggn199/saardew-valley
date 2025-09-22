@@ -14,7 +14,7 @@ class Cloud(
     var location: Int,
     var amount: Int,
     var duration: Int,
-    var tileTraversalsLeft : Int = 10
+    var tileTraversalsLeft: Int = 10
 ) {
     /** Companion object for the Cloud class. */
     companion object {

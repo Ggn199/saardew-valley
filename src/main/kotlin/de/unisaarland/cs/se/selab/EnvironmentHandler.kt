@@ -4,14 +4,15 @@ import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 
-
 const val REDUCE_100 = 1000
 const val REDUCE_70 = 0
+
 /**
  * Handles all environment related tasks, such as sunlight and soil moisture.
  */
-class EnvironmentHandler(tilemap : TileMap) {
+class EnvironmentHandler(tilemap: TileMap) {
     var tileMap: TileMap = tilemap
+
     /** The tilemap representing the farm area. */
     fun setSunlightForTick(yearTick: Int) {
         val sunlight = SunlightValues.sunlightPerTick[yearTick] ?: 0
