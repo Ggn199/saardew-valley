@@ -7,8 +7,10 @@ class PlantationPlant (
     var needToBeMowedAfter: Int = 0
 ) : Plant(plantType.initialHarvestEstimate,mutableListOf(), mutableListOf()) {
 
+    /** A plantation plant is never blooming
+     * @param tick The year tick
+     */
     override fun isBlooming(tick: Int): Boolean {
-        TODO()
-        return false
+        return tick in plantType.pollinationTicks
     }
 }
