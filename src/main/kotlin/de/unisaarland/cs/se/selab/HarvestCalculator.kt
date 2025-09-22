@@ -5,7 +5,6 @@ import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
-import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.math.pow
