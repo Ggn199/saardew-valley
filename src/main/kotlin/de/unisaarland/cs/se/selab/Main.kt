@@ -1,7 +1,6 @@
 package de.unisaarland.cs.se.selab
 
 import de.unisaarland.cs.se.selab.parser.Parser
-
 import java.io.File
 
 const val ZERO = 0
@@ -44,9 +43,6 @@ fun main(args: Array<String>) {
     // create the simulation
     val simulation = Simulation(simData, args[FOURTH].toInt(), args.getOrElse(THIRD) { "1" }.toInt())
     simulation.run()
-
-
-
 }
 
 private fun createLogger(logLevelStr: String, out: String) {
@@ -59,8 +55,11 @@ private fun createLogger(logLevelStr: String, out: String) {
     Logger.configure(level, out) // out is "stdout" or a file path
 }
 
-private fun startParsing(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
-: Result<Pair<SimulationData, CloudHandler>> {
+private fun startParsing(
+    mapJsonFile: String,
+    farmJsonFile: String,
+    scenarioJsonFile: String
+): Result<Pair<SimulationData, CloudHandler>> {
     val parser = Parser()
     return parser.parse(mapJsonFile, farmJsonFile, scenarioJsonFile)
 }

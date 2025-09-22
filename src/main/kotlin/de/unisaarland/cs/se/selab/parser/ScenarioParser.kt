@@ -34,8 +34,11 @@ class ScenarioParser {
      * @param farms The list of Farm objects
      * @return A Pair containing the list of Incident objects and the CloudHandler
      */
-    fun parseScenario(jsonString: String, tileMap: TileMap, farms: List<Farm>):
-            Result<Pair<MutableList<Incident>, CloudHandler>> {
+    fun parseScenario(
+        jsonString: String,
+        tileMap: TileMap,
+        farms: List<Farm>
+    ): Result<Pair<MutableList<Incident>, CloudHandler>> {
         val scenarioSchemaPath = "classpath://schema/scenario.schema"
         val scenarioValidation = validateJson(jsonString, scenarioSchemaPath)
         if (scenarioValidation != null) {
@@ -88,8 +91,12 @@ class ScenarioParser {
         return Result.success(clouds)
     }
 
-    private fun parseIncidents(array: JSONArray, tileMap: TileMap,
-                               farms: List<Farm>, cloudHandler: CloudHandler): Result<List<Incident>> {
+    private fun parseIncidents(
+        array: JSONArray,
+        tileMap: TileMap,
+        farms: List<Farm>,
+        cloudHandler: CloudHandler
+    ): Result<List<Incident>> {
         val incidentSchemaPath = "classpath://schema/incident.schema"
         val incidents = mutableListOf<Incident>()
         val cloudCreationMap = mutableMapOf<Pair<Int, Int>, Int>() // (tick, tileId) -> incidentId
@@ -124,8 +131,7 @@ class ScenarioParser {
         val type = obj.getString("type")
         val tick = obj.getInt("tick")
         val (location, radius) = if (type != "AnimalAttack")
-        {Pair(getLocationJson(obj), obj.getInt("radius")) }
-        else {Pair(-1, -1)}
+        {Pair(getLocationJson(obj), obj.getInt("radius")) } else {Pair(-1, -1)}
         val tileTypeMap = if (type != "BrokenMachine") {
             if (tileMap.getTileById(location) == null) {
                 return Result.failure(ParsingException("Incident id: $id has invalid location $location"))

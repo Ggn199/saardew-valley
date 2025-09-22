@@ -1,14 +1,15 @@
 package de.unisaarland.cs.se.selab.parser
 
-import de.unisaarland.cs.se.selab.incidents.Incident
-import de.unisaarland.cs.se.selab.farm.Farm
-import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
-import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.SimulationData
+import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
 import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
+import de.unisaarland.cs.se.selab.incidents.Incident
+import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
+import java.io.File
 
 /** A parser to parse the JSON files and create the simulation objects */
 class Parser {
@@ -19,8 +20,11 @@ class Parser {
      * @param farmJsonFilePath The path to the farm JSON file.
      * @param scenarioJsonFilePath The path to the scenario JSON file.
      */
-    fun parse(mapJsonFilePath: String, farmJsonFilePath: String, scenarioJsonFilePath: String)
-            : Result<Pair<SimulationData, CloudHandler>> {
+    fun parse(
+        mapJsonFilePath: String,
+        farmJsonFilePath: String,
+        scenarioJsonFilePath: String
+    ): Result<Pair<SimulationData, CloudHandler>> {
         val mapJsonFile = java.io.File(mapJsonFilePath).readText()
         val farmJsonFile = java.io.File(farmJsonFilePath).readText()
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
@@ -69,7 +73,6 @@ class Parser {
         val mapParser = MapParser()
         return mapParser.parseMap(mapJsonFile)
     }
-
 
     /**
      * Parses the farm JSON file and creates the list of Farm objects.
@@ -136,11 +139,14 @@ class Parser {
                 TileType.VILLAGE -> setOf(TileType.FOREST)
                 else -> emptySet()
             }
-            if (notAllowedAdjacentTypes.isNotEmpty()) {continue }
+            if (notAllowedAdjacentTypes.isNotEmpty()) {
+                continue
+            }
             val adjacentTiles = tileMap.getAdjacentTiles(tile)
             if (adjacentTiles.any { it.type in notAllowedAdjacentTypes }) {
-                return Result.failure(ValidationException
-                    ("Tile ${tile.id} of type $type has invalid adjacent tile type."))
+                return Result.failure(
+                    ValidationException("Tile ${tile.id} of type $type has invalid adjacent tile type.")
+                )
             }
         }
         return Result.success(true)
@@ -196,9 +202,10 @@ class Parser {
         for (tile in tileMap.idToTile.values) {
             val adjacentTiles = tileMap.getAdjacentTiles(tile)
             for (adjacent in adjacentTiles) {
-                if (tile.type == TileType.VILLAGE && adjacent.type == TileType.VILLAGE) {return Result.
-                failure(ValidationException("Adjacent villages found: ${tile.id} and ${adjacent.id}"))
-            }}
+                if (tile.type == TileType.VILLAGE && adjacent.type == TileType.VILLAGE) {
+                    return Result.failure(ValidationException("Adjacent villages found: ${tile.id} and ${adjacent.id}"))
+                }
+            }
         }
         return Result.success(true)
     }
@@ -210,14 +217,18 @@ class Parser {
         for (farm in farms) {
             for (fieldId in farm.fields) {
                 val tile = tileMap.idToTile[fieldId]
-                if (tile == null || tile.type != TileType.FIELD) {return Result.
-                failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
-            }}
+                if (tile == null || tile.type != TileType.FIELD) {
+                    return Result.failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
+                }
+            }
             for (plantationId in farm.plantations) {
                 val tile = tileMap.idToTile[plantationId]
-                if (tile == null || tile.type != TileType.PLANTATION) {return Result.
-                failure(ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}"))
-            }}
+                if (tile == null || tile.type != TileType.PLANTATION) {
+                    return Result.failure(
+                        ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}")
+                    )
+                }
+            }
         }
         return Result.success(true)
     }
@@ -229,10 +240,14 @@ class Parser {
         val machineIds = farms.flatMap { it.machines }.map { it.id }.toSet()
         for (incident in incidents) {
             if (incident is de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident) {
-                if (incident.machine.id !in machineIds) {return Result.
-                failure(ValidationException
-                    ("BrokenMachineIncident references non-existent machine ID ${incident.machine.id}"))
-            }}
+                if (incident.machine.id !in machineIds) {
+                    return Result.failure(
+                        ValidationException(
+                            "BrokenMachineIncident references non-existent machine ID ${incident.machine.id}"
+                        )
+                    )
+                }
+            }
         }
         return Result.success(true)
     }
@@ -244,10 +259,14 @@ class Parser {
         for (farm in farms) {
             val fieldIds = farm.fields.toSet()
             for (sowingPlan in farm.sowingPlans) {
-                if (!sowingPlan.fields.all { it in fieldIds }) {return Result.
-                failure(ValidationException
-                    ("SowingPlan ${sowingPlan.id} in farm ${farm.id} references invalid field IDs."))
-            }}
+                if (!sowingPlan.fields.all { it in fieldIds }) {
+                    return Result.failure(
+                        ValidationException(
+                            "SowingPlan ${sowingPlan.id} in farm ${farm.id} references invalid field IDs."
+                        )
+                    )
+                }
+            }
         }
         return Result.success(true)
     }
@@ -258,12 +277,18 @@ class Parser {
     fun crossValidationIncidents(incidents: List<Incident>): Result<Boolean> {
         val ids = mutableSetOf<Int>()
         for (incident in incidents) {
-            if (ids.contains(incident.id)) {return Result.failure(ValidationException
-                ("Duplicate incident ID ${incident.id}"))
-            ids.add(incident.id)
-        }}
+            if (ids.contains(incident.id)) {
+                return Result.failure(
+                    ValidationException(
+                        "Duplicate incident ID ${incident.id}"
+                    )
+                )
+                ids.add(incident.id)
+            }
+        }
         return Result.success(true)
     }
+
     /**
      * Validates that incidents referencing tiles do so correctly.
      * Only CloudCreationIncident is checked for valid tile IDs.
@@ -295,8 +320,8 @@ class Parser {
                 if (sowingPlan.fields.all { it in cityExpansionTileIds }) {
                     return Result.failure(
                         ValidationException(
-                            "SowingPlan ${sowingPlan.id} in farm ${farm.id} is fully affected by CityExpansion " +
-                            "(all its tiles are affected)."
+                            "SowingPlan ${sowingPlan.id} in farm ${farm.id} is " +
+                                "fully affected by CityExpansion (all its tiles are affected)."
                         )
                     )
                 }
@@ -304,5 +329,4 @@ class Parser {
         }
         return Result.success(true)
     }
-
 }

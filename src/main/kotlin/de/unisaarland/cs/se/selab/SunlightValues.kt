@@ -32,4 +32,3 @@ object SunlightValues {
         Constants.DECEMBER_SECOND_HALF to Constants.SUNLIGHT_DECEMBER
     )
 }
-

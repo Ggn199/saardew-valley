@@ -11,5 +11,3 @@ open class Tile(
     val direction: Direction? = null,
     val shed: Boolean = false
 )
-
-

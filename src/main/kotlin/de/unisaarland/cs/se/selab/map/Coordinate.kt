@@ -4,7 +4,7 @@ package de.unisaarland.cs.se.selab.map
  *  The origin (0,0) is in the top-left corner of the map.
  *  The x-coordinate increases to the right, and the y-coordinate increases downwards.
  */
- data class Coordinate(
+data class Coordinate(
     val x: Int,
     val y: Int
 )

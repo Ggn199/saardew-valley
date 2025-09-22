@@ -1,7 +1,7 @@
 package de.unisaarland.cs.se.selab
-import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.incidents.IncidentHandler
 import de.unisaarland.cs.se.selab.farm.FarmHandler
+import de.unisaarland.cs.se.selab.incidents.IncidentHandler
+import de.unisaarland.cs.se.selab.map.TileMap
 
 /**
  * Represents a simulation of a farming game.
@@ -13,8 +13,8 @@ import de.unisaarland.cs.se.selab.farm.FarmHandler
 class Simulation(
     simData: SimulationData,
     private val maxTicks: Int,
-    private val yearTick: Int,
-    ) {
+    private val yearTick: Int
+) {
     private var currentTick = 0
     private val tilemap: TileMap = simData.tileMap
 
@@ -79,6 +79,5 @@ class Simulation(
         Logger.logStatisticsCalculated()
         harvestCalculator.calculateStatistics(farmHandler.farms)
         Logger.close()
-
     }
 }
