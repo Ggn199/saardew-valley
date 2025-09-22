@@ -12,8 +12,8 @@ package de.unisaarland.cs.se.selab.map
  */
 
 class TileMap(
-    val idToTile: Map<Int, Tile>,
-    val coordinateToTile: Map<Coordinate, Tile>
+    val idToTile: MutableMap<Int, Tile>,
+    val coordinateToTile: MutableMap<Coordinate, Tile>
 ) {
 
     /**

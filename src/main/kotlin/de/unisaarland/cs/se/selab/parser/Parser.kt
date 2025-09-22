@@ -20,25 +20,25 @@ class Parser {
     fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
             : Result<Pair<SimulationData, CloudHandler>> {
 
-        var tileMap = parseMap(mapJsonFile).getOrElse { e ->
+        val tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(mapJsonFile)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(mapJsonFile)
 
-        var farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
+        val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
             Logger.logInvalidFile(farmJsonFile)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(farmJsonFile)
 
-        var (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
+        val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
             Logger.logInvalidFile(scenarioJsonFile)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(scenarioJsonFile)
 
-        var simData = SimulationData(tileMap, farms, incidents, chandler)
+        val simData = SimulationData(tileMap, farms, incidents, chandler)
 
         return Result.success(Pair(simData, chandler))
     }

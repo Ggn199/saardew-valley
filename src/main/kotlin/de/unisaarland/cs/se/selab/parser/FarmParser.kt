@@ -34,7 +34,7 @@ class FarmParser {
      * @return A Result containing a list of farms if successful, or a ParsingException if parsing fails.
      */
     fun parseFarms(jsonString: String, tileMap: TileMap): Result<MutableList<Farm>> {
-        val farmsSchemaPath: String = "src/main/resources/schema/farms.schema"
+        val farmsSchemaPath = "src/main/resources/schema/farms.schema"
         val farmsSchema: Schema = SchemaLoader(farmsSchemaPath).load()
 
         val farmsJsonValue: JsonValue = JsonParser(jsonString).parse()
@@ -51,7 +51,7 @@ class FarmParser {
             val farmObj = farmsJsonArray.getJSONObject(idx)
             val farmID = farmObj.getInt(Constants.ID)
             if (farms.any { it.id == farmID }) {
-                return Result.failure(ParsingException("Duplicate farm ID ${farmID}"))
+                return Result.failure(ParsingException("Duplicate farm ID $farmID"))
             }
             val farmResult = parseFarm(farmObj, tileMap)
             if (farmResult.isFailure) {
@@ -71,7 +71,7 @@ class FarmParser {
      * @return A Result containing the Farm if successful, or a ParsingException if parsing fails.
      */
     private fun parseFarm(farmObj: JSONObject, tileMap: TileMap): Result<Farm> {
-        val farmSchemaPath: String = "src/main/resources/schema/farm.schema"
+        val farmSchemaPath = "src/main/resources/schema/farm.schema"
         val farmSchema: Schema = SchemaLoader(farmSchemaPath).load()
         val farmJsonValue: JsonValue = JsonParser(farmObj.toString()).parse()
         val farmValidator: Validator = Validator.create(farmSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
@@ -152,7 +152,7 @@ class FarmParser {
      * @return A Result containing the Machine if successful, or a ParsingException if parsing fails.
      */
     private fun parseMachine(machineObj: JSONObject, farmsteads : List<Int>): Result<Machine> {
-        val machineSchemaPath: String = "src/main/resources/schema/machine.schema"
+        val machineSchemaPath = "src/main/resources/schema/machine.schema"
         val machineSchema: Schema = SchemaLoader(machineSchemaPath).load()
         val machineValidator: Validator = Validator.
         create(machineSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
@@ -212,7 +212,7 @@ class FarmParser {
     private fun parseSowingPlan
                 (spObj: JSONObject, tileMap: TileMap, machines: List<Machine>,
                  farmFields: List<Int>): Result<SowingPlan> {
-        val sPSchemaPath: String = "src/main/resources/schema/sowing-plan.schema"
+        val sPSchemaPath = "src/main/resources/schema/sowing-plan.schema"
         val sPSchema: Schema = SchemaLoader(sPSchemaPath).load()
         val sPJsonVal : JsonValue = JsonParser(spObj.toString()).parse()
         val sPValidator: Validator = Validator.create(sPSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))

@@ -11,7 +11,7 @@ import kotlin.math.pow
 
 class HarvestCalculator(private var tilemap : TileMap) {
 
-    fun updateHarvestEstimates(currentTick : Int, yearTick: Int, farms : List<Farm> ) : Unit {
+    fun updateHarvestEstimates(currentTick : Int, yearTick: Int, farms : List<Farm> ) {
         for (farm in farms) {
             for (plantationId in farm.plantations.sorted()) {
                 val plantation = tilemap.getTileById(plantationId) as Plantable
@@ -47,26 +47,26 @@ class HarvestCalculator(private var tilemap : TileMap) {
     }
 
 
-    private fun checkAndApplyMissedMowingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyMissedMowingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.MOWING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as PlantationPlant
             plant.harvestEstimate *= plant.plantType.mowingPenalty
         }
     }
-    private fun checkAndApplyMissedCuttingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyMissedCuttingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.CUTTING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as PlantationPlant
             plant.harvestEstimate *= plant.plantType.cuttingPenalty
         }
     }
-    private fun checkAndApplyMissedWeedingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyMissedWeedingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.WEEDING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as FieldPlant
             val fieldPlantType = plant.plantType
             plant.harvestEstimate *= fieldPlantType.weedingPenalty
         }
     }
-    private fun checkAndApplyLateHarvestingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit { // we are penalizing this after the simulation but what if
+    private fun checkAndApplyLateHarvestingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) { // we are penalizing this after the simulation but what if
                                                                                                                     // there are two late harvesting of POTATO in one simulation
                                                                                                                     // we might have to have a function to update it end of every tick
                                                                                                                     // same for the sowing I guess, there might be 2 late sowing in one plantable
@@ -90,7 +90,7 @@ class HarvestCalculator(private var tilemap : TileMap) {
         }
 
     }
-    private fun checkAndApplySunlightEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplySunlightEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         val plant = plantable.plant ?: return
         val sunlight = plantable.sunlight ?: return
         val maxSun = plant.plantType.maxSunlight
@@ -107,7 +107,7 @@ class HarvestCalculator(private var tilemap : TileMap) {
             }
         }
     }
-    private fun checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         val plant = plantable.plant ?: return
         val minMoist = plant.plantType.minMoisture
         val moisture = plantable.moisture
@@ -125,7 +125,7 @@ class HarvestCalculator(private var tilemap : TileMap) {
             }
         }
     }
-    private fun checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         if (plantable.type == TileType.FIELD) {
             val plant = plantable.plant ?: return
             val fieldPlantType = plant.plantType as FieldPlantType
@@ -138,13 +138,13 @@ class HarvestCalculator(private var tilemap : TileMap) {
             }
         }
     }
-    private fun checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
             plant.harvestEstimate *= effect
         }
     }
-    private fun checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int, plantable: Plantable) : Unit {
+    private fun checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.animalEffects) {
             plant.harvestEstimate *= effect
