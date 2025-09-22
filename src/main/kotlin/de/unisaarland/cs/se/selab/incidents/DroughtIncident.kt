@@ -1,5 +1,9 @@
 package de.unisaarland.cs.se.selab.incidents
 import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.plant.*
+import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.Logger
 
 /** An incident representing the drought */
 class DroughtIncident(
@@ -10,6 +14,37 @@ class DroughtIncident(
 ) : Incident() {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {
-        // Implementation of drought incident effect on the map
+        val affectedIds = mutableListOf<Int>()
+
+        tileIdsInRadius.forEach { id ->
+            val plantable = map.getTileById(id) as? Plantable ?: return@forEach
+            val plant = plantable.plant ?: return@forEach
+
+            when (plant.plantType) {
+                is FieldPlantType -> {
+                    plantable.moisture = 0
+                    plantable.state = PlantableState.FALLOW
+                    affectedIds.add(plantable.id)
+                }
+                is PlantationPlantType -> {
+                    plantable.moisture = 0
+                    plantable.state = PlantableState.DEAD
+                    affectedIds.add(plantable.id)
+                }
+                else -> {
+                    // Non-field/non-plantation plant types (if any) are ignored
+                }
+            }
+            if (affectedIds.isNotEmpty()){
+            Logger.logIncident(
+                id,
+                "DROUGHT", // String type as required function
+                affectedIds)
+            }
+        }
+
+
+
+        }
     }
-}
+
