@@ -6,6 +6,8 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
+import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
 import de.unisaarland.cs.se.selab.map.TileType
 
 /** A parser to parse the JSON files and create the simulation objects */
@@ -77,23 +79,40 @@ class Parser {
     }
 
     /** Cross Validation functions **/
-    fun crossValidate(
-        tileMap: TileMap,
-        farms: List<Farm>,
-        incidents: List<Incident>
-    ): Result<Boolean> {
+    /**
+     * Validates the map structure and tile adjacency rules.
+     */
+    fun validateMap(tileMap: TileMap): Result<Boolean> {
         crossValidationOnTiles(tileMap).onFailure { return Result.failure(it) }
-        crossValidationOnFarms(tileMap, farms).onFailure { return Result.failure(it) }
         crossValidationAdjacentTilesCategory(tileMap).onFailure { return Result.failure(it) }
+        return Result.success(true)
+    }
+
+    /**
+     * Validates farm references, sowing plans, and machine existence.
+     */
+    fun validateFarms(tileMap: TileMap, farms: List<Farm>): Result<Boolean> {
+        crossValidationOnFarms(tileMap, farms).onFailure { return Result.failure(it) }
         crossValidationOnFarmsAndTiles(tileMap, farms).onFailure { return Result.failure(it) }
-        crossValidationBrokenMachineExistInFarms(farms, incidents).onFailure { return Result.failure(it) }
         crossValidateFarmsAndTheirSowingPlans(farms).onFailure { return Result.failure(it) }
+        return Result.success(true)
+    }
+
+    /**
+     * Validates incidents, their uniqueness, and their references to map and farms.
+     */
+    fun validateIncidents(tileMap: TileMap, farms: List<Farm>, incidents: List<Incident>): Result<Boolean> {
+        crossValidationBrokenMachineExistInFarms(farms, incidents).onFailure { return Result.failure(it) }
         crossValidationIncidents(incidents).onFailure { return Result.failure(it) }
         crossValidationIncidentsAndMap(incidents, tileMap).onFailure { return Result.failure(it) }
         crossValidateIncidentsAndSowingPlans(incidents, farms).onFailure { return Result.failure(it) }
         return Result.success(true)
     }
 
+    /**
+     * Validates that no invalid adjacent tile types exist.
+     * E.g., no FOREST next to VILLAGE, no ROAD next to FOREST, no FARMSTEAD next to FARMSTEAD or MEADOW next to MEADOW.
+     */
     fun crossValidationOnTiles(tileMap: TileMap): Result<Boolean> {
         for (tile in tileMap.idToTile.values) {
             val type = tile.type
@@ -107,114 +126,168 @@ class Parser {
             if (notAllowedAdjacentTypes.isNotEmpty()) {continue }
             val adjacentTiles = tileMap.getAdjacentTiles(tile)
             if (adjacentTiles.any { it.type in notAllowedAdjacentTypes }) {
-                return Result.failure(ValidationException("Tile ${tile.id} of type $type has invalid adjacent tile type."))
+                return Result.failure(ValidationException
+                    ("Tile ${tile.id} of type $type has invalid adjacent tile type."))
             }
         }
         return Result.success(true)
     }
 
+    private fun validateFarmsteads(tileMap: TileMap, farm: Farm): Result<Boolean> {
+        for (farmsteadId in farm.farmsteads) {
+            val tile = tileMap.idToTile[farmsteadId]
+            if (tile == null || tile.type != TileType.FARMSTEAD) {
+                return Result.failure(ValidationException("Farmstead ID $farmsteadId is invalid for farm ${farm.id}"))
+            }
+        }
+        return Result.success(true)
+    }
+
+    private fun validateFields(tileMap: TileMap, farm: Farm): Result<Boolean> {
+        for (fieldId in farm.fields) {
+            val tile = tileMap.idToTile[fieldId]
+            if (tile == null || tile.type != TileType.FIELD) {
+                return Result.failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
+            }
+        }
+        return Result.success(true)
+    }
+
+    private fun validatePlantations(tileMap: TileMap, farm: Farm): Result<Boolean> {
+        for (plantationId in farm.plantations) {
+            val tile = tileMap.idToTile[plantationId]
+            if (tile == null || tile.type != TileType.PLANTATION) {
+                return Result.failure(ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}"))
+            }
+        }
+        return Result.success(true)
+    }
+
+    /**
+     * Validates that all farmsteads, fields, and plantations referenced in
+     * farms exist in the tile map and are of correct type.
+     */
     fun crossValidationOnFarms(tileMap: TileMap, farms: List<Farm>): Result<Boolean> {
         for (farm in farms) {
-            for (farmsteadId in farm.farmsteads) {
-                val tile = tileMap.idToTile[farmsteadId]
-                if (tile == null || tile.type != TileType.FARMSTEAD) return Result.failure(ValidationException("Farmstead ID $farmsteadId is invalid for farm ${farm.id}"))
-            }
-            for (fieldId in farm.fields) {
-                val tile = tileMap.idToTile[fieldId]
-                if (tile == null || tile.type != TileType.FIELD) return Result.failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
-            }
-            for (plantationId in farm.plantations) {
-                val tile = tileMap.idToTile[plantationId]
-                if (tile == null || tile.type != TileType.PLANTATION) return Result.failure(ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}"))
-            }
+            validateFarmsteads(tileMap, farm).onFailure { return Result.failure(it) }
+            validateFields(tileMap, farm).onFailure { return Result.failure(it) }
+            validatePlantations(tileMap, farm).onFailure { return Result.failure(it) }
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that no two villages are adjacent to each other.
+     */
     fun crossValidationAdjacentTilesCategory(tileMap: TileMap): Result<Boolean> {
         for (tile in tileMap.idToTile.values) {
             val adjacentTiles = tileMap.getAdjacentTiles(tile)
             for (adjacent in adjacentTiles) {
-                if (tile.type == TileType.VILLAGE && adjacent.type == TileType.VILLAGE) return Result.failure(ValidationException("Adjacent villages found: ${tile.id} and ${adjacent.id}"))
-            }
+                if (tile.type == TileType.VILLAGE && adjacent.type == TileType.VILLAGE) {return Result.
+                failure(ValidationException("Adjacent villages found: ${tile.id} and ${adjacent.id}"))
+            }}
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that all fields and plantations referenced in farms exist in the tile map and are of correct type.
+     */
     fun crossValidationOnFarmsAndTiles(tileMap: TileMap, farms: List<Farm>): Result<Boolean> {
         for (farm in farms) {
             for (fieldId in farm.fields) {
                 val tile = tileMap.idToTile[fieldId]
-                if (tile == null || tile.type != TileType.FIELD) return Result.failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
-            }
+                if (tile == null || tile.type != TileType.FIELD) {return Result.
+                failure(ValidationException("Field ID $fieldId is invalid for farm ${farm.id}"))
+            }}
             for (plantationId in farm.plantations) {
                 val tile = tileMap.idToTile[plantationId]
-                if (tile == null || tile.type != TileType.PLANTATION) return Result.failure(ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}"))
-            }
+                if (tile == null || tile.type != TileType.PLANTATION) {return Result.
+                failure(ValidationException("Plantation ID $plantationId is invalid for farm ${farm.id}"))
+            }}
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that all machines referenced in BrokenMachineIncidents exist in the farms.
+     */
     fun crossValidationBrokenMachineExistInFarms(farms: List<Farm>, incidents: List<Incident>): Result<Boolean> {
         val machineIds = farms.flatMap { it.machines }.map { it.id }.toSet()
         for (incident in incidents) {
             if (incident is de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident) {
-                if (incident.machine.id !in machineIds) return Result.failure(ValidationException("BrokenMachineIncident references non-existent machine ID ${incident.machine.id}"))
-            }
+                if (incident.machine.id !in machineIds) {return Result.
+                failure(ValidationException
+                    ("BrokenMachineIncident references non-existent machine ID ${incident.machine.id}"))
+            }}
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that all fields referenced in a farm's sowing plans belong to that farm.
+     */
     fun crossValidateFarmsAndTheirSowingPlans(farms: List<Farm>): Result<Boolean> {
         for (farm in farms) {
             val fieldIds = farm.fields.toSet()
             for (sowingPlan in farm.sowingPlans) {
-                if (!sowingPlan.fields.all { it in fieldIds }) return Result.failure(ValidationException("SowingPlan ${sowingPlan.id} in farm ${farm.id} references invalid field IDs."))
-            }
+                if (!sowingPlan.fields.all { it in fieldIds }) {return Result.
+                failure(ValidationException
+                    ("SowingPlan ${sowingPlan.id} in farm ${farm.id} references invalid field IDs."))
+            }}
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that all incident IDs are unique.
+     */
     fun crossValidationIncidents(incidents: List<Incident>): Result<Boolean> {
         val ids = mutableSetOf<Int>()
         for (incident in incidents) {
-            if (ids.contains(incident.id)) return Result.failure(ValidationException("Duplicate incident ID ${incident.id}"))
+            if (ids.contains(incident.id)) {return Result.failure(ValidationException
+                ("Duplicate incident ID ${incident.id}"))
             ids.add(incident.id)
-        }
+        }}
         return Result.success(true)
     }
-
+    /**
+     * Validates that incidents referencing tiles do so correctly.
+     * Only CloudCreationIncident is checked for valid tile IDs.
+     */
     fun crossValidationIncidentsAndMap(incidents: List<Incident>, tileMap: TileMap): Result<Boolean> {
         val validTileIds = tileMap.idToTile.keys
         for (incident in incidents) {
-            when (incident) {
-                is de.unisaarland.cs.se.selab.incidents.CloudCreationIncident -> {
-                    if (!incident.tileIdsInRadius.all { it in validTileIds }) return Result.failure(ValidationException("CloudCreationIncident ${incident.id} references invalid tile IDs."))
-                }
-                is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident,
-                is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident,
-                is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> {
-                    val tileIds = when (incident) {
-                        is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident -> incident.tileIdsInRadius
-                        is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident -> incident.tileIdsInRadius
-                        is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> incident.tileIdsInRadius
-                        else -> emptyList()
-                    }
-                    if (!tileIds.all { it in validTileIds }) return Result.failure(ValidationException("Incident ${incident.id} references invalid tile IDs."))
-                }
-                is de.unisaarland.cs.se.selab.incidents.CityExpansionIncident -> {
-                    if (incident.location !in validTileIds) return Result.failure(ValidationException("CityExpansionIncident ${incident.id} references invalid tile ID ${incident.location}."))
+            if (incident is CloudCreationIncident) {
+                if (!incident.tileIdsInRadius.all { it in validTileIds }) {
+                    return Result.failure(
+                        ValidationException(
+                            "CloudCreationIncident ${incident.id} references invalid tile IDs."
+                        )
+                    )
                 }
             }
         }
         return Result.success(true)
     }
 
+    /**
+     * Validates that incidents referencing sowing plans do so correctly.
+     * Fails if a sowing plan's fields are all affected by CityExpansionIncidents.
+     */
     fun crossValidateIncidentsAndSowingPlans(incidents: List<Incident>, farms: List<Farm>): Result<Boolean> {
-        val sowingPlanIds = farms.flatMap { it.sowingPlans }.map { it.id }.toSet()
-        for (incident in incidents) {
-            // If you have incidents that reference sowing plans, check here
-            // Example: if (incident is SowingPlanIncident) { if (incident.sowingPlanId !in sowingPlanIds) return Result.failure(ValidationException("Incident ${incident.id} references invalid sowing plan ID.")) }
+        val cityExpansionTileIds = incidents.filterIsInstance<CityExpansionIncident>().map { it.location }.toSet()
+        for (farm in farms) {
+            for (sowingPlan in farm.sowingPlans) {
+                if (sowingPlan.fields.all { it in cityExpansionTileIds }) {
+                    return Result.failure(
+                        ValidationException(
+                            "SowingPlan ${sowingPlan.id} in farm ${farm.id} is fully affected by CityExpansion " +
+                            "(all its tiles are affected)."
+                        )
+                    )
+                }
+            }
         }
         return Result.success(true)
     }

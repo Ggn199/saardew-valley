@@ -1,22 +1,22 @@
 package de.unisaarland.cs.se.selab.parser
 
-import de.unisaarland.cs.se.selab.Constants
+import com.github.erosb.jsonsKema.FormatValidationPolicy
+import com.github.erosb.jsonsKema.JsonParser
+import com.github.erosb.jsonsKema.JsonValue
+import com.github.erosb.jsonsKema.Schema
+import com.github.erosb.jsonsKema.SchemaLoader
+import com.github.erosb.jsonsKema.ValidationFailure
+import com.github.erosb.jsonsKema.Validator
+import com.github.erosb.jsonsKema.ValidatorConfig
 import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.SowingPlan
-import de.unisaarland.cs.se.selab.plant.FieldPlantType
-import de.unisaarland.cs.se.selab.plant.PlantationPlantType
-import com.github.erosb.jsonsKema.SchemaLoader
-import com.github.erosb.jsonsKema.ValidatorConfig
-import com.github.erosb.jsonsKema.JsonValue
-import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.Schema
-import com.github.erosb.jsonsKema.Validator
-import com.github.erosb.jsonsKema.ValidationFailure
-import com.github.erosb.jsonsKema.FormatValidationPolicy
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.json.JSONArray
 import org.json.JSONObject
 
