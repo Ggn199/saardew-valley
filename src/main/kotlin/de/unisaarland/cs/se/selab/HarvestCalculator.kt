@@ -1,8 +1,8 @@
 package de.unisaarland.cs.se.selab
 
-import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.farm.Farm
+import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
@@ -38,11 +38,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 // Action penalties: CUTTING -> MOWING -> HARVESTING
                 checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantation)
                 checkAndApplyMissedMowingEffects(currentTick, yearTick, plantation)
-                checkAndApplyLateHarvestingEffects( plantation)
+                checkAndApplyLateHarvestingEffects(plantation)
 
                 checkAndApplyPollinationEffects(plantation)
                 checkAndApplyAnimalEffects(plantation)
-
             }
             for (fieldId in farm.fields.sorted()) {
                 val field = tilemap.getTileById(fieldId) as Plantable
@@ -56,7 +55,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 checkAndApplyMissedWeedingEffects(currentTick, yearTick, field)
 
                 // Late/missed HARVESTING
-                checkAndApplyLateHarvestingEffects( field)
+                checkAndApplyLateHarvestingEffects(field)
 
                 checkAndApplyPollinationEffects(field)
                 checkAndApplyAnimalEffects(field)
@@ -135,7 +134,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 }
             }
         }
-
     }
 
     /** Checks and applies sunlight effects on the harvest estimate.
@@ -237,7 +235,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
             var sumGrape = 0.0
             var sumHarvestEstimate = 0.0
 
-
             for (field in farm.fields) {
                 val p = tilemap.getTileById(field) as Plantable
                 val harvestedMap = p.harvestedAmountInSimulation
@@ -249,7 +246,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 sumOat += harvestedMap[FieldPlantType.OAT] ?: 0.0
 
                 sumHarvestEstimate += p.plant?.harvestEstimate ?: 0.0
-
             }
 
             for (plantation in farm.plantations) {
@@ -278,5 +274,4 @@ class HarvestCalculator(private var tilemap: TileMap) {
             Logger.logStatisticsTotalHarvestEstimateInMap(sumHarvestEstimate.toInt())
         }
     }
-
 }
