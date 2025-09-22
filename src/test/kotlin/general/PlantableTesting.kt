@@ -1,26 +1,30 @@
 package general
 
 import de.unisaarland.cs.se.selab.ActionType
-import de.unisaarland.cs.se.selab.map.*
-import de.unisaarland.cs.se.selab.plant.*
+import de.unisaarland.cs.se.selab.map.Coordinate
+import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.FieldPlant
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlant
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 
-
 class PlantableTesting {
 
-    //helpers
+    // helpers
     private fun fieldPlantable(
         id: Int = 1,
         type: FieldPlantType,
         state: PlantableState = PlantableState.GROWING,
-        moisture: Int = type.minMoisture,
         sowedAtTick: Int = 0,
         lastWeededAt: Int? = null,
-        operated: Boolean = false
     ): Plantable {
         val p = FieldPlant(plantType = type, sowedAtTick = sowedAtTick, lastWeededAt = lastWeededAt)
         return Plantable(
@@ -31,10 +35,7 @@ class PlantableTesting {
             state = state,
             plant = p,
             possiblePlantTypes = listOf(type),
-            sunlight = null,
-            moistureCapacity = type.minMoisture * 2,
-            moisture = moisture,
-            operatedOnCurrentTick = operated
+            moistureCapacity = type.minMoisture * 2
         )
     }
 
@@ -42,11 +43,9 @@ class PlantableTesting {
         id: Int = 10,
         type: PlantationPlantType,
         state: PlantableState = PlantableState.GROWING,
-        moisture: Int = type.minMoisture,
         alreadyCut: Boolean = false,
         cutAtTick: Int? = null,
         needToBeMowedAfter: Int = 0,
-        operated: Boolean = false
     ): Plantable {
         val p = PlantationPlant(
             plantType = type,
@@ -62,10 +61,7 @@ class PlantableTesting {
             state = state,
             plant = p,
             possiblePlantTypes = listOf(type),
-            sunlight = null,
             moistureCapacity = type.minMoisture * 2,
-            moisture = moisture,
-            operatedOnCurrentTick = operated
         )
     }
 
@@ -74,21 +70,20 @@ class PlantableTesting {
         val t = Plantable(
             id = 99,
             coordinates = Coordinate(0, 0),
-            type = TileType.ROAD,  // not FIELD or PLANTATION
+            type = TileType.ROAD,
             ownerId = 1,
             state = PlantableState.GROWING,
             plant = null,
             possiblePlantTypes = emptyList(),
-            sunlight = null,
-            moistureCapacity = 100,
-            moisture = 100
+            moistureCapacity = 100
         )
         assertTrue(t.getRequiredActions(currentTick = 10, yearTick = 5).isEmpty())
     }
 
     @Test
     fun `no actions when operatedOnCurrentTick is true`() {
-        val f = fieldPlantable(type = FieldPlantType.WHEAT, operated = true)
+        val f = fieldPlantable(type = FieldPlantType.WHEAT)
+        f.operatedOnCurrentTick = true
         assertTrue(f.getRequiredActions(currentTick = 10, yearTick = 5).isEmpty())
     }
 
@@ -100,11 +95,12 @@ class PlantableTesting {
         assertTrue(fallow.getRequiredActions(10, 5).isEmpty())
     }
 
-    //IRRIGATING
+    // IRRIGATING
 
     @Test
     fun `IRRIGATING when moisture below minMoisture`() {
-        val t = fieldPlantable(type = FieldPlantType.WHEAT, moisture = FieldPlantType.WHEAT.minMoisture - 1)
+        val t = fieldPlantable(type = FieldPlantType.WHEAT)
+        t.moisture = FieldPlantType.WHEAT.minMoisture - 1
         val acts = t.getRequiredActions(currentTick = 10, yearTick = 5)
         assertTrue(ActionType.IRRIGATING in acts)
     }

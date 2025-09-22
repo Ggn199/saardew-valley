@@ -30,7 +30,7 @@ data class Machine(
     var dayCounter: Int = 0,
     var brokenTicksLeft: Int = 0,
     var isCarryingHarvest: Boolean = false,
-    var stuck : Boolean = false
+    var stuck: Boolean = false
 ) {
     /**
      * Checks if the machine is available for use.
