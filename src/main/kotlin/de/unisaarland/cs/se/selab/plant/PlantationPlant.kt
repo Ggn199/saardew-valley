@@ -4,12 +4,12 @@ package de.unisaarland.cs.se.selab.plant
  * plants that grow in plantations
  */
 
-class PlantationPlant (
+class PlantationPlant(
     override val plantType: PlantationPlantType,
     var alreadyCut: Boolean = false,
     var cutAtTick: Int? = null,
     var needToBeMowedAfter: Int = 0
-) : Plant(plantType.initialHarvestEstimate,mutableListOf(), mutableListOf()) {
+) : Plant(plantType.initialHarvestEstimate, mutableListOf(), mutableListOf()) {
 
     /** A plantation plant is never blooming
      * @param tick The year tick

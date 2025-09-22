@@ -5,6 +5,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTes
 /**
  * Used for test registration
  */
+
 object SystemTestRegistration {
     /**
      * Register your tests to run against the reference implementation!
