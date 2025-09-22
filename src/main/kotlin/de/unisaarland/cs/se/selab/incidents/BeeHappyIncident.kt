@@ -14,7 +14,7 @@ class BeeHappyIncident(
 ) : Incident() {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {
-        //get all medow tiles in tileIdsInRadius
+        //get all the Medow tiles in tileIdsInRadius
         val meadowTiles = tileIdsInRadius.mapNotNull { map.getTileById(it) }
             .filter { it.type == TileType.MEADOW }
 

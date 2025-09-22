@@ -1,5 +1,9 @@
 package de.unisaarland.cs.se.selab.plant
 
+/**
+ * plants that grow in plantations
+ */
+
 class PlantationPlant (
     override val plantType: PlantationPlantType,
     var alreadyCut: Boolean = false,

@@ -80,7 +80,8 @@ class MachineController {
                 machine.isCarryingHarvest = true
                 when (plantable.type) {
                     TileType.FIELD -> plantable.state = PlantableState.FALLOW
-                    //TileType.PLANTATION -> plantable.state = PlantableState.EMPTY // I did not add this for now because plantations will grow continuously
+                    //TileType.PLANTATION -> plantable.state = PlantableState.EMPTY
+                    // I did not add this for now because plantations will grow continuously
                     else -> {}
                 }
                 Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)

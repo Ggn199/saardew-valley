@@ -49,6 +49,21 @@ object Constants {
     const val DECEMBER_FIRST_HALF = 23
     const val DECEMBER_SECOND_HALF = 24
 
+    // Sunlight values (average hours per tick)
+    const val SUNLIGHT_JANUARY = 98
+    const val SUNLIGHT_FEBRUARY = 112
+    const val SUNLIGHT_MARCH = 126
+    const val SUNLIGHT_APRIL = 140
+    const val SUNLIGHT_MAY = 168
+    const val SUNLIGHT_JUNE = 168
+    const val SUNLIGHT_JULY = 168
+    const val SUNLIGHT_AUGUST = 154
+    const val SUNLIGHT_SEPTEMBER = 126
+    const val SUNLIGHT_OCTOBER = 112
+    const val SUNLIGHT_NOVEMBER = 98
+    const val SUNLIGHT_DECEMBER = 84
+
+
     const val DEFAULT_WEEDING_PENALTY = 0.9
     const val DEFAULT_LATE_SOWING_PENALTY = 0.8
 
