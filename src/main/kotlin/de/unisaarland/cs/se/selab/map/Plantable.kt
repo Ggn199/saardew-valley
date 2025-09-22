@@ -11,6 +11,21 @@ import kotlin.collections.MutableMap
 import de.unisaarland.cs.se.selab.Constants
 
 
+/**
+ * Represents a plantable tile on the map.
+ *
+ * @property state current state of the plantable tile
+ * @property possiblePlantTypes list of plant types that can be planted on this tile
+ * @property moistureCapacity maximum moisture capacity of the tile
+ * @property plant the plant currently growing on the tile, if any
+ * @property sunlight current sunlight level on the tile, if applicable
+ * @property moisture current moisture level on the tile
+ * @property fallowForTicks number of ticks the tile has been fallow, if applicable
+ * @property operatedOnCurrentTick flag indicating if an action has been performed on this tile in the current tick
+ * @property harvestedAmountInTick map tracking harvested amounts by plant type for the current tick
+ * @property harvestedAmountInSimulation map tracking total harvested amounts by plant type for the entire simulation
+ * @property harvestedAtYearTick the year tick when the last harvest occurred, if applicable
+ */
 class Plantable(
     id: Int,
     coordinates: Coordinate,
@@ -19,17 +34,18 @@ class Plantable(
     airflow: Boolean = false,
     direction: Direction? = null,
     var state: PlantableState,
-    var plant: Plant? = null,
     var possiblePlantTypes: List<PlantType>,
-    var sunlight: Int? = null,
-    val moistureCapacity: Int,
-    var moisture: Int = moistureCapacity,
-    var fallowForTicks: Int? = null,
-    var operatedOnCurrentTick: Boolean = false,
-    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf(),
-    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf(),
-    var harvestedAtYearTick : Int? = null
+    val moistureCapacity: Int
 ) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
+
+    var plant: Plant? = null
+    var sunlight: Int? = null
+    var moisture: Int = moistureCapacity
+    var fallowForTicks: Int? = null
+    var operatedOnCurrentTick: Boolean = false
+    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf()
+    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf()
+    var harvestedAtYearTick: Int? = null
 
     /**
      * Adds harvested amount to the given map for the specified plant type.
