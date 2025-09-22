@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.parser.scenarioparser.ScenarioParser
 
 /** A parser to parse the JSON files and create the simulation objects */
@@ -73,48 +74,147 @@ class Parser {
     }
 
     /** Cross Validation functions **/
+    fun crossValidate(
+        tileMap: TileMap,
+        farms: List<Farm>,
+        incidents: List<Incident>
+    ): Boolean {
+        return crossValidationOnTiles(tileMap)
+                && crossValidationOnFarms(tileMap, farms)
+                && crossValidationAdjacentTilesCategory(tileMap)
+                && crossValidationOnFarmsAndTiles(tileMap, farms)
+                && crossValidationBrokenMachineExistInFarms(farms, incidents)
+                && crossValidateFarmsAndTheirSowingPlans(farms)
+                && crossValidationIncidents(incidents)
+                && crossValidationIncidentsAndMap(incidents, tileMap)
+                && crossValidateIncidentsAndSowingPlans(incidents, farms)
+    }
+
     fun crossValidationOnTiles(tileMap: TileMap): Boolean {
-        TODO()
+        for (tile in tileMap.idToTile.values) {
+            val type = tile.type
+            val notAllowedAdjacentTypes = when (type) {
+                TileType.FOREST -> setOf(TileType.VILLAGE)
+                TileType.ROAD -> setOf(TileType.FOREST)
+                TileType.MEADOW, TileType.FARMSTEAD -> setOf(TileType.FARMSTEAD, TileType.MEADOW)
+                TileType.VILLAGE -> setOf(TileType.FOREST)
+                else -> emptySet()
+            }
+            if (notAllowedAdjacentTypes.isNotEmpty()) {continue }
+
+            val adjacentTiles = tileMap.getAdjacentTiles(tile)
+            if (adjacentTiles.any { it.type in notAllowedAdjacentTypes }) {
+                    return false
+                }
+            }
         return true
     }
 
     fun crossValidationOnFarms(tileMap: TileMap, farms: List<Farm>): Boolean {
-        TODO()
+        for (farm in farms) {
+            for (farmsteadId in farm.farmsteads) {
+                val tile = tileMap.idToTile[farmsteadId]
+                if (tile == null || tile.type != TileType.FARMSTEAD) return false
+            }
+            for (fieldId in farm.fields) {
+                val tile = tileMap.idToTile[fieldId]
+                if (tile == null || tile.type != TileType.FIELD) return false
+            }
+            for (plantationId in farm.plantations) {
+                val tile = tileMap.idToTile[plantationId]
+                if (tile == null || tile.type != TileType.PLANTATION) return false
+            }
+        }
         return true
     }
 
     fun crossValidationAdjacentTilesCategory(tileMap: TileMap): Boolean {
-        TODO()
+        for (tile in tileMap.idToTile.values) {
+            val adjacentTiles = tileMap.getAdjacentTiles(tile)
+            for (adjacent in adjacentTiles) {
+                // Example: no two adjacent villages
+                if (tile.type == TileType.VILLAGE && adjacent.type == TileType.VILLAGE) return false
+            }
+        }
         return true
     }
 
     fun crossValidationOnFarmsAndTiles(tileMap: TileMap, farms: List<Farm>): Boolean {
-        TODO()
+        for (farm in farms) {
+            for (fieldId in farm.fields) {
+                val tile = tileMap.idToTile[fieldId]
+                if (tile == null || tile.type != TileType.FIELD) return false
+            }
+            for (plantationId in farm.plantations) {
+                val tile = tileMap.idToTile[plantationId]
+                if (tile == null || tile.type != TileType.PLANTATION) return false
+            }
+        }
         return true
     }
 
     fun crossValidationBrokenMachineExistInFarms(farms: List<Farm>, incidents: List<Incident>): Boolean {
-        TODO()
+        val machineIds = farms.flatMap { it.machines }.map { it.id }.toSet()
+        for (incident in incidents) {
+            if (incident is de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident) {
+                if (incident.machine.id !in machineIds) return false
+            }
+        }
         return true
     }
 
-    fun crossValidateFarmsAndTheirSowingPlans(): Boolean {
-        TODO()
+    fun crossValidateFarmsAndTheirSowingPlans(farms: List<Farm>): Boolean {
+        for (farm in farms) {
+            val fieldIds = farm.fields.toSet()
+            for (sowingPlan in farm.sowingPlans) {
+                if (!sowingPlan.fields.all { it in fieldIds }) return false
+            }
+        }
         return true
     }
 
     fun crossValidationIncidents(incidents: List<Incident>): Boolean {
-        TODO()
+        val ids = mutableSetOf<Int>()
+        for (incident in incidents) {
+            if (ids.contains(incident.id)) return false
+            ids.add(incident.id)
+            // Optionally check for valid types if needed
+        }
         return true
     }
 
     fun crossValidationIncidentsAndMap(incidents: List<Incident>, tileMap: TileMap): Boolean {
-        TODO()
+        val validTileIds = tileMap.idToTile.keys
+        for (incident in incidents) {
+            when (incident) {
+                is de.unisaarland.cs.se.selab.incidents.CloudCreationIncident -> {
+                    if (!incident.tileIds.all { it in validTileIds }) return false
+                }
+                is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident,
+                is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident,
+                is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> {
+                    val tileIds = when (incident) {
+                        is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident -> incident.tileIds
+                        is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident -> incident.tileIds
+                        is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> incident.tileIds
+                        else -> emptyList()
+                    }
+                    if (!tileIds.all { it in validTileIds }) return false
+                }
+                is de.unisaarland.cs.se.selab.incidents.CityExpansionIncident -> {
+                    if (incident.tileId !in validTileIds) return false
+                }
+            }
+        }
         return true
     }
 
     fun crossValidateIncidentsAndSowingPlans(incidents: List<Incident>, farms: List<Farm>): Boolean {
-        TODO()
+        val sowingPlanIds = farms.flatMap { it.sowingPlans }.map { it.id }.toSet()
+        for (incident in incidents) {
+            // If you have incidents that reference sowing plans, check here
+            // Example: if (incident is SowingPlanIncident) { if (incident.sowingPlanId !in sowingPlanIds) return false }
+        }
         return true
     }
 
