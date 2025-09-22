@@ -1,0 +1,6 @@
+{
+  "clouds": [],
+  "incidents": [
+    { "id": 0, "type": "ALIEN_INVASION", "tick": 3 }
+  ]
+}

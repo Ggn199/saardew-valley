@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Farm Too Fast",
+      "farmsteads": [0],
+      "fields": [2],
+      "plantations": [1],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Speedy Tractor",
+          "actions": ["SOWING"],
+          "plants": ["WHEAT"],
+          "duration": 0,
+          "location": 0
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

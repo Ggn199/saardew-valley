@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Plantless Farm",
+      "farmsteads": [0],
+      "fields": [2],
+      "plantations": [1],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Generic Machine",
+          "actions": ["SOWING"],
+          "plants": [],
+          "duration": 5,
+          "location": 0
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

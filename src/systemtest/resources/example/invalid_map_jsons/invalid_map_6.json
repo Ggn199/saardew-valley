@@ -1,0 +1,5 @@
+{
+  "tiles": [
+    { "id": 2, "coordinates": { "x": 2, "y": 2 }, "category": "FIELD", "farm": 0, "plant": "WHEAT", "airflow": false }
+  ]
+}

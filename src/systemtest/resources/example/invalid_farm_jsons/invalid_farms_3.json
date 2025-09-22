@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Lazy Farm",
+      "farmsteads": [0],
+      "fields": [2],
+      "plantations": [1],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Broken Machine",
+          "actions": [],
+          "plants": ["POTATO"],
+          "duration": 5,
+          "location": 0
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

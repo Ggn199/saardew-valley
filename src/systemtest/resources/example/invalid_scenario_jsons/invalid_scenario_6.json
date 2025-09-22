@@ -1,0 +1,6 @@
+{
+  "clouds": [],
+  "incidents": [
+    { "id": 2, "type": "CITY_EXPANSION", "tick": 5, "location": 5 }
+  ]
+}

@@ -25,23 +25,36 @@ class Parser {
         val farmJsonFile = java.io.File(farmJsonFilePath).readText()
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
 
-
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(mapJsonFile)
             return Result.failure(e)
         }
-        Logger.logParsedAndValidated(mapJsonFile)
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
             Logger.logInvalidFile(farmJsonFile)
             return Result.failure(e)
         }
-        Logger.logParsedAndValidated(farmJsonFile)
 
         val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
             Logger.logInvalidFile(scenarioJsonFile)
             return Result.failure(e)
         }
+
+        validateMap(tileMap).onFailure { e ->
+            Logger.logInvalidFile(mapJsonFile)
+            return Result.failure(e)
+        }
+        validateFarms(tileMap, farms).onFailure { e ->
+            Logger.logInvalidFile(farmJsonFile)
+            return Result.failure(e)
+        }
+        validateScenario(tileMap, farms, incidents).onFailure { e ->
+            Logger.logInvalidFile(scenarioJsonFile)
+            return Result.failure(e)
+        }
+
+        Logger.logParsedAndValidated(mapJsonFile)
+        Logger.logParsedAndValidated(farmJsonFile)
         Logger.logParsedAndValidated(scenarioJsonFile)
 
         val simData = SimulationData(tileMap, farms, incidents, chandler)
@@ -99,9 +112,9 @@ class Parser {
     }
 
     /**
-     * Validates incidents, their uniqueness, and their references to map and farms.
+     * Validates scenario, their uniqueness, and their references to map and farms.
      */
-    fun validateIncidents(tileMap: TileMap, farms: List<Farm>, incidents: List<Incident>): Result<Boolean> {
+    fun validateScenario(tileMap: TileMap, farms: List<Farm>, incidents: List<Incident>): Result<Boolean> {
         crossValidationBrokenMachineExistInFarms(farms, incidents).onFailure { return Result.failure(it) }
         crossValidationIncidents(incidents).onFailure { return Result.failure(it) }
         crossValidationIncidentsAndMap(incidents, tileMap).onFailure { return Result.failure(it) }

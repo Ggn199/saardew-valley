@@ -1,0 +1,12 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Broken Farm",
+      "farmsteads": [0],
+      "fields": [2],
+      "plantations": [1],
+      "sowingPlans": []
+    }
+  ]
+}

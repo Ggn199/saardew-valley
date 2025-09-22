@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Empty Farm",
+      "farmsteads": [0],
+      "fields": [],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Tractor",
+          "actions": ["SOWING"],
+          "plants": ["WHEAT"],
+          "duration": 5,
+          "location": 0
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}
