@@ -37,7 +37,7 @@ class Plantable(
     var possiblePlantTypes: List<PlantType>,
     val moistureCapacity: Int,
     var plant: Plant? = null
-) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
+) : Tile(id, coordinates, type, ownerId,airflow ,direction, false) {
 
 
     var sunlight: Int? = null
