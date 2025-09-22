@@ -27,6 +27,9 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
+import java.nio.file.Files
+import java.nio.file.Paths
+
 /**
  * Parser for the entire map, including all tiles.
  */
@@ -39,7 +42,8 @@ class MapParser {
      */
     fun parseMap(jsonString: String): Result<TileMap> {
         val mapSchemaPath = "src/main/resources/schema/map.schema"
-        val mapSchema: Schema = SchemaLoader(mapSchemaPath).load() // THIS LINE IS AN INFINITE LOOP
+        val schemaContent = Files.readString(Paths.get(mapSchemaPath))
+        val mapSchema: Schema = SchemaLoader(schemaContent).load() // THIS LINE IS AN INFINITE LOOP
 
         val mapJsonValue: JsonValue = JsonParser(jsonString).parse()
 
@@ -215,7 +219,8 @@ class MapParser {
             }
 
             TileType.FIELD, TileType.PLANTATION -> {
-                if (shape != shapeOctagonal) throw ValidationException("$type must be octagonal (even/even coordinates)")
+                if (shape != shapeOctagonal) throw
+                ValidationException("$type must be octagonal (even/even coordinates)")
             }
 
             else -> {/* no specific shape requirement */
