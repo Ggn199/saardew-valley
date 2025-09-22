@@ -31,15 +31,12 @@ class Plantable(
     coordinates: Coordinate,
     type: TileType,
     ownerId: Int? = null,
-    airflow: Boolean = false,
     direction: Direction? = null,
     var state: PlantableState,
     var possiblePlantTypes: List<PlantType>,
     val moistureCapacity: Int,
     var plant: Plant? = null
-) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
-
-
+) : Tile(id, coordinates, type, ownerId, direction, false) {
     var sunlight: Int? = null
     var moisture: Int = moistureCapacity
     var fallowForTicks: Int? = null

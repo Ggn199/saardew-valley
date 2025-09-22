@@ -110,8 +110,8 @@ class MapParser {
         val locCatDirResult = validateLocationCategoryAndDirection(coord, type, dir)
         if (locCatDirResult.isFailure) return Result.failure(locCatDirResult.exceptionOrNull()!!)
         return when (type) {
-            TileType.FIELD, TileType.PLANTATION -> createPlantableTile(tileJson, coord, type, farm, airflow, dir)
-            else -> createBasicTile(tileJson, coord, type, farm, airflow, dir)
+            TileType.FIELD, TileType.PLANTATION -> createPlantableTile(tileJson, coord, type, farm, dir)
+            else -> createBasicTile(tileJson, coord, type, farm, dir)
         }
     }
 
@@ -120,7 +120,6 @@ class MapParser {
         coord: Coordinate,
         type: TileType,
         farm: Int?,
-        airflow: Boolean,
         dir: Direction?
     ): Result<Tile> {
         val plants = getPlants(tileJson, type)
@@ -132,14 +131,11 @@ class MapParser {
                 coord,
                 type,
                 farm,
-                airflow,
                 dir,
                 state,
-                growingPlant,
                 plants,
-                null,
                 tileJson.optInt("capacity"),
-                tileJson.optInt("capacity")
+                growingPlant
             )
         )
     }
@@ -149,7 +145,6 @@ class MapParser {
         coord: Coordinate,
         type: TileType,
         farm: Int?,
-        airflow: Boolean,
         dir: Direction?
     ): Result<Tile> {
         return Result.success(
@@ -158,7 +153,6 @@ class MapParser {
                 coord,
                 type,
                 farm,
-                airflow,
                 dir,
                 tileJson.optBoolean("shed")
             )
