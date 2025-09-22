@@ -13,12 +13,16 @@ class Parser {
     /**
      * Parses the given JSON files and creates the simulation objects.
      *
-     * @param mapJsonFile The path to the map JSON file.
-     * @param farmJsonFile The path to the farm JSON file.
-     * @param scenarioJsonFile The path to the scenario JSON file.
+     * @param mapJsonFilePath The path to the map JSON file.
+     * @param farmJsonFilePath The path to the farm JSON file.
+     * @param scenarioJsonFilePath The path to the scenario JSON file.
      */
-    fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
+    fun parse(mapJsonFilePath: String, farmJsonFilePath: String, scenarioJsonFilePath: String)
             : Result<Pair<SimulationData, CloudHandler>> {
+        val mapJsonFile = java.io.File(mapJsonFilePath).readText()
+        val farmJsonFile = java.io.File(farmJsonFilePath).readText()
+        val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
+
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(mapJsonFile)
@@ -185,21 +189,21 @@ class Parser {
         for (incident in incidents) {
             when (incident) {
                 is de.unisaarland.cs.se.selab.incidents.CloudCreationIncident -> {
-                    if (!incident.tileIds.all { it in validTileIds }) return Result.failure(ValidationException("CloudCreationIncident ${incident.id} references invalid tile IDs."))
+                    if (!incident.tileIdsInRadius.all { it in validTileIds }) return Result.failure(ValidationException("CloudCreationIncident ${incident.id} references invalid tile IDs."))
                 }
                 is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident,
                 is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident,
                 is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> {
                     val tileIds = when (incident) {
-                        is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident -> incident.tileIds
-                        is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident -> incident.tileIds
-                        is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> incident.tileIds
+                        is de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident -> incident.tileIdsInRadius
+                        is de.unisaarland.cs.se.selab.incidents.BeeHappyIncident -> incident.tileIdsInRadius
+                        is de.unisaarland.cs.se.selab.incidents.DroughtIncident -> incident.tileIdsInRadius
                         else -> emptyList()
                     }
                     if (!tileIds.all { it in validTileIds }) return Result.failure(ValidationException("Incident ${incident.id} references invalid tile IDs."))
                 }
                 is de.unisaarland.cs.se.selab.incidents.CityExpansionIncident -> {
-                    if (incident.tileId !in validTileIds) return Result.failure(ValidationException("CityExpansionIncident ${incident.id} references invalid tile ID ${incident.tileId}."))
+                    if (incident.location !in validTileIds) return Result.failure(ValidationException("CityExpansionIncident ${incident.id} references invalid tile ID ${incident.location}."))
                 }
             }
         }
