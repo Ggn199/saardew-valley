@@ -31,11 +31,11 @@ fun main(args: Array<String>) {
     }
 
     createLogger(args[5], args.getOrElse(6) { "stdout" })
-    val (simData, chandler) = startParsing(args[0], args[1], args[2]).getOrElse { e ->
+    val (simData, chandler) = startParsing(args[0], args[1], args[2]).getOrElse { _ ->
         return
     }
     // create the simulation
-    var simulation = Simulation(simData, args[4].toInt(), args.getOrElse(3) { "1" }.toInt())
+    val simulation = Simulation(simData, args[4].toInt(), args.getOrElse(3) { "1" }.toInt())
     simulation.run()
 
 
