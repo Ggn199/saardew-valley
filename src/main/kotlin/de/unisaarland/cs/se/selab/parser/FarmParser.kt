@@ -76,12 +76,21 @@ class FarmParser {
         }
         val id = farmObj.getInt(Constants.ID)
         val name = farmObj.getString("name")
-        val farmsteads = farmObj.getJSONArray("farmsteads").
-        let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        val fields = farmObj.getJSONArray("fields").
-        let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        val plantations = farmObj.getJSONArray("plantations").
-        let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
+        val farmsteads = farmObj.getJSONArray("farmsteads").let { arr ->
+            (0 until arr.length()).map {
+            arr.getInt(it)
+            }
+        }
+        val fields = farmObj.getJSONArray("fields").let { arr ->
+            (0 until arr.length()).map {
+            arr.getInt(it)
+            }
+        }
+        val plantations = farmObj.getJSONArray("plantations").let { arr ->
+            (0 until arr.length()).map {
+            arr.getInt(it)
+            }
+        }
 
         val validationError = validateFarmComponents(farmsteads, fields, plantations, tileMap)
         if (validationError != null) {
@@ -117,8 +126,11 @@ class FarmParser {
         }
         for ((idx, farmsteadId) in farmsteads.withIndex()) {
             checkTileType(
-                tileMap, farmsteadId, TileType.FARMSTEAD,
-                "Farmstead ID $farmsteadId is not a FARMSTEAD tile", errors
+                tileMap,
+                farmsteadId,
+                TileType.FARMSTEAD,
+                "Farmstead ID $farmsteadId is not a FARMSTEAD tile",
+                errors
             )
             if (farmsteads.indexOf(farmsteadId) != idx) {
                 errors.add("Duplicate farmstead ID $farmsteadId")
@@ -128,8 +140,13 @@ class FarmParser {
             checkTileType(tileMap, field, TileType.FIELD, "Field ID $field is not a FIELD tile", errors)
         }
         for (plantationId in plantations) {
-            checkTileType(tileMap, plantationId, TileType.PLANTATION,
-                "Plantation ID $plantationId is not a PLANTATION tile", errors)
+            checkTileType(
+                tileMap,
+                plantationId,
+                TileType.PLANTATION,
+                "Plantation ID $plantationId is not a PLANTATION tile",
+                errors
+            )
         }
         if (plantations.isEmpty() && fields.isEmpty()) {
             errors.add("Farm must have at least one field or plantation")
@@ -179,12 +196,14 @@ class FarmParser {
      */
     private fun parseMachine(
         machineObj: JSONObject,
-        farmsteads : List<Int>
+        farmsteads: List<Int>
     ): Result<Machine> {
         val machineSchemaPath = "classpath://schema/machine.schema"
         val machineSchema: Schema = SchemaLoader.forURL(machineSchemaPath).load()
-        val machineValidator: Validator = Validator.
-        create(machineSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
+        val machineValidator: Validator = Validator.create(
+            machineSchema,
+            ValidatorConfig(FormatValidationPolicy.ALWAYS)
+        )
         val machineValidation: ValidationFailure? = machineValidator.validate(JsonParser(machineObj.toString()).parse())
         if (machineValidation != null) {
             return Result.failure(ParsingException(machineValidation.message))
@@ -195,16 +214,21 @@ class FarmParser {
         }
         val id = machineObj.getInt(Constants.ID)
         val name = machineObj.getString("name")
-        val actions = machineObj.getJSONArray("actions").
-        let { arr -> (0 until arr.length()).map { ActionType.valueOf(arr.getString(it)) } }
-        val plants = machineObj.getJSONArray("plants").let { arr -> (0 until arr.length()).map { plantStr ->
-            val plant = arr.getString(plantStr)
-            if (FieldPlantType.entries.map { it.name }.contains(plant)) {
-                FieldPlantType.valueOf(plant)
-            } else {
-                PlantationPlantType.valueOf(plant)
+        val actions = machineObj.getJSONArray("actions").let { arr ->
+            (0 until arr.length()).map {
+            ActionType.valueOf(arr.getString(it))
             }
-        } }
+        }
+        val plants = machineObj.getJSONArray("plants").let { arr ->
+            (0 until arr.length()).map { plantStr ->
+                val plant = arr.getString(plantStr)
+                if (FieldPlantType.entries.map { it.name }.contains(plant)) {
+                    FieldPlantType.valueOf(plant)
+                } else {
+                    PlantationPlantType.valueOf(plant)
+                }
+            }
+        }
         val duration = machineObj.getInt("duration")
         return Result.success(Machine(id, name, actions, duration, plants, location))
     }
@@ -257,7 +281,9 @@ class FarmParser {
         } else {
             tileMap.getTileIdsInRadius(spObj.getInt("location"), spObj.getInt("radius"))
         }
-        val filteredFields = fields.filter {farmFields.contains(it)}
+        val filteredFields = fields.filter {
+            farmFields.contains(it)
+        }
         if (filteredFields.isEmpty()) {
             return Result.failure(ParsingException("SowingPlan must target at least one FIELD tile"))
         }

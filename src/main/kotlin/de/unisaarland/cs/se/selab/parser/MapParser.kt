@@ -25,7 +25,6 @@ import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
-
 /**
  * Parser for the entire map, including all tiles.
  */
@@ -36,7 +35,9 @@ class MapParser {
      * @param jsonString The JSON string containing the map data
      * @return Result containing the TileMap, or an error if parsing fails
      */
-    fun parseMap(jsonString: String): Result<TileMap> {
+    fun parseMap(
+        jsonString: String
+    ): Result<TileMap> {
         val mapSchemaPath = "classpath://schema/map.schema"
         val mapValidation = validateJsonAgainstSchema(jsonString, mapSchemaPath)
         if (mapValidation != null) {
@@ -54,8 +55,9 @@ class MapParser {
      * @param tilesJsonArray The JSON array containing tile data
      * @return Result containing a pair of maps (ID to Tile, Coordinate to Tile), or an error if parsing fails
      */
-    private fun parseTiles
-                (tilesJsonArray: JSONArray): Result<Pair<MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>>> {
+    private fun parseTiles(
+        tilesJsonArray: JSONArray
+    ): Result<Pair<MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>>> {
         val idTileMap = mutableMapOf<Int, Tile>()
         val coordinateMap = mutableMapOf<Coordinate, Tile>()
         tilesJsonArray.forEach { tileJson ->
@@ -82,7 +84,9 @@ class MapParser {
      * @param tileJson The JSON object representing the tile
      * @return Result containing the created Tile or Plantable, or an error if validation fails
      */
-    private fun validateAndCreateTile(tileJson: JSONObject): Result<Tile> {
+    private fun validateAndCreateTile(
+        tileJson: JSONObject
+    ): Result<Tile> {
         val tileSchemaPath = "classpath://schema/tile.schema"
         val tileValidation = validateJsonAgainstSchema(tileJson, tileSchemaPath)
         if (tileValidation != null) {
@@ -95,7 +99,9 @@ class MapParser {
      * @param tileJson The JSON object representing the tile
      * @return Result containing the created Tile or Plantable
      */
-    private fun createTile(tileJson: JSONObject): Result<Tile> {
+    private fun createTile(
+        tileJson: JSONObject
+    ): Result<Tile> {
         val coordResult = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
         if (coordResult.isFailure) return Result.failure(coordResult.exceptionOrNull()!!)
         val coord = coordResult.getOrNull()!!
@@ -159,7 +165,10 @@ class MapParser {
         )
     }
 
-    private fun getPlants(tileJson: JSONObject, type: TileType): List<PlantType> {
+    private fun getPlants(
+        tileJson: JSONObject,
+        type: TileType
+    ): List<PlantType> {
         return when (type) {
             TileType.FIELD -> tileJson.getJSONArray("possiblePlants").let { arr ->
                 (0 until arr.length()).map { FieldPlantType.valueOf(arr.getString(it)) }
@@ -169,7 +178,10 @@ class MapParser {
         }
     }
 
-    private fun getGrowingPlant(tileJson: JSONObject, type: TileType): PlantationPlant? {
+    private fun getGrowingPlant(
+        tileJson: JSONObject,
+        type: TileType
+    ): PlantationPlant? {
         return when (type) {
             TileType.FIELD -> null
             TileType.PLANTATION -> PlantationPlant(PlantationPlantType.valueOf(tileJson.getString("plant")))
@@ -177,7 +189,9 @@ class MapParser {
         }
     }
 
-    private fun getPlantableState(type: TileType): PlantableState {
+    private fun getPlantableState(
+        type: TileType
+    ): PlantableState {
         return when (type) {
             TileType.FIELD -> PlantableState.EMPTY
             TileType.PLANTATION -> PlantableState.GROWING
@@ -190,7 +204,9 @@ class MapParser {
      * @return The created Coordinate object
      * @throws ValidationException if the coordinates are not both even or both odd
      */
-    private fun validateAndCreateCoordinates(coordJson: JSONObject): Result<Coordinate> {
+    private fun validateAndCreateCoordinates(
+        coordJson: JSONObject
+    ): Result<Coordinate> {
         val x = coordJson.getInt("x")
         val y = coordJson.getInt("y")
         return if (x.absoluteValue % 2 != y.absoluteValue % 2) {
@@ -206,7 +222,11 @@ class MapParser {
      * @param dir The direction of airflow, if applicable
      * @throws ValidationException if the tile's shape does not match its type or if the direction is invalid
      */
-    private fun validateLocationCategoryAndDirection(coord: Coordinate, type: TileType, dir: Direction?): Result<Unit> {
+    private fun validateLocationCategoryAndDirection(
+        coord: Coordinate,
+        type: TileType,
+        dir: Direction?
+    ): Result<Unit> {
         val x = coord.x
         val y = coord.y
         val shapeSquare = "SQUARE"
@@ -233,7 +253,10 @@ class MapParser {
         return Result.success(Unit)
     }
 
-    private fun validateJsonAgainstSchema(json: Any, schemaPath: String): ValidationFailure? {
+    private fun validateJsonAgainstSchema(
+        json: Any,
+        schemaPath: String
+    ): ValidationFailure? {
         val schema = SchemaLoader.forURL(schemaPath).load()
         val jsonValue = JsonParser(json.toString()).parse()
         val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
