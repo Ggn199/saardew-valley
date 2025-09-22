@@ -14,6 +14,11 @@ class Cloud(
     var location: Int,
     var amount: Int,
     var duration: Int,
-    var tileTraversalsLeft : Int = 10,
-    var maxCloudId : Int
-)
+    var tileTraversalsLeft : Int = 10
+) {
+    /** Companion object for the Cloud class. */
+    companion object {
+        /** The maximum cloud ID in the simulation, used for generating new clouds. */
+        var maxCloudId: Int = 0
+    }
+}

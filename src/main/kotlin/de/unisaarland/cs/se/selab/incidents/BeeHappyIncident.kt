@@ -37,7 +37,7 @@ class BeeHappyIncident(
 
         // 4) Append this incident's effect to each blooming plant
         for (tile in bloomingPlantables) {
-            tile.plant?.pollinatedEffects?.add(effect)
+            tile.plant?.pollinatedEffects?.add(effect.toDouble())
         }
 
         //5) Log the incident

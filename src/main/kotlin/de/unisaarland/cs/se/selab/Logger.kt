@@ -32,7 +32,7 @@ object Logger {
         if (shouldPrint(level)) writer.println(msg)
     }
 
-    fun flush() = writer.flush()
+    //fun flush() = writer.flush()
     fun close() { if (!isStdout) runCatching { writer.flush(); writer.close() } }
 
 
@@ -207,16 +207,16 @@ object Logger {
      * @param sowingPlanIDs The list of active sowing plan IDs that the farm intends to pursue.
      */
 
-    fun logFarmSowingPlans(farmID : Int, sowingPlanIDs: List< Int> ) {
+    fun logFarmSowingPlans(farmID : Int, sowingPlanIDs: List<Int> ) {
         log(LogLevel.DEBUG,"[DEBUG] Farm: Farm $farmID has the" +
                 " following active sowing plans it intends to pursue in this tick: $sowingPlanIDs.")
     }
 
     /**
     * Logs that the given farm has hired the given machine for the given duration.
-    *
-    * @param farmID The ID of the farm that hired the machine.
     * @param machineID The ID of the machine that was hired.
+    * @param action The action that the machine is performing.
+    * @param tileID The ID of the tile on which the machine is operating.
     * @param duration The duration for which the machine was hired.
     */
 
@@ -226,26 +226,24 @@ object Logger {
     }
 
     /** Logs that the given farm has hired the given machine for the given duration.
-    *
-    * @param farmID The ID of the farm that hired the machine.
     * @param machineID The ID of the machine that was hired.
-    * @param duration The duration for which the machine was hired.
+    * @param type The type of plant that was sown.
+    * @param sowingPlanID The ID of the sowing plan according to which the machine sowed.
     */
 
-    fun logFarmSowing(machineID : Int, type : PlantType, sowingPlanID : Int) {
+    fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int?) {
        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Sowing: Machine $machineID has " +
                "sowed $type according to sowing plan $sowingPlanID.")
     }
 
     /**
     * Logs that the given farm has hired the given machine for the given duration.
-    *
-    * @param farmID The ID of the farm that hired the machine.
     * @param machineID The ID of the machine that was hired.
-    * @param tileID The ID of the tile on which the machine is operating.
+    * @param amount The amount of harvest that was collected.
+    * @param plantType The type of plant that was harvested.
     */
 
-    fun logFarmHarvest(machineID : Int, amount : Int, plantType : PlantType) {
+    fun logFarmHarvest(machineID : Int, amount : Int, plantType : PlantType?) {
        log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest.")
     }
 

@@ -10,7 +10,6 @@ class DroughtIncident(
     override val id: Int,
     override val tick: Int,
     val tileIdsInRadius: List<Int>,
-    val location: Int
 ) : Incident() {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {

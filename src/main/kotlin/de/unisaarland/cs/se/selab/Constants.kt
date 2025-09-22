@@ -79,7 +79,7 @@ object Constants {
     val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING)           // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
     const val POTATO_MAX_SUNLIGHT = 130
-    const val POTATO_INITIAL_ESTIMATE = 1_000_000
+    const val POTATO_INITIAL_ESTIMATE = 1_000_000.toDouble()
     val POTATO_HARVEST_PENALTIES = emptyList<Double>() // harvest lost after frost
     const val POTATO_ANIMAL_PENALTY = 0.15
 
@@ -91,7 +91,7 @@ object Constants {
     val WHEAT_WEEDING_TICKS = listOf(THREE_TICKS_AFTER_SOWING, NINE_TICKS_AFTER_SOWING)
     const val WHEAT_MIN_MOISTURE = 450
     const val WHEAT_MAX_SUNLIGHT = 90
-    const val WHEAT_INITIAL_ESTIMATE = 1_500_000
+    const val WHEAT_INITIAL_ESTIMATE = 1_500_000.toDouble()
     val WHEAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     ) // -20% each tick, then 0
@@ -107,7 +107,7 @@ object Constants {
     val OAT_POLLINATION = listOf<Int>()                // self-pollinates
     const val OAT_MIN_MOISTURE = 300
     const val OAT_MAX_SUNLIGHT = 90
-    const val OAT_INITIAL_ESTIMATE = 1_200_000
+    const val OAT_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val OAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     )  // same as wheat
@@ -121,7 +121,7 @@ object Constants {
     val PUMPKIN_POLLINATION = listOf(TWO_TICKS_AFTER_SOWING)         // 2 ticks after sowing
     const val PUMPKIN_MIN_MOISTURE = 600
     const val PUMPKIN_MAX_SUNLIGHT = 120
-    const val PUMPKIN_INITIAL_ESTIMATE = 500_000
+    const val PUMPKIN_INITIAL_ESTIMATE = 500_000.toDouble()
     val PUMPKIN_HARVEST_PENALTIES = emptyList<Double>() // frost kills
     const val PUMPKIN_ANIMAL_PENALTY = 0.25
 
@@ -144,7 +144,7 @@ object Constants {
     val APPLE_POLLINATION = listOf(APRIL_FIRST_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF) // Apr–May
     const val APPLE_MIN_MOISTURE = 100
     const val APPLE_MAX_SUNLIGHT = 50
-    const val APPLE_INITIAL_ESTIMATE = 1_700_000
+    const val APPLE_INITIAL_ESTIMATE = 1_700_000.toDouble()
     val APPLE_HARVEST_PENALTIES = listOf(PENALTY_HALF_YIELD, PENALTY_FULL_LOSS) // half yield, then loss
     const val APPLE_ANIMAL_PENALTY = 0.2
 
@@ -166,7 +166,7 @@ object Constants {
     val ALMOND_POLLINATION = listOf(FEBRUARY_FIRST_HALF, MARCH_FIRST_HALF, MARCH_SECOND_HALF) // Feb–Mar
     const val ALMOND_MIN_MOISTURE = 400
     const val  ALMOND_MAX_SUNLIGHT = 130
-    const val ALMOND_INITIAL_ESTIMATE = 800_000
+    const val ALMOND_INITIAL_ESTIMATE = 800_000.toDouble()
     val ALMOND_HARVEST_PENALTIES = listOf(PENALTY_MINUS_10_PERCENT, PENALTY_FULL_LOSS) // -10%, then loss
     const val ALMOND_ANIMAL_PENALTY = 0.15
 
@@ -184,7 +184,7 @@ object Constants {
     val CHERRY_POLLINATION = listOf(APRIL_FIRST_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF) // Apr–May
     const val CHERRY_MIN_MOISTURE = 150
     const val CHERRY_MAX_SUNLIGHT = 120
-    const val CHERRY_INITIAL_ESTIMATE = 1_200_000
+    const val CHERRY_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val CHERRY_HARVEST_PENALTIES = listOf( PENALTY_MINUS_70_PERCENT, PENALTY_FULL_LOSS) // -70%, then loss
     const val CHERRY_ANIMAL_PENALTY = 0.18
 
@@ -197,9 +197,24 @@ object Constants {
     val GRAPE_POLLINATION = listOf(JUNE_FIRST_HALF, JUNE_SECOND_HALF, JULY_FIRST_HALF) // Jun–Jul
     const val GRAPE_MIN_MOISTURE = 250
     const val GRAPE_MAX_SUNLIGHT = 150
-    const val GRAPE_INITIAL_ESTIMATE = 1_200_000
+    const val GRAPE_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val GRAPE_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_FULL_LOSS
     ) // -5% per tick, up to 3 ticks
     const val GRAPE_ANIMAL_PENALTY = 0.2
+
+    //Number constants
+    const val DAYS_IN_TICK = 14
+
+    //String constants
+    const val ID = "id"
+    const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
+
+    // helpers for penalty
+    const val SUNLIGHT_PENALTY_HELPER = 25
+    const val MOISTURE_PENALTY_HELPER = 100
+
+
+    // fallow duration
+    const val FALLOW_DURATION = 4
 }

@@ -9,7 +9,7 @@ data class Machine(
     var duration: Int,
     val plants: List<PlantType>,
     val homeFarmsteadTileId: Int,
-    var locatedTileId: Int,
+    var locatedTileId: Int = homeFarmsteadTileId,
     var used: Boolean = false,
     var dayCounter: Int = 0,
     var brokenTicksLeft: Int = 0,
