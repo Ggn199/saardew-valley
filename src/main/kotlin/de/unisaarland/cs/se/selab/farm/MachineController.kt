@@ -75,6 +75,7 @@ class MachineController {
                 if (plantable.type == TileType.FIELD) {
                     plantable.plant = null
                 }
+                plantable.fallowForTicks = Constants.FALLOW_DURATION
                 plantable.harvestedAtYearTick = yearTick
                 machine.isCarryingHarvest = true
                 when (plantable.type) {

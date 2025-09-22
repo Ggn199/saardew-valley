@@ -213,4 +213,8 @@ object Constants {
     // helpers for penalty
     const val SUNLIGHT_PENALTY_HELPER = 25
     const val MOISTURE_PENALTY_HELPER = 100
+
+
+    // fallow duration
+    const val FALLOW_DURATION = 4
 }
