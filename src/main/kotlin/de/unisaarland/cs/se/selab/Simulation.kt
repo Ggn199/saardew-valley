@@ -3,7 +3,13 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.incidents.IncidentHandler
 import de.unisaarland.cs.se.selab.farm.FarmHandler
 
-
+/**
+ * Represents a simulation of a farming game.
+ *
+ * @param simData the simulation data containing tile map, farms, incidents, and cloud handler
+ * @param maxTicks the maximum number of ticks for the simulation
+ * @param yearTick the current year tick
+ */
 class Simulation(
     simData: SimulationData,
     private val maxTicks: Int,
@@ -50,6 +56,9 @@ class Simulation(
         // 1. set sunlights and reduce moisture phase
         environmentHandler.setSunlightForTick(currentTick)
         environmentHandler.reduceSoilMoisture()
+
+        // 1.5 Cloud Phase
+        cloudHandler.moveClouds()
         // 2. Farm Phase
         farmHandler.startFarmPhase(currentTick, yearTick)
 

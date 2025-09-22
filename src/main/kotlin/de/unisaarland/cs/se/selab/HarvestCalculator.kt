@@ -1,4 +1,5 @@
 package de.unisaarland.cs.se.selab
+
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.farm.Farm
@@ -9,67 +10,110 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.math.pow
 
-class HarvestCalculator(private var tilemap : TileMap) {
+/**
+ * This class is responsible for calculating the harvest estimates for plants in fields and plantations.
+ * It takes into account various factors such as sunlight, moisture, missed actions (weeding, mowing, cutting),
+ * late sowing, late harvesting, pollination effects, and animal effects.
+ *
+ * The main method `updateHarvestEstimates` iterates through all farms and their respective fields and plantations,
+ * applying the relevant checks and adjustments to the harvest estimates based on the current game state.
+ *
+ * Additionally, the `calculateStatistics` method aggregates and logs statistics about the total harvested amounts
+ * for each farm and plant type.
+ */
+class HarvestCalculator(private var tilemap: TileMap) {
 
-    fun updateHarvestEstimates(currentTick : Int, yearTick: Int, farms : List<Farm> ) {
+    /** Updates the harvest estimates for all plants in the given farms based on various factors.
+     *
+     * @param currentTick The current tick in the game.
+     * @param yearTick The current tick within the year (0-359).
+     * @param farms The list of farms to update harvest estimates for.
+     */
+    fun updateHarvestEstimates(currentTick: Int, yearTick: Int, farms: List<Farm>) {
         for (farm in farms) {
             for (plantationId in farm.plantations.sorted()) {
                 val plantation = tilemap.getTileById(plantationId) as Plantable
-                checkAndApplySunlightEffects(currentTick, yearTick, plantation)
-                checkAndApplyMoistureEffects(currentTick, yearTick, plantation)
+                checkAndApplySunlightEffects(plantation)
+                checkAndApplyMoistureEffects(plantation)
                 // Action penalties: CUTTING -> MOWING -> HARVESTING
                 checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantation)
                 checkAndApplyMissedMowingEffects(currentTick, yearTick, plantation)
-                checkAndApplyLateHarvestingEffects(currentTick, yearTick, plantation)
+                checkAndApplyLateHarvestingEffects( plantation)
 
-                checkAndApplyPollinationEffects(currentTick, yearTick, plantation)
-                checkAndApplyAnimalEffects(currentTick, yearTick, plantation)
+                checkAndApplyPollinationEffects(plantation)
+                checkAndApplyAnimalEffects(plantation)
 
             }
             for (fieldId in farm.fields.sorted()) {
                 val field = tilemap.getTileById(fieldId) as Plantable
                 // Late SOWING applied first
-                checkAndApplyLateSowingEffects(currentTick, yearTick, field)
+                checkAndApplyLateSowingEffects(field)
 
-                checkAndApplySunlightEffects(currentTick, yearTick, field)
-                checkAndApplyMoistureEffects(currentTick, yearTick, field)
+                checkAndApplySunlightEffects(field)
+                checkAndApplyMoistureEffects(field)
 
                 // Missed WEEDING
                 checkAndApplyMissedWeedingEffects(currentTick, yearTick, field)
 
                 // Late/missed HARVESTING
-                checkAndApplyLateHarvestingEffects(currentTick, yearTick, field)
+                checkAndApplyLateHarvestingEffects( field)
 
-                checkAndApplyPollinationEffects(currentTick, yearTick, field)
-                checkAndApplyAnimalEffects(currentTick, yearTick, field)
+                checkAndApplyPollinationEffects(field)
+                checkAndApplyAnimalEffects(field)
             }
         }
     }
 
-
+    /** Checks if mowing was missed and applies the corresponding penalty to the harvest estimate.
+     *
+     * @param currentTick The current tick in the game.
+     * @param yearTick The current tick within the year (0-359).
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
     private fun checkAndApplyMissedMowingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.MOWING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as PlantationPlant
             plant.harvestEstimate *= plant.plantType.mowingPenalty
         }
     }
-    private fun checkAndApplyMissedCuttingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks if cutting was missed and applies the corresponding penalty to the harvest estimate.
+     *
+     * @param currentTick The current tick in the game.
+     * @param yearTick The current tick within the year (0-359).
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplyMissedCuttingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.CUTTING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as PlantationPlant
             plant.harvestEstimate *= plant.plantType.cuttingPenalty
         }
     }
-    private fun checkAndApplyMissedWeedingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks if weeding was missed and applies the corresponding penalty to the harvest estimate.
+     *
+     * @param currentTick The current tick in the game.
+     * @param yearTick The current tick within the year (0-359).
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplyMissedWeedingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.WEEDING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = plantable.plant as FieldPlant
             val fieldPlantType = plant.plantType
             plant.harvestEstimate *= fieldPlantType.weedingPenalty
         }
     }
-    private fun checkAndApplyLateHarvestingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) { // we are penalizing this after the simulation but what if
-                                                                                                                    // there are two late harvesting of POTATO in one simulation
-                                                                                                                    // we might have to have a function to update it end of every tick
-                                                                                                                    // same for the sowing I guess, there might be 2 late sowing in one plantable
+
+    /** Checks if harvesting was late and applies the corresponding penalty to the harvested amount.
+     *
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplyLateHarvestingEffects(
+        plantable: Plantable
+    ) { // we are penalizing this after the simulation but what if
+        // there are two late harvesting of POTATO in one simulation
+        // we might have to have a function to update it end of every tick
+        // same for the sowing I guess, there might be 2 late sowing in one plantable
         if (plantable.harvestedAmountInSimulation.isEmpty()) return
         val plantTypes = plantable.harvestedAmountInSimulation.keys
         val harvestedAt = plantable.harvestedAtYearTick
@@ -80,17 +124,25 @@ class HarvestCalculator(private var tilemap : TileMap) {
                 when (deficit) {
                     1 -> plantable.harvestedAmountInSimulation[plantType] =
                         (plantable.harvestedAmountInSimulation[plantType] ?: 0.0) * penalties[0]
+
                     2 -> plantable.harvestedAmountInSimulation[plantType] =
                         (plantable.harvestedAmountInSimulation[plantType] ?: 0.0) * penalties[1]
+
                     3 -> plantable.harvestedAmountInSimulation[plantType] =
                         (plantable.harvestedAmountInSimulation[plantType] ?: 0.0) * penalties[2]
+
                     else -> plantable.harvestedAmountInSimulation[plantType] = 0.0
                 }
             }
         }
 
     }
-    private fun checkAndApplySunlightEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks and applies sunlight effects on the harvest estimate.
+     *
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplySunlightEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         val sunlight = plantable.sunlight ?: return
         val maxSun = plant.plantType.maxSunlight
@@ -102,12 +154,13 @@ class HarvestCalculator(private var tilemap : TileMap) {
 
             if (steps > 0) {
                 val factor = plant.plantType.sunlightPenalty
-                val newEstimate = (plant.harvestEstimate * factor.pow(steps))
+                val newEstimate = plant.harvestEstimate * factor.pow(steps)
                 plant.harvestEstimate = newEstimate.coerceAtLeast(0.0)
             }
         }
     }
-    private fun checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    private fun checkAndApplyMoistureEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         val minMoist = plant.plantType.minMoisture
         val moisture = plantable.moisture
@@ -125,7 +178,12 @@ class HarvestCalculator(private var tilemap : TileMap) {
             }
         }
     }
-    private fun checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks and applies late sowing effects on the harvest estimate for field plants.
+     *
+     * @param plantable The plantable tile (field) to check.
+     */
+    private fun checkAndApplyLateSowingEffects(plantable: Plantable) {
         if (plantable.type == TileType.FIELD) {
             val plant = plantable.plant ?: return
             val fieldPlantType = plant.plantType as FieldPlantType
@@ -133,26 +191,41 @@ class HarvestCalculator(private var tilemap : TileMap) {
             val sowedAt = (plant as FieldPlant).sowedAtTick
             if (sowedAt !in fieldPlantType.sowingWindow) {
                 val deficit = sowedAt - fieldPlantType.sowingWindow.maxOrNull()!!
-                val newEstimate = plant.harvestEstimate * (penalty.pow(deficit))
+                val newEstimate = plant.harvestEstimate * penalty.pow(deficit)
                 plant.harvestEstimate = newEstimate.coerceAtLeast(0.0)
             }
         }
     }
-    private fun checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks and applies pollination effects on the harvest estimate.
+     *
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
             plant.harvestEstimate *= effect
         }
     }
-    private fun checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int, plantable: Plantable) {
+
+    /** Checks and applies animal effects on the harvest estimate.
+     *
+     * @param plantable The plantable tile (field or plantation) to check.
+     */
+    private fun checkAndApplyAnimalEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.animalEffects) {
             plant.harvestEstimate *= effect
         }
     }
-    fun calculateStatistics(farms : List<Farm> ) : Unit {
+
+    /** Calculates and logs statistics for each farm and plant type based on the harvested amounts.
+     *
+     * @param farms The list of farms to calculate statistics for.
+     */
+    fun calculateStatistics(farms: List<Farm>) {
         // total harvested for each farm (just total)
-        for (farm in farms){
+        for (farm in farms) {
             var sumFarmTotal = 0.0
             var sumPotato = 0.0
             var sumWheat = 0.0
@@ -165,15 +238,15 @@ class HarvestCalculator(private var tilemap : TileMap) {
             var sumHarvestEstimate = 0.0
 
 
-            for (field in farm.fields){
+            for (field in farm.fields) {
                 val p = tilemap.getTileById(field) as Plantable
                 val harvestedMap = p.harvestedAmountInSimulation
 
                 sumFarmTotal += harvestedMap.values.sum().toInt()
                 sumPotato += harvestedMap[FieldPlantType.POTATO] ?: 0.0
-                sumWheat  += harvestedMap[FieldPlantType.WHEAT]  ?: 0.0
-                sumPumpkin+= harvestedMap[FieldPlantType.PUMPKIN]?: 0.0
-                sumOat    += harvestedMap[FieldPlantType.OAT]    ?: 0.0
+                sumWheat += harvestedMap[FieldPlantType.WHEAT] ?: 0.0
+                sumPumpkin += harvestedMap[FieldPlantType.PUMPKIN] ?: 0.0
+                sumOat += harvestedMap[FieldPlantType.OAT] ?: 0.0
 
                 sumHarvestEstimate += p.plant?.harvestEstimate ?: 0.0
 
@@ -193,14 +266,14 @@ class HarvestCalculator(private var tilemap : TileMap) {
             }
 
             Logger.logStatisticsForEachFarm(farm.id, sumFarmTotal.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.POTATO,sumPotato.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.WHEAT,sumWheat.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.OAT,sumOat.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.PUMPKIN,sumPumpkin.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.APPLE,sumApple.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.GRAPE,sumGrape.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.ALMOND,sumAlmond.toInt())
-            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.CHERRY,sumCherry.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.POTATO, sumPotato.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.WHEAT, sumWheat.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.OAT, sumOat.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(FieldPlantType.PUMPKIN, sumPumpkin.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.APPLE, sumApple.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.GRAPE, sumGrape.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.ALMOND, sumAlmond.toInt())
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.CHERRY, sumCherry.toInt())
 
             Logger.logStatisticsTotalHarvestEstimateInMap(sumHarvestEstimate.toInt())
         }

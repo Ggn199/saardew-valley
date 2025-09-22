@@ -8,8 +8,24 @@ import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.collections.MutableMap
+import de.unisaarland.cs.se.selab.Constants
 
 
+/**
+ * Represents a plantable tile on the map.
+ *
+ * @property state current state of the plantable tile
+ * @property possiblePlantTypes list of plant types that can be planted on this tile
+ * @property moistureCapacity maximum moisture capacity of the tile
+ * @property plant the plant currently growing on the tile, if any
+ * @property sunlight current sunlight level on the tile, if applicable
+ * @property moisture current moisture level on the tile
+ * @property fallowForTicks number of ticks the tile has been fallow, if applicable
+ * @property operatedOnCurrentTick flag indicating if an action has been performed on this tile in the current tick
+ * @property harvestedAmountInTick map tracking harvested amounts by plant type for the current tick
+ * @property harvestedAmountInSimulation map tracking total harvested amounts by plant type for the entire simulation
+ * @property harvestedAtYearTick the year tick when the last harvest occurred, if applicable
+ */
 class Plantable(
     id: Int,
     coordinates: Coordinate,
@@ -18,232 +34,275 @@ class Plantable(
     airflow: Boolean = false,
     direction: Direction? = null,
     var state: PlantableState,
-    var plant: Plant? = null,
     var possiblePlantTypes: List<PlantType>,
-    var sunlight: Int? = null,
     val moistureCapacity: Int,
-    var moisture: Int = moistureCapacity,
-    var fallowForTicks: Int? = null,
-    var operatedOnCurrentTick: Boolean = false,
-    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf(),
-    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf(),
-    var harvestedAtYearTick : Int? = null
+    var plant: Plant? = null
 ) : Tile(id, coordinates, type, ownerId, airflow, direction, false) {
 
+
+    var sunlight: Int? = null
+    var moisture: Int = moistureCapacity
+    var fallowForTicks: Int? = null
+    var operatedOnCurrentTick: Boolean = false
+    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf()
+    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf()
+    var harvestedAtYearTick: Int? = null
+
+    /**
+     * Adds harvested amount to the given map for the specified plant type.
+     *
+     * @param harvestedAmountMap map to update with harvested amount
+     * @param type plant type for which harvested amount is added
+     * @param delta amount to add to harvested amount
+     */
     fun addHarvest(harvestedAmountMap : MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
         harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0.0) + delta
     }
 
+    /**
+     * Determines the list of required actions for the plantable tile based on its current state,
+     * type, and timing within the simulation.
+     *
+     * @param currentTick the current tick in the simulation
+     * @param yearTick the current tick within the year
+     * @return list of required actions to be performed on the tile
+     */
     fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
-        if (type != TileType.FIELD && type != TileType.PLANTATION) {
-            return mutableListOf()
-        }
+        if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
         if (operatedOnCurrentTick) return mutableListOf()
-
-        if (state == PlantableState.DEAD) {
-            return mutableListOf()
-        }
-
-        if (state == PlantableState.FALLOW) {
-            return mutableListOf()
-        }
+        if (state == PlantableState.DEAD) return mutableListOf()
+        if (state == PlantableState.FALLOW) return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
 
+        addIrrigatingIfNeeded(actionsNeeded)
 
-        // IRRIGATING
-        if (plant != null) {
-            if (moisture < plant!!.plantType.minMoisture) {
-                actionsNeeded.add(ActionType.IRRIGATING)
+        when (type) {
+            TileType.FIELD -> {
+                addFieldWeedingIfDue(actionsNeeded, currentTick)
+                addFieldHarvestIfDue(actionsNeeded, yearTick)
+                addFieldSowingIfDue(actionsNeeded, yearTick, currentTick)
             }
-        }
-
-        // WEEDING
-        if (type == TileType.FIELD && state == PlantableState.GROWING) {
-            val fieldPlantType = plant!!.plantType as FieldPlantType
-            val fieldPlant = plant as FieldPlant
-            if (fieldPlantType.weedingStep != null) { // steps like every 2 ticks
-                if (fieldPlant.lastWeededAt == null) { // first time weeding
-                    val ticksSinceSowing = currentTick - fieldPlant.sowedAtTick
-                    if (ticksSinceSowing == fieldPlantType.weedingStep) {
-                        actionsNeeded.add(ActionType.WEEDING)
-                    }
-                } else { // not first time weeding
-                    val ticksSinceWeeding = currentTick - fieldPlant.lastWeededAt!!
-                    if (ticksSinceWeeding == fieldPlantType.weedingStep) {
-                        actionsNeeded.add(ActionType.WEEDING)
-                    }
-                }
-
-            } else { // specific ticks
-                val ticksSinceSowing = currentTick - fieldPlant.sowedAtTick
-                if (ticksSinceSowing in fieldPlantType.weedingTicks && fieldPlant.lastWeededAt != currentTick) {
-                    actionsNeeded.add(ActionType.WEEDING)
-                }
+            TileType.PLANTATION -> {
+                addPlantationMowingIfDue(actionsNeeded, yearTick)
+                addPlantationCuttingIfDue(actionsNeeded, yearTick, currentTick)
+                addPlantationHarvestIfDue(actionsNeeded, yearTick)
             }
-
-
-        }
-        // MOWING // year tick
-        if (type == TileType.PLANTATION && state == PlantableState.GROWING) {
-            val plant = plant as PlantationPlant
-            val plantationPlantType = plant.plantType
-            if (yearTick in plantationPlantType.mowingTicks && plant.needToBeMowedAfter == 0) {
-                actionsNeeded.add(ActionType.MOWING)
-            }
-        }
-
-        // CUTTING // year tick
-        if (type == TileType.PLANTATION && state == PlantableState.GROWING) {
-            val plantationPlantType = plant!!.plantType as PlantationPlantType
-            if (yearTick in plantationPlantType.cuttingWindow && (plant as PlantationPlant).cutAtTick != currentTick) {
-                actionsNeeded.add(ActionType.CUTTING)
-            }
-        }
-
-        // helpers for late actions
-
-        fun extendWithLateWindowWithTwoTicks(currentWindow : List<Int>): List<Int> {
-            val extendedWindow = currentWindow.toMutableList()
-            val lastTick = currentWindow.maxOrNull()
-            if (lastTick != null) {
-                when (lastTick) {
-                    23 -> {
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
-                    }
-                    24 -> {
-                        extendedWindow.add(1)
-                        extendedWindow.add(2)
-                    }
-                    else -> {
-                        for (i in 1..2) {
-                            extendedWindow.add(lastTick + i)
-                        }
-                    }
-                }
-            }
-            return extendedWindow
-        }
-
-        fun extendWithLateWindowWithOneTick(currentWindow : List<Int>): List<Int> {
-            val extendedWindow = currentWindow.toMutableList()
-            val lastTick = currentWindow.maxOrNull()
-            if (lastTick != null) {
-                when (lastTick) {
-                    24 -> {
-                        extendedWindow.add(1)
-                    }
-                    else -> {
-                        extendedWindow.add(lastTick + 1)
-                    }
-                }
-            }
-            return extendedWindow
-        }
-
-
-        fun extendWithLateWindowWithThreeTicks(currentWindow : List<Int>): List<Int> {
-            val extendedWindow = currentWindow.toMutableList()
-            val lastTick = currentWindow.maxOrNull()
-            if (lastTick != null) {
-                when (lastTick) {
-                    22 -> {
-                        extendedWindow.add(23)
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
-                    }
-                    23 -> {
-                        extendedWindow.add(24)
-                        extendedWindow.add(1)
-                        extendedWindow.add(2)
-                    }
-                    24 -> {
-                        extendedWindow.add(1)
-                        extendedWindow.add(2)
-                        extendedWindow.add(3)
-                    }
-                    else -> {
-                        for (i in 1..3) {
-                            extendedWindow.add(lastTick + i)
-                        }
-                    }
-                }
-            }
-            return extendedWindow
-        }
-
-        // HARVESTING // year tick // for both FIELD AND PLANTATION
-        if (state == PlantableState.GROWING) {
-            if (type == TileType.FIELD){
-                when (val plantType = plant?.plantType as FieldPlantType) {
-                    FieldPlantType.POTATO -> {
-                        if (yearTick in plant!!.plantType.harvestingWindow) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    FieldPlantType.WHEAT -> {
-                        val windowIncludingLateHarvest = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    FieldPlantType.OAT -> {
-                        val windowIncludingLateHarvest = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    FieldPlantType.PUMPKIN -> {
-                        if (yearTick in plant!!.plantType.harvestingWindow) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                }
-
-            }
-            if (type == TileType.PLANTATION) {
-                when (val plantType = plant?.plantType as PlantationPlantType) {
-                    PlantationPlantType.APPLE -> {
-                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    PlantationPlantType.CHERRY -> {
-                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    PlantationPlantType.ALMOND -> {
-                        val windowIncludingLateHarvest = extendWithLateWindowWithOneTick(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                    PlantationPlantType.GRAPE -> {
-                        val windowIncludingLateHarvest =
-                            extendWithLateWindowWithThreeTicks(plantType.harvestingWindow)
-                        if (yearTick in windowIncludingLateHarvest) {
-                            actionsNeeded.add(ActionType.HARVESTING)
-                        }
-                    }
-                }
-
-            }
-        }
-
-        // SOWING FOR FIELDS
-        if (type == TileType.FIELD && state == PlantableState.EMPTY) {
-            val fieldPlantType = plant!!.plantType as FieldPlantType
-            val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
-            if ((yearTick in sowingWindowWithLateSowing) && (plant as FieldPlant).sowedAtTick != currentTick) {
-                actionsNeeded.add(ActionType.SOWING)
-            }
+            else -> { /* already filtered */ }
         }
 
         return actionsNeeded
+    }
 
+    /* ========== small helpers to reduce per-function complexity ========== */
+
+    private fun addIrrigatingIfNeeded(actionsNeeded: MutableList<ActionType>) {
+        // (keeps your original semantics with !!)
+        if (plant != null && moisture < plant!!.plantType.minMoisture) {
+            actionsNeeded.add(ActionType.IRRIGATING)
+        }
+    }
+
+    /* ---------------- FIELD ---------------- */
+
+    private fun addFieldWeedingIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        currentTick: Int
+    ) {
+        if (state != PlantableState.GROWING) return
+
+        val fieldPlant = plant as? FieldPlant ?: return
+        val fieldPlantType = fieldPlant.plantType
+
+        val step = fieldPlantType.weedingStep
+        val dueWeeding = if (step != null) {
+            val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick
+            currentTick - base == step
+        } else {
+            val sinceSow = currentTick - fieldPlant.sowedAtTick
+            sinceSow in fieldPlantType.weedingTicks && fieldPlant.lastWeededAt != currentTick
+        }
+
+        if (dueWeeding) actionsNeeded.add(ActionType.WEEDING)
+    }
+
+
+    private fun addFieldHarvestIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int
+    ) {
+        if (state != PlantableState.GROWING) return
+
+        when (val plantType = plant?.plantType as FieldPlantType) {
+            FieldPlantType.POTATO -> {
+                if (yearTick in plant!!.plantType.harvestingWindow) {
+                    actionsNeeded.add(ActionType.HARVESTING)
+                }
+            }
+            FieldPlantType.WHEAT -> {
+                val w = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
+                if (yearTick in w) actionsNeeded.add(ActionType.HARVESTING)
+            }
+            FieldPlantType.OAT -> {
+                val w = extendWithLateWindowWithTwoTicks(plantType.harvestingWindow)
+                if (yearTick in w) actionsNeeded.add(ActionType.HARVESTING)
+            }
+            FieldPlantType.PUMPKIN -> {
+                if (yearTick in plant!!.plantType.harvestingWindow) {
+                    actionsNeeded.add(ActionType.HARVESTING)
+                }
+            }
+        }
+    }
+
+    private fun addFieldSowingIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int,
+        currentTick: Int
+    ) {
+        if (state != PlantableState.EMPTY) return
+
+        val fieldPlantType = plant!!.plantType as FieldPlantType
+        val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
+        if (yearTick in sowingWindowWithLateSowing && (plant as FieldPlant).sowedAtTick != currentTick) {
+            actionsNeeded.add(ActionType.SOWING)
+        }
+    }
+
+    /* ---------------- PLANTATION ---------------- */
+
+    private fun addPlantationMowingIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int
+    ) {
+        if (state != PlantableState.GROWING) return
+
+        val pl = plant as PlantationPlant
+        val pt = pl.plantType
+        if (yearTick in pt.mowingTicks && pl.needToBeMowedAfter == 0) {
+            actionsNeeded.add(ActionType.MOWING)
+        }
+    }
+
+    private fun addPlantationCuttingIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int,
+        currentTick: Int
+    ) {
+        if (state != PlantableState.GROWING) return
+
+        val plantationPlantType = plant!!.plantType as PlantationPlantType
+        if (yearTick in plantationPlantType.cuttingWindow && (plant as PlantationPlant).cutAtTick != currentTick) {
+            actionsNeeded.add(ActionType.CUTTING)
+        }
+    }
+
+    private fun addPlantationHarvestIfDue(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int
+    ) {
+        if (state != PlantableState.GROWING) return
+
+        when (val pt = plant?.plantType as PlantationPlantType) {
+            PlantationPlantType.APPLE,
+            PlantationPlantType.CHERRY,
+            PlantationPlantType.ALMOND -> {
+                val w = extendWithLateWindowWithOneTick(pt.harvestingWindow)
+                if (yearTick in w) actionsNeeded.add(ActionType.HARVESTING)
+            }
+            PlantationPlantType.GRAPE -> {
+                val w = extendWithLateWindowWithThreeTicks(pt.harvestingWindow)
+                if (yearTick in w) actionsNeeded.add(ActionType.HARVESTING)
+            }
+        }
+    }
+
+
+    // helper functions for late actions
+
+    /**
+     * Extends the given harvesting window with three additional ticks based on specific rules.
+     *
+     * @param currentWindow the original harvesting window to be extended
+     * @return a new list representing the extended harvesting window
+     */
+    fun extendWithLateWindowWithThreeTicks(currentWindow : List<Int>): List<Int> {
+        val extendedWindow = currentWindow.toMutableList()
+        val lastTick = currentWindow.maxOrNull()
+        if (lastTick != null) {
+            when (lastTick) {
+                Constants.NOVEMBER_SECOND_HALF -> {
+                    extendedWindow.add(Constants.DECEMBER_FIRST_HALF)
+                    extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                    extendedWindow.add(Constants.JANUARY_FIRST_HALF)
+                }
+                Constants.DECEMBER_FIRST_HALF -> {
+                    extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                    extendedWindow.add(Constants.JANUARY_FIRST_HALF)
+                    extendedWindow.add(Constants.JANUARY_SECOND_HALF)
+                }
+                Constants.DECEMBER_SECOND_HALF -> {
+                    extendedWindow.add(1)
+                    extendedWindow.add(2)
+                    extendedWindow.add(3)
+                }
+                else -> {
+                    for (i in 1..3) {
+                        extendedWindow.add(lastTick + i)
+                    }
+                }
+            }
+        }
+        return extendedWindow
+    }
+    /**
+     * Extends the given harvesting window with three additional ticks based on specific rules.
+     *
+     * @param currentWindow the original harvesting window to be extended
+     * @return a new list representing the extended harvesting window
+     */
+    fun extendWithLateWindowWithOneTick(currentWindow : List<Int>): List<Int> {
+        val extendedWindow = currentWindow.toMutableList()
+        val lastTick = currentWindow.maxOrNull()
+        if (lastTick != null) {
+            when (lastTick) {
+                Constants.DECEMBER_SECOND_HALF -> {
+                    extendedWindow.add(1)
+                }
+                else -> {
+                    extendedWindow.add(lastTick + 1)
+                }
+            }
+        }
+        return extendedWindow
+    }
+
+    /**
+     * Extends the given harvesting window with two additional ticks based on specific rules.
+     *
+     * @param currentWindow the original harvesting window to be extended
+     * @return a new list representing the extended harvesting window
+     */
+    fun extendWithLateWindowWithTwoTicks(currentWindow : List<Int>): List<Int> {
+        val extendedWindow = currentWindow.toMutableList()
+        val lastTick = currentWindow.maxOrNull()
+        if (lastTick != null) {
+            when (lastTick) {
+                Constants.DECEMBER_FIRST_HALF -> {
+                    extendedWindow.add(Constants.DECEMBER_SECOND_HALF)
+                    extendedWindow.add(Constants.JANUARY_FIRST_HALF)
+                }
+                Constants.DECEMBER_SECOND_HALF -> {
+                    extendedWindow.add(1)
+                    extendedWindow.add(2)
+                }
+                else -> {
+                    for (i in 1..2) {
+                        extendedWindow.add(lastTick + i)
+                    }
+                }
+            }
+        }
+        return extendedWindow
     }
 }

@@ -1,3 +1,5 @@
+package general
+
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
@@ -36,7 +38,7 @@ class TileMapTesting {
     private fun tileMapOf(vararg tiles: Tile): TileMap {
         val idTo = tiles.associateBy { it.id }
         val coordTo = tiles.associateBy { it.coordinates }
-        return TileMap(idTo, coordTo)
+        return TileMap(idTo.toMutableMap(), coordTo.toMutableMap())
     }
 
 
@@ -45,8 +47,7 @@ class TileMapTesting {
         val coord = Coordinate(0, 0)
         val tile = Tile(1, coord, TileType.ROAD, ownerId = 42)
         val tileMap = TileMap(
-            idToTile = mapOf(1 to tile),
-            coordinateToTile = mapOf(coord to tile)
+            idToTile = mutableMapOf(1 to tile), coordinateToTile = mutableMapOf(coord to tile)
         )
         assertEquals(tile, tileMap.getTileById(1))
     }
@@ -55,8 +56,7 @@ class TileMapTesting {
     fun testIsValidStep() {
         val tile = Tile(2, Coordinate(1, 1), TileType.ROAD, ownerId = 1)
         val tileMap = TileMap(
-            idToTile = mapOf(2 to tile),
-            coordinateToTile = mapOf(tile.coordinates to tile)
+            idToTile = mutableMapOf(2 to tile), coordinateToTile = mutableMapOf(tile.coordinates to tile)
         )
         assertTrue(tileMap.isValidStep(tile, machineFarmId = 1, withHarvest = false))
     }
@@ -102,7 +102,7 @@ class TileMapTesting {
 
     @Test
     fun `isValidStep blocks VILLAGE when carrying harvest`() {
-        val v = village(1, 0, 0)
+        val v = village(1, 5, 5)
         val m = tileMapOf(v)
         assertTrue(m.isValidStep(v, machineFarmId = 5, withHarvest = false))
         assertFalse(m.isValidStep(v, machineFarmId = 5, withHarvest = true))
@@ -152,7 +152,7 @@ class TileMapTesting {
         assertEquals(nw.id, m.getTileIdInDirection(c.id, Direction.NORTHWEST))
     }
 
-    // --- getAdjacentTiles ----------------------------------------------------
+    //getAdjacentTiles
 
     @Test
     fun `getAdjacentTiles returns 4 neighbors for square, 8 for octagonal when present`() {
@@ -208,7 +208,7 @@ class TileMapTesting {
     @Test
     fun `canReach false if path requires entering other farm FIELD`() {
         val a = road(1, 2, 2, owner = 100)
-        val mid = field(2, 4, 2, owner = 200)
+        val mid = plantation(2, 4, 2, owner = 200)
         val goal = road(3, 6, 2, owner = 100)
         val m = tileMapOf(a, mid, goal)
         assertFalse(m.canReach(a.id, goal.id, withHarvest = false))
@@ -255,5 +255,123 @@ class TileMapTesting {
         val res = m.getNextTileInRange(center.id, search)
         assertNotNull(res)
         assertEquals(5, res.id)
+    }
+
+    @Test
+    fun `getCoordinateByTileId works`() {
+        val t = road(5, 2, 4)
+        val m = tileMapOf(t)
+        assertEquals(Coordinate(2, 4), m.getCoordinateByTileId(5))
+    }
+
+    @Test
+    fun `getTileIdInDirection works`() {
+        val t1 = road(1, 0, 0)
+        val t2 = road(2, 2, 0)
+        val m = tileMapOf(t1, t2)
+        assertEquals(2, m.getTileIdInDirection(1, Direction.EAST))
+        assertNull(m.getTileIdInDirection(1, Direction.WEST))
+    }
+
+    @Test
+    fun `getAdjacentTiles works`() {
+        val t1 = road(1, 0, 0)
+        val t2 = road(2, 2, 0)
+        val t3 = road(3, 0, 2)
+        val m = tileMapOf(t1, t2, t3)
+        val adj = m.getAdjacentTiles(t1).map { it.id }
+        assertTrue(2 in adj && 3 in adj)
+    }
+
+    @Test
+    fun `getTileIdsInRadius works`() {
+        val t1 = road(1, 0, 0)
+        val t2 = road(2, 2, 0)
+        val t3 = road(3, 0, 2)
+        val m = tileMapOf(t1, t2, t3)
+        val ids = m.getTileIdsInRadius(1, 1)
+        assertTrue(ids.containsAll(listOf(2, 3)))
+    }
+
+    @Test
+    fun `getTileIdInDirection returns null for unknown center id`() {
+        val m = TileMap(mutableMapOf(), mutableMapOf())
+        assertNull(m.getTileIdInDirection(999, Direction.NORTH))
+    }
+
+    @Test
+    fun `getAdjacentTiles returns empty when no neighbors exist`() {
+        val center = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(mutableMapOf(1 to center), mutableMapOf(center.coordinates to center))
+        assertTrue(m.getAdjacentTiles(center).isEmpty())
+    }
+
+    @Test
+    fun `getTileIdsInRadius with negative radius returns only center`() {
+        val center = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(mutableMapOf(1 to center), mutableMapOf(center.coordinates to center))
+        assertEquals(listOf(1), m.getTileIdsInRadius(1, -1))
+    }
+
+    @Test
+    fun `canReach is true when starting equals target (trivial path)`() {
+        val start = Tile(7, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(mutableMapOf(7 to start), mutableMapOf(start.coordinates to start))
+        assertTrue(m.canReach(7, 7, withHarvest = false))
+    }
+
+    @Test
+    fun `canReach fails to expand when starting tile has null owner and target differs`() {
+        val start = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val goal = Tile(2, Coordinate(4, 2), TileType.ROAD, ownerId = 1)
+        val m = TileMap(
+            idToTile = mutableMapOf(1 to start, 2 to goal),
+            coordinateToTile = mutableMapOf(start.coordinates to start, goal.coordinates to goal)
+        )
+        assertFalse(m.canReach(1, 2, withHarvest = false))
+    }
+
+    @Test
+    fun `canReach blocks VILLAGE only when carrying harvest`() {
+        val a = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = 1)
+        val v = Tile(2, Coordinate(4, 2), TileType.VILLAGE, ownerId = null)
+        val b = Tile(3, Coordinate(6, 2), TileType.ROAD, ownerId = 1)
+        val m = TileMap(
+            idToTile = mutableMapOf(1 to a, 2 to v, 3 to b),
+            coordinateToTile = mutableMapOf(a.coordinates to a, v.coordinates to v, b.coordinates to b)
+        )
+        assertTrue(m.canReach(1, 3, withHarvest = false))
+        assertFalse(m.canReach(1, 3, withHarvest = true))
+    }
+
+    @Test
+    fun `getNextTileInRange returns null when none of the candidates are within distance 2`() {
+        val center = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val far = Tile(99, Coordinate(10, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(
+            idToTile = mutableMapOf(1 to center, 99 to far),
+            coordinateToTile = mutableMapOf(center.coordinates to center, far.coordinates to far)
+        )
+        assertNull(m.getNextTileInRange(center.id, listOf(far)))
+    }
+
+    @Test
+    fun `getNextTileInRange ignores duplicates in search list and still picks lowest id`() {
+        val c = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val d1a = Tile(5, Coordinate(4, 2), TileType.ROAD, ownerId = null)
+        val d1b = Tile(9, Coordinate(0, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(
+            idToTile = mutableMapOf(1 to c, 5 to d1a, 9 to d1b),
+            coordinateToTile = mutableMapOf(c.coordinates to c, d1a.coordinates to d1a, d1b.coordinates to d1b)
+        )
+        val res = m.getNextTileInRange(1, listOf(d1b, d1a, d1a, d1b))
+        assertEquals(5, res?.id)
+    }
+
+    @Test
+    fun `getTileIdByCoordinate returns null for coordinate not in map`() {
+        val t = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+        val m = TileMap(mutableMapOf(1 to t), mutableMapOf(t.coordinates to t))
+        assertNull(m.getTileIdByCoordinate(Coordinate(100, 100)))
     }
 }

@@ -9,8 +9,19 @@ package de.unisaarland.cs.se.selab.map
  *
  * @property idToTile Maps tile IDs to their corresponding Tile objects
  * @property coordinateToTile Maps coordinates to their corresponding Tile objects
+ * @function canReach Checks if a path exists between two tiles for a machine
+ * @function isValidStep Determines if a tile can be stepped on based on tile type and ownership
+ * @function getNextTileInRange Finds the next tile within range 2 from a list of possible tiles
+ * @function getTileIdByCoordinate Gets the tile ID at a given coordinate
+ * @function getTileByCoordinate Gets the tile at a given coordinate
+ * @function getTileById Gets a tile by its ID
+ * @function getCoordinateByTileId Gets the coordinate for a given tile ID
+ * @function getTileIdInDirection Gets the ID of an adjacent tile in a specific direction
+ * @function getTileIdInDirectionSquare Gets adjacent tile ID for square tiles
+ * @function getTileIdInDirectionOctagonal Gets adjacent tile ID for octagonal tiles
+ * @function getAdjacentTiles Gets all tiles adjacent to a given tile
+ * @function getTileIdsInRadius Gets all tile IDs within a specified radius from a center tile
  */
-
 class TileMap(
     val idToTile: MutableMap<Int, Tile>,
     val coordinateToTile: MutableMap<Coordinate, Tile>
@@ -138,12 +149,12 @@ class TileMap(
     /**
      * Gets the coordinate for a given tile ID.
      */
-    fun getCoordinateByTileId(id: Int): Coordinate? {
+   /* fun getCoordinateByTileId(id: Int): Coordinate? {
         // Check if the tile exists
         val tile: Tile = idToTile[id] ?: return null
         return tile.coordinates
     }
-
+*/
     /**
      * Gets the ID of an adjacent tile in a specific direction.
      */

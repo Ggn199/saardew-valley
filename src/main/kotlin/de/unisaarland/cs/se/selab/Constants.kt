@@ -1,5 +1,9 @@
 package de.unisaarland.cs.se.selab
 
+/**
+ * This object contains all constants used in the simulation.
+ * It includes time periods, penalty factors, and specific parameters for different crops.
+ */
 object Constants {
     // January
     const val JANUARY_FIRST_HALF = 1

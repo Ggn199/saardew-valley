@@ -4,7 +4,14 @@ import de.unisaarland.cs.se.selab.parser.Parser
 
 import java.io.File
 
-
+const val ZERO = 0
+const val FIRST = 1
+const val SECOND = 2
+const val THIRD = 3
+const val FOURTH = 4
+const val FIFTH = 5
+const val SIXTH = 6
+const val STDOUT = "stdout"
 const val MIN_YEAR_TICKS = 1
 const val MAX_YEAR_TICKS = 24
 const val UPPER_BOUND = 1000
@@ -30,12 +37,12 @@ fun main(args: Array<String>) {
         return
     }
 
-    createLogger(args[5], args.getOrElse(6) { "stdout" })
-    val (simData, chandler) = startParsing(args[0], args[1], args[2]).getOrElse { _ ->
+    createLogger(args[FIFTH], args.getOrElse(SIXTH) { STDOUT })
+    val (simData, chandler) = startParsing(args[ZERO], args[FIRST], args[SECOND]).getOrElse { _ ->
         return
     }
     // create the simulation
-    val simulation = Simulation(simData, args[4].toInt(), args.getOrElse(3) { "1" }.toInt())
+    val simulation = Simulation(simData, args[FOURTH].toInt(), args.getOrElse(THIRD) { "1" }.toInt())
     simulation.run()
 
 
@@ -160,8 +167,8 @@ private fun checkInputFiles(m: Map<String, String>): List<String> {
 }
 
 private fun checkOutPath(m: Map<String, String>): List<String> {
-    val outPath = m[OUT] ?: "stdout"
-    if (outPath == "stdout") return emptyList()
+    val outPath = m[OUT] ?: STDOUT
+    if (outPath == STDOUT) return emptyList()
 
     return try {
         val f = File(outPath)
