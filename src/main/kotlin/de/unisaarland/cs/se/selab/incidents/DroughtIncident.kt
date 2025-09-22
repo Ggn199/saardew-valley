@@ -1,9 +1,10 @@
 package de.unisaarland.cs.se.selab.incidents
-import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.plant.*
+import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
-import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 
 /** An incident representing the drought */
 class DroughtIncident(
@@ -34,16 +35,14 @@ class DroughtIncident(
                     // Non-field/non-plantation plant types (if any) are ignored
                 }
             }
-            if (affectedIds.isNotEmpty()){
-            Logger.logIncident(
-                id,
-                "DROUGHT", // String type as required function
-                affectedIds)
+            if (affectedIds.isNotEmpty()) {
+                Logger.logIncident(
+                    id,
+                    "DROUGHT",
+                    affectedIds
+                )
             }
         }
-
-
-
-        }
     }
+}
 

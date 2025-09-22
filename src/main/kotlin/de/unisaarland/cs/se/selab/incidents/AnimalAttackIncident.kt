@@ -1,11 +1,10 @@
 package de.unisaarland.cs.se.selab.incidents
-import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
-//import de.unisaarland.cs.se.selab.Constants
-
+// import de.unisaarland.cs.se.selab.Constants
 
 /** An incident representing the animal attack */
 class AnimalAttackIncident(
@@ -21,7 +20,7 @@ class AnimalAttackIncident(
             val plantable = map.getTileById(tileId) as? Plantable ?: return@forEach
             val plant = plantable.plant ?: return@forEach
 
-            //  Append the animal-attack penalty for this plant type
+            // Append the animal-attack penalty for this plant type
             val penalty = plant.plantType.animalAttackPenalty
             plant.animalEffects.add(penalty)
 
@@ -35,6 +34,5 @@ class AnimalAttackIncident(
         if (affected.isNotEmpty()) {
             Logger.logIncident(id, "ANIMAL_ATTACK", affected.distinct())
         }
-
     }
 }

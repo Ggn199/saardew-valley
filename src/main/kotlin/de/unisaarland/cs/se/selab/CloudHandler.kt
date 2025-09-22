@@ -4,7 +4,6 @@ import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 
-
 /**
  * Handles all cloud related operations
  * @param tilemap the tilemap of the game
@@ -58,8 +57,8 @@ class CloudHandler(
                 // Get the tile in the direction of the cloud
                 val tile = tilemap.idToTile[currentCloud.location]
                 val targetTileId = tilemap.getTileIdInDirection(currentCloud.location, tile!!.direction!!)
-                moveCloudTo(currentCloud, targetTileId!!)  // Merging can happen here
-                //Incase after being merged, current cloud is destroyed
+                moveCloudTo(currentCloud, targetTileId!!) // Merging can happen here
+                // Incase after being merged, current cloud is destroyed
                 if (!clouds.contains(currentCloud)) {
                     break
                 }
@@ -73,7 +72,6 @@ class CloudHandler(
             if (currentCloud.duration == 1) {
                 Logger.logCloudDestroyed(currentCloud.id, currentCloud.location)
             }
-
         }
         resetAllClouds()
         reduceSunlightAtTheEnd()
@@ -126,7 +124,7 @@ class CloudHandler(
                 plantableTile.sunlight = maxOf(plantableTile.sunlight!! - SUNLIGHT_REDUCTION_ON_MOVE, 0)
             }
         }
-        //Find if there is a cloud on the target tile
+        // Find if there is a cloud on the target tile
         val mergingCloud = shouldMerge(cloud)
         if (mergingCloud != null) {
             mergeClouds(cloud, mergingCloud)
@@ -142,10 +140,10 @@ class CloudHandler(
     }
 
     private fun canMoveCloud(cloud: Cloud): Boolean {
-        var ret = true  // default return value
+        var ret = true // default return value
         if (cloud.tileTraversalsLeft == 0) ret = false
         val tile = tilemap.idToTile[cloud.location] ?: return false
-        if (tile.type == TileType.VILLAGE) ret = false  // Cloud get stuck here and destroyed in the end of the tick
+        if (tile.type == TileType.VILLAGE) ret = false // Cloud get stuck here and destroyed in the end of the tick
         if (tile.direction == null) ret = false
         if (tilemap.getTileIdInDirection(cloud.location, tile.direction!!) == null) ret = false
 
@@ -168,13 +166,16 @@ class CloudHandler(
         val newDuration = minOf(cloud1.duration, cloud2.duration)
         val newLocation = cloud1.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
-        //update maxCloudId for all clouds
+        // update maxCloudId for all clouds
         Cloud.maxCloudId += 1
         val newCloud = Cloud(Cloud.maxCloudId, newLocation, newAmount, newDuration, newTileTraversalsLeft)
-        //add newCloud to clouds
+        // add newCloud to clouds
         Logger.logCloudUnion(
-            Pair(cloud1.id, cloud2.id), newCloud.id, newCloud.amount,
-            newCloud.duration, newCloud.location
+            Pair(cloud1.id, cloud2.id),
+            newCloud.id,
+            newCloud.amount,
+            newCloud.duration,
+            newCloud.location
         )
         destroyCloud(cloud1)
         destroyCloud(cloud2)
@@ -182,7 +183,7 @@ class CloudHandler(
     }
 
     private fun resetAllClouds() {
-        //reduce duration by 1
+        // reduce duration by 1
         for (cloud in clouds) {
             if (cloud.duration == -1) continue
             cloud.duration -= 1
@@ -193,7 +194,7 @@ class CloudHandler(
     }
 
     private fun reduceSunlightAtTheEnd() {
-        //Sort clouds by location
+        // Sort clouds by location
         clouds.sortBy { it.location }
         for (cloud in clouds) {
             val tile = tilemap.idToTile[cloud.location]
@@ -205,13 +206,11 @@ class CloudHandler(
                 Logger.logCloudPosition(cloud.id, cloud.location, plantableTile.sunlight!!)
             }
         }
-
     }
 
     private fun destroyCloud(cloud: Cloud) {
         clouds.remove(cloud)
     }
-
 
     /**
      * Get the cloud located on a specific tile.
@@ -248,7 +247,4 @@ class CloudHandler(
             Cloud.maxCloudId = currentMax
         }
     }
-
 }
-
-
