@@ -45,7 +45,7 @@ class FarmHandler(
             }
         }
 
-
+        resetHarvestEstimateOfPlantations(plantations, yearTick, currentTick)
         resetAllPlantables((plantations + fields).toMutableList())
         resetAllMachines(machines)
         val activeplanstolog = sowingPlans.filter { it.tick <= currentTick }.sortedBy { it.id }
@@ -87,8 +87,13 @@ class FarmHandler(
 
     }
 
-    private fun resetPlantations(plantations : MutableList<Plantable>, yearTick: Int) {
-        TODO()
+    private fun resetHarvestEstimateOfPlantations(plantations : MutableList<Plantable>, yearTick: Int, currentTick: Int) {
+        if (currentTick==0 || yearTick==21) {
+            for (plantation in plantations) {
+                val plant = plantation.plant as PlantationPlant
+                plant.harvestEstimate = plant.plantType.initialHarvestEstimate
+            }
+        }
     }
 
     private fun resetAllPlantables(plantables: MutableList<Plantable>) {
