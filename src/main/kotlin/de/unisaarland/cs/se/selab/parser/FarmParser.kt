@@ -116,8 +116,10 @@ class FarmParser {
             errors.add("Farm must have at least one farmstead")
         }
         for ((idx, farmsteadId) in farmsteads.withIndex()) {
-            checkTileType(tileMap, farmsteadId, TileType.FARMSTEAD,
-                "Farmstead ID $farmsteadId is not a FARMSTEAD tile", errors)
+            checkTileType(
+                tileMap, farmsteadId, TileType.FARMSTEAD,
+                "Farmstead ID $farmsteadId is not a FARMSTEAD tile", errors
+            )
             if (farmsteads.indexOf(farmsteadId) != idx) {
                 errors.add("Duplicate farmstead ID $farmsteadId")
             }
@@ -148,7 +150,10 @@ class FarmParser {
         }
     }
 
-    private fun parseMachines(machinesArray: JSONArray, farmsteads: List<Int>): Result<List<Machine>> {
+    private fun parseMachines(
+        machinesArray: JSONArray,
+        farmsteads: List<Int>
+    ): Result<List<Machine>> {
         val machines = mutableListOf<Machine>()
         for (i in 0 until machinesArray.length()) {
             val machineObj = machinesArray.getJSONObject(i)
@@ -165,7 +170,6 @@ class FarmParser {
         return Result.success(machines)
     }
 
-
     /**
      * Parses a single machine JSON object into a Machine instance.
      *
@@ -173,7 +177,10 @@ class FarmParser {
      * @param farmsteads The list of farmstead IDs to validate the machine's location.
      * @return A Result containing the Machine if successful, or a ParsingException if parsing fails.
      */
-    private fun parseMachine(machineObj: JSONObject, farmsteads : List<Int>): Result<Machine> {
+    private fun parseMachine(
+        machineObj: JSONObject,
+        farmsteads : List<Int>
+    ): Result<Machine> {
         val machineSchemaPath = "classpath://schema/machine.schema"
         val machineSchema: Schema = SchemaLoader.forURL(machineSchemaPath).load()
         val machineValidator: Validator = Validator.
@@ -202,10 +209,12 @@ class FarmParser {
         return Result.success(Machine(id, name, actions, duration, plants, location))
     }
 
-
-    private fun parseSowingPlans
-            (sowingPlansArray: JSONArray, tileMap: TileMap,
-             machines: List<Machine>, fields: List<Int>): Result<List<SowingPlan>> {
+    private fun parseSowingPlans(
+        sowingPlansArray: JSONArray,
+        tileMap: TileMap,
+        machines: List<Machine>,
+        fields: List<Int>
+    ): Result<List<SowingPlan>> {
         val sowingPlans = mutableListOf<SowingPlan>()
         for (i in 0 until sowingPlansArray.length()) {
             val sowingPlanObj = sowingPlansArray.getJSONObject(i)
@@ -231,9 +240,12 @@ class FarmParser {
      * @param farmFields The list of field IDs owned by the farm.
      * @return A Result containing the SowingPlan if successful, or a ParsingException if parsing fails.
      */
-    private fun parseSowingPlan
-                (spObj: JSONObject, tileMap: TileMap, machines: List<Machine>,
-                 farmFields: List<Int>): Result<SowingPlan> {
+    private fun parseSowingPlan(
+        spObj: JSONObject,
+        tileMap: TileMap,
+        machines: List<Machine>,
+        farmFields: List<Int>
+    ): Result<SowingPlan> {
         val sPSchemaPath = "classpath://schema/sowing-plan.schema"
         val sPValidation = validateJsonAgainstSchema(spObj, sPSchemaPath)
         if (sPValidation != null) {
@@ -259,7 +271,10 @@ class FarmParser {
         return Result.success(SowingPlan(id, tick, plant, filteredFields))
     }
 
-    private fun validateJsonAgainstSchema(json: Any, schemaPath: String): ValidationFailure? {
+    private fun validateJsonAgainstSchema(
+        json: Any,
+        schemaPath: String
+    ): ValidationFailure? {
         val schema = SchemaLoader.forURL(schemaPath).load()
         val jsonValue = JsonParser(json.toString()).parse()
         val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
