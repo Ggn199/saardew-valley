@@ -131,7 +131,6 @@ class CloudHandler(
         if (cloud.tileTraversalsLeft == 0) ret = false
         val tile = tilemap.idToTile[cloud.location] ?: return false
         if (tile.type == TileType.VILLAGE) ret = false  // Cloud get stuck here and destroyed in the end of the tick
-        if (!tile.airflow) ret = false
         if (tile.direction == null) ret = false
         if (tilemap.getTileIdInDirection(cloud.location, tile.direction!!) == null) ret = false
 

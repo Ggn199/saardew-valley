@@ -21,7 +21,6 @@ class CityExpansionIncident(
             coordinates = oldTile.coordinates,
             type = TileType.VILLAGE,
             ownerId = null,            // villages have no farm owner in this model
-            airflow = false,           // villages do not have airflow
             direction = null,          // no airflow direction
             shed = false               // no shed on a village tile
         )
