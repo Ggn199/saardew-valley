@@ -13,11 +13,33 @@ import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
+/**
+ * Controls the actions of a machine on the farm.
+ */
 class MachineController {
-
+    /**
+     * Runs the machine to perform actions on the given plantables.
+     *
+     * @param machine The machine to be run.
+     * @param tileMap The tile map of the farm.
+     * @param plantables The list of plantables to act upon.
+     * @param actiontype The type of action to perform (e.g., sowing, harvesting).
+     * @param plantType The type of plant involved in the action.
+     * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
+     * @param currentTick The current tick in the simulation.
+     * @param yearTick The current tick within the year.
+     * @param sowingPlanId The ID of the sowing plan, if applicable.
+     */
     fun runMachine(
-        machine: Machine, tileMap: TileMap, plantables: MutableList<Plantable>,
-        actiontype: ActionType, plantType: PlantType, farmsteadIds: List<Int>, currentTick: Int, yearTick: Int, sowingPlanId: Int?
+        machine: Machine,
+        tileMap: TileMap,
+        plantables: MutableList<Plantable>,
+        actiontype: ActionType,
+        plantType: PlantType,
+        farmsteadIds: List<Int>,
+        currentTick: Int,
+        yearTick: Int,
+        sowingPlanId: Int?
     ) {
         if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
             val plantablesVisited = mutableListOf<Int>()
@@ -37,17 +59,33 @@ class MachineController {
                     plantables.removeAt(0)
                 }
             }
-            returnToFarmstead(machine, farmsteadIds,plantablesVisited, tileMap, plantType)
+            returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
         } else {
             return
         }
     }
 
+    /**
+     * Moves the machine to the specified tile.
+     *
+     * @param machine The machine to be moved.
+     * @param tile The target tile to move the machine to. If null, the machine remains in its current location.
+     */
     fun moveMachineTo(machine: Machine, tile: Tile?) {
         machine.locatedTileId = tile?.id ?: machine.locatedTileId
     }
 
-
+    /**
+     * Performs the specified action with the machine on the given plantable.
+     *
+     * @param machine The machine performing the action.
+     * @param action The type of action to perform (e.g., sowing, harvesting).
+     * @param plantType The type of plant involved in the action.
+     * @param plantable The plantable on which the action is performed.
+     * @param currentTick The current tick in the simulation.
+     * @param yearTick The current tick within the year.
+     * @param sowingPlanId The ID of the sowing plan, if applicable.
+     */
     fun doAction(
         machine: Machine,
         action: ActionType,
@@ -55,7 +93,7 @@ class MachineController {
         plantable: Plantable,
         currentTick: Int,
         yearTick: Int,
-        sowingPlanId : Int?
+        sowingPlanId: Int?
     ) {
         Logger.logFarmAction(machine.id, action, plantable.id, machine.duration)
         when (action) {
@@ -66,6 +104,7 @@ class MachineController {
                 plant.harvestEstimate = plantType.initialHarvestEstimate
                 Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
             }
+
             ActionType.HARVESTING -> {
                 val amount = plantable.plant?.harvestEstimate ?: 0.0
                 val planttype = plantable.plant?.plantType
@@ -86,18 +125,22 @@ class MachineController {
                 }
                 Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)
             }
+
             ActionType.CUTTING -> {
                 val plant = plantable.plant as PlantationPlant
                 plant.alreadyCut = true
                 plant.cutAtTick = currentTick
             }
+
             ActionType.IRRIGATING -> {
                 plantable.moisture = plantable.moistureCapacity
             }
+
             ActionType.WEEDING -> {
                 val plant = plantable.plant as FieldPlant
                 plant.lastWeededAt = currentTick
             }
+
             ActionType.MOWING -> {
                 val plant = plantable.plant as PlantationPlant
                 plant.needToBeMowedAfter = 1
@@ -107,24 +150,47 @@ class MachineController {
         machine.used = true
     }
 
+    /**
+     * Checks if the machine is currently broken.
+     *
+     * @param machine The machine to check.
+     * @return true if the machine is broken, false otherwise.
+     */
     fun isBroken(machine: Machine): Boolean {
         return machine.brokenTicksLeft > 0
     }
 
+    /**
+     * Determines if the machine can continue its operation based on its condition and remaining time.
+     *
+     * @param machine The machine to check.
+     * @return true if the machine can continue, false otherwise.
+     */
     fun canContinue(machine: Machine): Boolean {
-        return !(isBroken(machine) || (Constants.DAYS_IN_TICK - machine.dayCounter) < machine.duration)
+        return !(isBroken(machine) || Constants.DAYS_IN_TICK - machine.dayCounter < machine.duration)
     }
 
+    /**
+     * Returns the machine to the farmstead after completing its actions.
+     *
+     * @param machine The machine to be returned.
+     * @param farmsteadIds The list of farmstead tile IDs for potential return locations.
+     * @param plantablesVisited The list of plantable tile IDs that the machine visited during its operation.
+     * @param tileMap The tile map of the farm.
+     * @param plantType The type of plant involved in the machine's actions.
+     */
     fun returnToFarmstead(
         machine: Machine,
         farmsteadIds: List<Int>,
         plantablesVisited: MutableList<Int>,
         tileMap: TileMap,
         plantType: PlantType
-    ){
+    ) {
         val targetId: Int? =
             if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
-                if (tileMap.getTileById(machine.homeFarmsteadTileId)?.shed ?: false){machine.homeFarmsteadTileId} else null
+                if (tileMap.getTileById(machine.homeFarmsteadTileId)?.shed ?: false) {
+                    machine.homeFarmsteadTileId
+                } else {null}
             } else {
                 farmsteadIds.sorted().firstOrNull {
                     tileMap.canReach(machine.locatedTileId, it, machine.isCarryingHarvest)
@@ -141,7 +207,7 @@ class MachineController {
                 .sumOf { p -> p.harvestedAmountInTick.values.sum() }
 
             Logger.logMachineHarvested(machine.id, sumOfHarvest.toInt(), plantType)
-        }else {
+        } else {
             machine.stuck = true
             Logger.logFarmMachineDidNotReturn(machine.id)
         }
