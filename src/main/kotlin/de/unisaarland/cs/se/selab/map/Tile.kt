@@ -1,5 +1,8 @@
 package de.unisaarland.cs.se.selab.map
 
+/**
+ * Tile represents a tile on the game map.
+ */
 open class Tile(
   val id: Int,
   val coordinates: Coordinate,

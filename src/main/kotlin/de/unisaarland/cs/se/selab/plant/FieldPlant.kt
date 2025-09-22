@@ -1,6 +1,8 @@
 package de.unisaarland.cs.se.selab.plant
 
-
+/**
+ * FieldPlant represents a plant that can be planted on a field.
+ */
 class FieldPlant(
     override val plantType: FieldPlantType,
     var lastWeededAt: Int? = null,

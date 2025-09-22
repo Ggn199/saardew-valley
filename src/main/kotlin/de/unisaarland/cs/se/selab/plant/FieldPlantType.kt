@@ -3,6 +3,13 @@ package de.unisaarland.cs.se.selab.plant
 import  de.unisaarland.cs.se.selab.Constants
 
 
+/**
+ * FieldPlantType represents the different types of plants that can be grown in fields.
+ *
+ * Each plant type has specific characteristics such as sowing window, weeding requirements,
+ * pollination periods, and penalties for various farming activities.
+ */
+
 enum class FieldPlantType(
    // override val harvestingWindow: List<Int>,
     val sowingWindow: List<Int>,
