@@ -221,7 +221,7 @@ object Logger {
     */
 
     fun logFarmAction(machineID : Int, action : ActionType, tileID : Int, duration : Int) {
-      log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Action: Machine" +
+      log(LogLevel.IMPORTANT,"[IMPORTANT] Farm Action: Machine " +
               "$machineID performs $action on tile $tileID for $duration days.")
     }
 

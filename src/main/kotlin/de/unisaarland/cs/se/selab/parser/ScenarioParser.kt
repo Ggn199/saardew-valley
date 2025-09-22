@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.parser.scenarioparser
+package de.unisaarland.cs.se.selab.parser
 
 import com.github.erosb.jsonsKema.SchemaLoader
 import com.github.erosb.jsonsKema.ValidatorConfig
@@ -18,8 +18,6 @@ import de.unisaarland.cs.se.selab.incidents.DroughtIncident
 import de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident
 import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
 import de.unisaarland.cs.se.selab.incidents.Incident
-import de.unisaarland.cs.se.selab.parser.ParsingException
-import de.unisaarland.cs.se.selab.parser.ValidationException
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.map.Tile
@@ -57,7 +55,7 @@ class ScenarioParser {
         if (cloudsResult.isFailure) return Result.failure(cloudsResult.exceptionOrNull()!!)
         val clouds = cloudsResult.getOrNull()!!
 
-        val cloudHandler = CloudHandler(tileMap, clouds)
+        val cloudHandler = CloudHandler(tileMap, clouds.toMutableList())
 
         val incidentsArray = scenarioJson.getJSONArray("incidents")
         val incidentsResult = parseIncidents(incidentsArray, tileMap, farms, cloudHandler)

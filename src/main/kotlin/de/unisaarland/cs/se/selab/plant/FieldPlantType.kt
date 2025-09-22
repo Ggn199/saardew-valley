@@ -2,7 +2,11 @@ package de.unisaarland.cs.se.selab.plant
 
 import  de.unisaarland.cs.se.selab.Constants
 
-
+/** Different types of plants that can be planted in fields.
+ *
+ * Each plant type has its own characteristics, such as sowing window, weeding ticks, pollination period,
+ * harvesting window, and penalties for various factors affecting the harvest.
+ */
 /**
  * FieldPlantType represents the different types of plants that can be grown in fields.
  *

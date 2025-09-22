@@ -4,6 +4,9 @@ import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 
+
+const val REDUCE_100 = 1000
+const val REDUCE_70 = 0
 /**
  * Handles all environment related tasks, such as sunlight and soil moisture.
  */
@@ -19,27 +22,25 @@ class EnvironmentHandler(tilemap : TileMap) {
         }
     }
 
-
     /** The tilemap representing the farm area. */
     fun reduceSoilMoisture() {
         var amountField = 0
         var amountPlantation = 0
-        for (tile in tileMap.idToTile.values) {
-            if (tile.type == TileType.FIELD || tile.type == TileType.PLANTATION) {
-                val reduction = if ((tile as Plantable).plant != null) 100 else 70
-                adjustMoistureBy(tile, -reduction)
-                if (tile.plant != null) {
-                    if (tile.moisture < tile.plant!!.plantType.minMoisture) {
-                        if (tile.type == TileType.FIELD) {
-                            amountField += 1
-                        } else {
-                            amountPlantation += 1
-                        }
-                    }
-                }
-                Logger.logInfoSoilMoisture(amountField, amountPlantation)
-            }
+
+        tileMap.idToTile.values.forEach { tile ->
+            val p = tile as? Plantable ?: return@forEach
+            if (p.type != TileType.FIELD && p.type != TileType.PLANTATION) return@forEach
+
+            val reduction = if (p.plant != null) REDUCE_100 else REDUCE_70
+            adjustMoistureBy(p, -reduction)
+
+            val belowMin = p.plant?.let { p.moisture < it.plantType.minMoisture } == true
+            if (!belowMin) return@forEach
+
+            if (p.type == TileType.FIELD) amountField++ else amountPlantation++
         }
+
+        Logger.logInfoSoilMoisture(amountField, amountPlantation)
     }
 
     /** The tilemap representing the farm area. */

@@ -50,6 +50,9 @@ class Simulation(
         // 1. set sunlights and reduce moisture phase
         environmentHandler.setSunlightForTick(currentTick)
         environmentHandler.reduceSoilMoisture()
+
+        // 1.5 Cloud Phase
+        cloudHandler.moveClouds()
         // 2. Farm Phase
         farmHandler.startFarmPhase(currentTick, yearTick)
 

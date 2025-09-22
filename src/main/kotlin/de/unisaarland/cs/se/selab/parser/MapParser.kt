@@ -27,8 +27,6 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
-import java.nio.file.Files
-import java.nio.file.Paths
 
 /**
  * Parser for the entire map, including all tiles.
@@ -41,9 +39,9 @@ class MapParser {
      * @return Result containing the TileMap, or an error if parsing fails
      */
     fun parseMap(jsonString: String): Result<TileMap> {
-        val mapSchemaPath = "src/main/resources/schema/map.schema"
-        val schemaContent = Files.readString(Paths.get(mapSchemaPath))
-        val mapSchema: Schema = SchemaLoader(schemaContent).load() // THIS LINE IS AN INFINITE LOOP
+        val mapSchemaPath = "classpath://schema/map.schema"
+
+        val mapSchema: Schema = SchemaLoader.forURL(mapSchemaPath).load() // THIS LINE IS AN INFINITE LOOP
 
         val mapJsonValue: JsonValue = JsonParser(jsonString).parse()
 
@@ -92,8 +90,8 @@ class MapParser {
      * @return Result containing the created Tile or Plantable, or an error if validation fails
      */
     private fun validateAndCreateTile(tileJson: JSONObject): Result<Tile> {
-        val tileSchemaPath = "src/main/resources/schema/tile.schema"
-        val tileSchema: Schema = SchemaLoader(tileSchemaPath).load()
+        val tileSchemaPath = "classpath://schema/tile.schema"
+        val tileSchema: Schema = SchemaLoader.forURL(tileSchemaPath).load()
 
         val tileJsonVal: JsonValue = JsonParser(tileJson.toString()).parse()
 

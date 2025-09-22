@@ -25,7 +25,7 @@ class MachineController {
             plantablesVisited.add(plantables.first().id)
             doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
             plantables.removeAt(0)
-            while (canContinue(machine)) {
+            while (canContinue(machine) && plantables.isNotEmpty()) {
                 val nextTile = tileMap.getNextTileInRange(
                     machine.locatedTileId,
                     plantables.mapNotNull { tileMap.getTileById(it.id) }
@@ -121,10 +121,10 @@ class MachineController {
         plantablesVisited: MutableList<Int>,
         tileMap: TileMap,
         plantType: PlantType
-    ) {
+    ){
         val targetId: Int? =
             if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
-                machine.homeFarmsteadTileId
+                if (tileMap.getTileById(machine.homeFarmsteadTileId)?.shed ?: false){machine.homeFarmsteadTileId} else null
             } else {
                 farmsteadIds.sorted().firstOrNull {
                     tileMap.canReach(machine.locatedTileId, it, machine.isCarryingHarvest)
@@ -141,9 +141,9 @@ class MachineController {
                 .sumOf { p -> p.harvestedAmountInTick.values.sum() }
 
             Logger.logMachineHarvested(machine.id, sumOfHarvest.toInt(), plantType)
-            return
+        }else {
+            machine.stuck = true
+            Logger.logFarmMachineDidNotReturn(machine.id)
         }
-
-        Logger.logFarmMachineDidNotReturn(machine.id)
     }
 }

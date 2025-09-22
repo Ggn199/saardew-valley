@@ -5,11 +5,17 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.map.Plantable
 
+/**
+ * Handles all cloud related operations
+ * @param tilemap the tilemap of the game
+ * @param clouds the list of clouds in the game
+ */
 class CloudHandler(
     private val tilemap: TileMap,
     private val clouds: MutableList<Cloud>
 ) {
 
+    /** Constants used in cloud operations */
     companion object {
         private const val MINIMUM_WATER_FOR_RAIN = 5000
         private const val SUNLIGHT_REDUCTION_ON_MOVE = 3
@@ -17,6 +23,9 @@ class CloudHandler(
         private const val MAX_TILE_TRAVERSALS = 10
     }
 
+    /**
+     * Moves clouds according to their rules, handles raining, merging, and destruction.
+     */
     fun moveClouds() {
         // tracking moving cloud
         var movingId: Int? = null
@@ -100,7 +109,7 @@ class CloudHandler(
             val plantableTile = oldTile as Plantable
             Logger.logCloudMoveSunlight(oldTile.id, plantableTile.sunlight!!)
             if (plantableTile.sunlight != null) {
-                plantableTile.sunlight = maxOf(plantableTile.sunlight!! - SUNLIGHT_REDUCTION_ON_MOVE,0)
+                plantableTile.sunlight = maxOf(plantableTile.sunlight!! - SUNLIGHT_REDUCTION_ON_MOVE, 0)
             }
         }
         //Find if there is a cloud on the target tile
@@ -138,7 +147,7 @@ class CloudHandler(
         return null
     }
 
-    private fun mergeClouds(cloud1: Cloud, cloud2: Cloud){
+    private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
         val newDuration = minOf(cloud1.duration, cloud2.duration)
         val newLocation = cloud1.location
@@ -214,26 +223,45 @@ class CloudHandler(
         return tile?.type == TileType.VILLAGE
     }
 
+    /* Cloud is destroyed if it has no water left */
     private fun canDestroyCloudRain(cloud: Cloud): Boolean {
         return cloud.amount == 0
     }
 
+    /* Cloud is destroyed if its duration has expired */
     private fun canDestroyCloudDuration(cloud: Cloud): Boolean {
         return cloud.duration == 0
     }
 
+    /**
+     * Get the cloud located on a specific tile.
+     * @param tileId The ID of the tile to check for a cloud.
+     * @return The cloud on the specified tile, or null if no cloud is present.
+     */
     fun getCloudOnTile(tileId: Int): Cloud? {
         return clouds.firstOrNull { it.location == tileId }
     }
 
+    /**
+     * Adds a new cloud to the cloud handler.
+     * @param cloud The cloud to be added.
+     */
     fun addCloud(cloud: Cloud) {
         clouds.add(cloud)
     }
 
+    /**
+     * Removes a cloud from the cloud handler.
+     * @param cloud The cloud to be removed.
+     */
     fun removeCloud(cloud: Cloud) {
         clouds.remove(cloud)
     }
 
+    /**
+     * Synchronizes the maximum cloud ID with the current clouds in the handler.
+     * This ensures that new clouds receive unique IDs.
+     */
     fun syncMaxCloudId() {
         val currentMax = clouds.maxOfOrNull { it.id } ?: 0
         if (currentMax > Cloud.maxCloudId) {

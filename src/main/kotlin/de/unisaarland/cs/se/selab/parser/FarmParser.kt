@@ -123,7 +123,7 @@ class FarmParser {
         }
         val sowingPlans = sowingPlansResult.getOrNull()!!
 
-        return Result.success(Farm(id, name, farmsteads, fields, plantations, machines, sowingPlans))
+        return Result.success(Farm(id, name, farmsteads, fields, plantations, machines.toMutableList(), sowingPlans))
     }
 
     private fun parseMachines(machinesArray: JSONArray, farmsteads: List<Int>): Result<List<Machine>> {

@@ -1,7 +1,10 @@
 package de.unisaarland.cs.se.selab.plant
 
 /**
- * FieldPlant represents a plant that can be planted on a field.
+ * A field plant that can be planted on fields.
+ * @param plantType the type of the field plant
+ * @param lastWeededAt the tick when the field was last weeded, null if never weeded
+ * @param sowedAtTick the tick when the field was sowed
  */
 class FieldPlant(
     override val plantType: FieldPlantType,

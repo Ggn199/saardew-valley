@@ -6,19 +6,22 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.CloudHandler
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.Logger
-import de.unisaarland.cs.se.selab.parser.scenarioparser.ScenarioParser
 
 /** A parser to parse the JSON files and create the simulation objects */
 class Parser {
     /**
      * Parses the given JSON files and creates the simulation objects.
      *
-     * @param mapJsonFile The path to the map JSON file.
-     * @param farmJsonFile The path to the farm JSON file.
-     * @param scenarioJsonFile The path to the scenario JSON file.
+     * @param mapJsonFilePath The path to the map JSON file.
+     * @param farmJsonFilePath The path to the farm JSON file.
+     * @param scenarioJsonFilePath The path to the scenario JSON file.
      */
-    fun parse(mapJsonFile: String, farmJsonFile: String, scenarioJsonFile: String)
+    fun parse(mapJsonFilePath: String, farmJsonFilePath: String, scenarioJsonFilePath: String)
             : Result<Pair<SimulationData, CloudHandler>> {
+        val mapJsonFile = java.io.File(mapJsonFilePath).readText()
+        val farmJsonFile = java.io.File(farmJsonFilePath).readText()
+        val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
+
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(mapJsonFile)
@@ -71,51 +74,4 @@ class Parser {
         val scenarioParser = ScenarioParser()
         return scenarioParser.parseScenario(scenarioJsonFile, tileMap, farms)
     }
-
-    /** Cross Validation functions **/
-    fun crossValidationOnTiles(tileMap: TileMap): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationOnFarms(tileMap: TileMap, farms: List<Farm>): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationAdjacentTilesCategory(tileMap: TileMap): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationOnFarmsAndTiles(tileMap: TileMap, farms: List<Farm>): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationBrokenMachineExistInFarms(farms: List<Farm>, incidents: List<Incident>): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidateFarmsAndTheirSowingPlans(): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationIncidents(incidents: List<Incident>): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidationIncidentsAndMap(incidents: List<Incident>, tileMap: TileMap): Boolean {
-        TODO()
-        return true
-    }
-
-    fun crossValidateIncidentsAndSowingPlans(incidents: List<Incident>, farms: List<Farm>): Boolean {
-        TODO()
-        return true
-    }
-
 }

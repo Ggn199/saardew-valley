@@ -13,7 +13,8 @@ data class Machine(
     var used: Boolean = false,
     var dayCounter: Int = 0,
     var brokenTicksLeft: Int = 0,
-    var isCarryingHarvest: Boolean = false
+    var isCarryingHarvest: Boolean = false,
+    var stuck : Boolean = false
 ) {
     fun isAvailable(): Boolean {
         return !used && brokenTicksLeft == 0
