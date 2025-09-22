@@ -49,6 +49,21 @@ object Constants {
     const val DECEMBER_FIRST_HALF = 23
     const val DECEMBER_SECOND_HALF = 24
 
+    // Sunlight values (average hours per tick)
+    const val SUNLIGHT_JANUARY = 98
+    const val SUNLIGHT_FEBRUARY = 112
+    const val SUNLIGHT_MARCH = 126
+    const val SUNLIGHT_APRIL = 140
+    const val SUNLIGHT_MAY = 168
+    const val SUNLIGHT_JUNE = 168
+    const val SUNLIGHT_JULY = 168
+    const val SUNLIGHT_AUGUST = 154
+    const val SUNLIGHT_SEPTEMBER = 126
+    const val SUNLIGHT_OCTOBER = 112
+    const val SUNLIGHT_NOVEMBER = 98
+    const val SUNLIGHT_DECEMBER = 84
+
+
     const val DEFAULT_WEEDING_PENALTY = 0.9
     const val DEFAULT_LATE_SOWING_PENALTY = 0.8
 
@@ -81,7 +96,7 @@ object Constants {
     const val POTATO_MAX_SUNLIGHT = 130
     const val POTATO_INITIAL_ESTIMATE = 1_000_000.toDouble()
     val POTATO_HARVEST_PENALTIES = emptyList<Double>() // harvest lost after frost
-    const val POTATO_ANIMAL_PENALTY = 0.15
+    const val POTATO_ANIMAL_PENALTY = 0.5
 
     // WHEAT
     val WHEAT_HARVESTING_WINDOW = listOf(JUNE_FIRST_HALF, JULY_FIRST_HALF)
@@ -95,7 +110,7 @@ object Constants {
     val WHEAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     ) // -20% each tick, then 0
-    const val WHEAT_ANIMAL_PENALTY = 0.2
+    const val WHEAT_ANIMAL_PENALTY = 0.5
 
 // OAT
 
@@ -111,7 +126,7 @@ object Constants {
     val OAT_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_20_PERCENT,PENALTY_MINUS_20_PERCENT,PENALTY_FULL_LOSS
     )  // same as wheat
-    const val OAT_ANIMAL_PENALTY = 0.18
+    const val OAT_ANIMAL_PENALTY = 0.5
 
     // PUMPKIN
     val PUMPKIN_HARVESTING_WINDOW = listOf(SEPTEMBER_FIRST_HALF, OCTOBER_SECOND_HALF)
@@ -123,7 +138,7 @@ object Constants {
     const val PUMPKIN_MAX_SUNLIGHT = 120
     const val PUMPKIN_INITIAL_ESTIMATE = 500_000.toDouble()
     val PUMPKIN_HARVEST_PENALTIES = emptyList<Double>() // frost kills
-    const val PUMPKIN_ANIMAL_PENALTY = 0.25
+    const val PUMPKIN_ANIMAL_PENALTY = 0.5
 
 
 
@@ -146,7 +161,7 @@ object Constants {
     const val APPLE_MAX_SUNLIGHT = 50
     const val APPLE_INITIAL_ESTIMATE = 1_700_000.toDouble()
     val APPLE_HARVEST_PENALTIES = listOf(PENALTY_HALF_YIELD, PENALTY_FULL_LOSS) // half yield, then loss
-    const val APPLE_ANIMAL_PENALTY = 0.2
+    const val APPLE_ANIMAL_PENALTY = 0.9
 
     // ALMOND
     val ALMOND_HARVESTING_WINDOW = listOf(
@@ -168,7 +183,7 @@ object Constants {
     const val  ALMOND_MAX_SUNLIGHT = 130
     const val ALMOND_INITIAL_ESTIMATE = 800_000.toDouble()
     val ALMOND_HARVEST_PENALTIES = listOf(PENALTY_MINUS_10_PERCENT, PENALTY_FULL_LOSS) // -10%, then loss
-    const val ALMOND_ANIMAL_PENALTY = 0.15
+    const val ALMOND_ANIMAL_PENALTY = 0.9
 
     // CHERRY
     val CHERRY_HARVESTING_WINDOW = listOf(JULY_FIRST_HALF, JULY_SECOND_HALF) // July
@@ -186,7 +201,7 @@ object Constants {
     const val CHERRY_MAX_SUNLIGHT = 120
     const val CHERRY_INITIAL_ESTIMATE = 1_200_000.toDouble()
     val CHERRY_HARVEST_PENALTIES = listOf( PENALTY_MINUS_70_PERCENT, PENALTY_FULL_LOSS) // -70%, then loss
-    const val CHERRY_ANIMAL_PENALTY = 0.18
+    const val CHERRY_ANIMAL_PENALTY = 0.9
 
     // GRAPE
     val GRAPE_HARVESTING_WINDOW = listOf(
@@ -201,7 +216,7 @@ object Constants {
     val GRAPE_HARVEST_PENALTIES = listOf(
         PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_MINUS_5_PERCENT,PENALTY_FULL_LOSS
     ) // -5% per tick, up to 3 ticks
-    const val GRAPE_ANIMAL_PENALTY = 0.2
+    const val GRAPE_ANIMAL_PENALTY = 0.5
 
     //Number constants
     const val DAYS_IN_TICK = 14
