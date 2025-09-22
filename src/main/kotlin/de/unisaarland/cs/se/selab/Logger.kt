@@ -1,8 +1,8 @@
 package de.unisaarland.cs.se.selab
 
+import de.unisaarland.cs.se.selab.plant.PlantType
 import java.io.File
 import java.io.PrintWriter
-import de.unisaarland.cs.se.selab.plant.PlantType
 
 /**
  * Logger for the simulation.
@@ -20,7 +20,12 @@ object Logger {
      */
     fun configure(level: LogLevel, out: String) {
         // close old writer if it was a file
-        if (!isStdout) runCatching { writer.flush(); writer.close() }
+        if (!isStdout) {
+            runCatching {
+                writer.flush()
+                writer.close()
+            }
+        }
 
         logLevel = level
         isStdout = out == "stdout"
@@ -40,7 +45,12 @@ object Logger {
      * Closes the writer if it is not stdout.
      */
     fun close() {
-        if (!isStdout) runCatching { writer.flush(); writer.close() }
+        if (!isStdout) {
+            runCatching {
+                writer.flush()
+                writer.close()
+            }
+        }
     }
 
     /**
@@ -50,8 +60,6 @@ object Logger {
      */
     fun logParsedAndValidated(filename: String) {
         log(LogLevel.INFO, "[INFO] Initialization Info: $filename successfully parsed and validated.")
-
-
     }
 
     /**
@@ -104,8 +112,9 @@ object Logger {
 
     fun logInfoSoilMoisture(amountField: Int, amountPlantation: Int) {
         log(
-            LogLevel.INFO, "[INFO] Soil Moisture: The soil moisture is below threshold" +
-                    " in $amountField FIELD and $amountPlantation PLANTATION tiles."
+            LogLevel.INFO,
+            "[INFO] Soil Moisture: The soil moisture is below threshold" +
+                " in $amountField FIELD and $amountPlantation PLANTATION tiles."
         )
     }
 
@@ -132,8 +141,9 @@ object Logger {
 
     fun logCloudMoved(cloudID: Int, amountFluid: Int, startTileID: Int, endTileID: Int) {
         log(
-            LogLevel.INFO, "[INFO] Cloud Movement: Cloud $cloudID with $amountFluid" +
-                    " L water moved from tile $startTileID to tile $endTileID."
+            LogLevel.INFO,
+            "[INFO] Cloud Movement: Cloud $cloudID with $amountFluid" +
+                " L water moved from tile $startTileID to tile $endTileID."
         )
     }
 
@@ -161,9 +171,10 @@ object Logger {
 
     fun logCloudUnion(pair: Pair<Int, Int>, newCloudID: Int, newAmount: Int, newDuration: Int, tileID: Int) {
         log(
-            LogLevel.IMPORTANT, "[IMPORTANT] Cloud Union: Clouds ${pair.first} and" +
-                    " ${pair.second} united to cloud $newCloudID with" +
-                    " $newAmount L water and duration $newDuration on tile $tileID."
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Cloud Union: Clouds ${pair.first} and" +
+                " ${pair.second} united to cloud $newCloudID with" +
+                " $newAmount L water and duration $newDuration on tile $tileID."
         )
     }
 
@@ -200,8 +211,9 @@ object Logger {
 
     fun logCloudPosition(cloudID: Int, tileID: Int, amountSunlight: Int) {
         log(
-            LogLevel.DEBUG, "[DEBUG] Cloud Position: Cloud $cloudID is on tile $tileID," +
-                    " where the amount of sunlight is $amountSunlight."
+            LogLevel.DEBUG,
+            "[DEBUG] Cloud Position: Cloud $cloudID is on tile $tileID," +
+                " where the amount of sunlight is $amountSunlight."
         )
     }
 
@@ -224,8 +236,9 @@ object Logger {
 
     fun logFarmSowingPlans(farmID: Int, sowingPlanIDs: List<Int>) {
         log(
-            LogLevel.DEBUG, "[DEBUG] Farm: Farm $farmID has the" +
-                    " following active sowing plans it intends to pursue in this tick: $sowingPlanIDs."
+            LogLevel.DEBUG,
+            "[DEBUG] Farm: Farm $farmID has the" +
+                " following active sowing plans it intends to pursue in this tick: $sowingPlanIDs."
         )
     }
 
@@ -239,8 +252,9 @@ object Logger {
 
     fun logFarmAction(machineID: Int, action: ActionType, tileID: Int, duration: Int) {
         log(
-            LogLevel.IMPORTANT, "[IMPORTANT] Farm Action: Machine " +
-                    "$machineID performs $action on tile $tileID for $duration days."
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Farm Action: Machine " +
+                "$machineID performs $action on tile $tileID for $duration days."
         )
     }
 
@@ -252,8 +266,9 @@ object Logger {
 
     fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int?) {
         log(
-            LogLevel.IMPORTANT, "[IMPORTANT] Farm Sowing: Machine $machineID has " +
-                    "sowed $type according to sowing plan $sowingPlanID."
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Farm Sowing: Machine $machineID has " +
+                "sowed $type according to sowing plan $sowingPlanID."
         )
     }
 
@@ -330,8 +345,9 @@ object Logger {
 
     fun logIncident(incidentID: Int, incidentType: String, tileIDs: List<Int>) {
         log(
-            LogLevel.IMPORTANT, "[IMPORTANT] Incident: Incident $incidentID of type" +
-                    " $incidentType happened and affected tiles $tileIDs."
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Incident: Incident $incidentID of type" +
+                " $incidentType happened and affected tiles $tileIDs."
         )
     }
 
@@ -398,9 +414,9 @@ object Logger {
 
     fun logStatisticsTotalHarvestEstimateInMap(amount: Int) {
         log(
-            LogLevel.IMPORTANT, "[IMPORTANT] Simulation Statistics: Total harvest estimate" +
-                    " still in fields and plantations: $amount g."
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Simulation Statistics: Total harvest estimate" +
+                " still in fields and plantations: $amount g."
         )
     }
-
 }

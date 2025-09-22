@@ -1,9 +1,9 @@
 package de.unisaarland.cs.se.selab.incidents
 
-import de.unisaarland.cs.se.selab.CloudHandler
-import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.Cloud
+import de.unisaarland.cs.se.selab.CloudHandler
+import de.unisaarland.cs.se.selab.Logger
+import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 
 /** An incident representing the cloud creation */
@@ -19,9 +19,9 @@ class CloudCreationIncident(
     /** Data class to log cloud unions */
     private
     data class UnionLog(
-        val fromId: Int,           // existing cloud on the tile
-        val movingId: Int,         // the would-be ID for the created cloud this tick
-        val newId: Int,            // the merged cloud's new ID
+        val fromId: Int, // existing cloud on the tile
+        val movingId: Int, // the would-be ID for the created cloud this tick
+        val newId: Int, // the merged cloud's new ID
         val amount: Int,
         val duration: Int,
         val tileId: Int
@@ -31,8 +31,6 @@ class CloudCreationIncident(
     override fun execute(map: TileMap) {
         val sortedTiles = tileIdsInRadius.sorted()
         val affected = mutableListOf<Int>()
-
-
         val unionsToLog = mutableListOf<UnionLog>()
         for (tileId in sortedTiles) {
             val tile = map.getTileById(tileId) ?: continue

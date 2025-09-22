@@ -1,15 +1,14 @@
 package de.unisaarland.cs.se.selab.map
 
-import de.unisaarland.cs.se.selab.plant.PlantType
-import de.unisaarland.cs.se.selab.plant.FieldPlantType
-import de.unisaarland.cs.se.selab.plant.FieldPlant
-import de.unisaarland.cs.se.selab.plant.Plant
 import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.Constants
+import de.unisaarland.cs.se.selab.plant.FieldPlant
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.Plant
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.collections.MutableMap
-import de.unisaarland.cs.se.selab.Constants
-
 
 /**
  * Represents a plantable tile on the map.
@@ -52,7 +51,7 @@ class Plantable(
      * @param type plant type for which harvested amount is added
      * @param delta amount to add to harvested amount
      */
-    fun addHarvest(harvestedAmountMap : MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
+    fun addHarvest(harvestedAmountMap: MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
         harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0.0) + delta
     }
 
@@ -122,7 +121,6 @@ class Plantable(
 
         if (dueWeeding) actionsNeeded.add(ActionType.WEEDING)
     }
-
 
     private fun addFieldHarvestIfDue(
         actionsNeeded: MutableList<ActionType>,
@@ -214,7 +212,6 @@ class Plantable(
         }
     }
 
-
     // helper functions for late actions
 
     /**
@@ -223,7 +220,7 @@ class Plantable(
      * @param currentWindow the original harvesting window to be extended
      * @return a new list representing the extended harvesting window
      */
-    fun extendWithLateWindowWithThreeTicks(currentWindow : List<Int>): List<Int> {
+    fun extendWithLateWindowWithThreeTicks(currentWindow: List<Int>): List<Int> {
         val extendedWindow = currentWindow.toMutableList()
         val lastTick = currentWindow.maxOrNull()
         if (lastTick != null) {
@@ -252,13 +249,14 @@ class Plantable(
         }
         return extendedWindow
     }
+
     /**
      * Extends the given harvesting window with three additional ticks based on specific rules.
      *
      * @param currentWindow the original harvesting window to be extended
      * @return a new list representing the extended harvesting window
      */
-    fun extendWithLateWindowWithOneTick(currentWindow : List<Int>): List<Int> {
+    fun extendWithLateWindowWithOneTick(currentWindow: List<Int>): List<Int> {
         val extendedWindow = currentWindow.toMutableList()
         val lastTick = currentWindow.maxOrNull()
         if (lastTick != null) {
@@ -280,7 +278,7 @@ class Plantable(
      * @param currentWindow the original harvesting window to be extended
      * @return a new list representing the extended harvesting window
      */
-    fun extendWithLateWindowWithTwoTicks(currentWindow : List<Int>): List<Int> {
+    fun extendWithLateWindowWithTwoTicks(currentWindow: List<Int>): List<Int> {
         val extendedWindow = currentWindow.toMutableList()
         val lastTick = currentWindow.maxOrNull()
         if (lastTick != null) {

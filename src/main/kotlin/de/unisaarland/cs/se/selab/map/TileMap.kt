@@ -1,7 +1,5 @@
 package de.unisaarland.cs.se.selab.map
 
-
-
 /**
  * Represents a  map composed of tiles.
  * Provides functionality for tile navigation, adjacency checks, and path finding.
@@ -40,7 +38,7 @@ class TileMap(
         val toVisit = ArrayDeque<Int>()
         val visited = mutableSetOf<Int>()
 
-        //Start search from the starting tile
+        // Start search from the starting tile
         toVisit.add(startingTileId)
         visited.add(startingTileId)
 
@@ -50,13 +48,13 @@ class TileMap(
             if (currentTileId == targetTileId) {
                 return true
             }
-            val currentTile = idToTile[currentTileId] ?: continue  // Skip if tile not found
+            val currentTile = idToTile[currentTileId] ?: continue // Skip if tile not found
             val adjacentTiles = getAdjacentTiles(currentTile)
 
             for (adjTile in adjacentTiles) {
-                if (!visited.contains(adjTile.id)
-                    && machineFarmId != null
-                    && isValidStep(adjTile, machineFarmId, withHarvest)
+                if (!visited.contains(adjTile.id) &&
+                    machineFarmId != null &&
+                    isValidStep(adjTile, machineFarmId, withHarvest)
                 ) {
                     visited.add(adjTile.id)
                     toVisit.add(adjTile.id)
@@ -73,7 +71,6 @@ class TileMap(
      * @param withHarvest Whether the machine is in harvest mode
      */
     fun isValidStep(tile: Tile, machineFarmId: Int, withHarvest: Boolean): Boolean {
-
         return when (tile.type) {
             TileType.FOREST -> false
             TileType.ROAD -> true
@@ -162,8 +159,8 @@ class TileMap(
         // Handle different logics for square tile and octagonal tile
         val tile: Tile = idToTile[tileId] ?: return null
 
-        //Square tile has odd coordinates
-        //Octagonal tile has even coordinates
+        // Square tile has odd coordinates
+        // Octagonal tile has even coordinates
         if (tile.coordinates.x % 2 != 0 && tile.coordinates.y % 2 != 0) {
             return getTileIdInDirectionSquare(tileId, direction)
         }
@@ -256,16 +253,16 @@ class TileMap(
      * @return List of tile IDs within the radius
      */
     fun getTileIdsInRadius(tileId: Int, radius: Int): List<Int> {
-        //Radius 0: Just the central tile itself.
-        //Radius 1: The central tile plus all tiles directly adjoining it.
-        //Radius 2: All the tiles from Radius 1 plus all tiles directly adjoining the Radius 1 tiles
-        //(that haven't already been included).
-        //...
+        // Radius 0: Just the central tile itself.
+        // Radius 1: The central tile plus all tiles directly adjoining it.
+        // Radius 2: All the tiles from Radius 1 plus all tiles directly adjoining the Radius 1 tiles
+        // (that haven't already been included).
+        // ...
         val toVisit = ArrayDeque<Pair<Int, Int>>() // Pair of (tileId, currentRadius)
         val visited = mutableSetOf<Int>()
         val result = mutableListOf<Int>()
 
-        //Start with the center tile
+        // Start with the center tile
         toVisit.add(Pair(tileId, 0))
         visited.add(tileId)
         result.add(tileId)
