@@ -134,8 +134,8 @@ class ScenarioParser {
         val type = obj.getString("type")
         val tick = obj.getInt("tick")
         val (location, radius) = if (type != "AnimalAttack")
-            {Pair(getLocationJson(obj), obj.getInt("radius")) }
-            else {Pair(-1, -1)}
+        {Pair(getLocationJson(obj), obj.getInt("radius")) }
+        else {Pair(-1, -1)}
         val tileTypeMap = if (type != "BrokenMachine") {
             if (tileMap.getTileById(location) == null) {
                 return Result.failure(ParsingException("Incident id: $id has invalid location $location"))
@@ -252,9 +252,9 @@ class ScenarioParser {
     }
 
     private fun getLocationJson(obj: JSONObject): Int {
-            return obj.getInt("location")
+        return obj.getInt("location")
     }
     private fun getDurationJson(obj: JSONObject): Int {
-            return obj.getInt("duration")
+        return obj.getInt("duration")
     }
 }
