@@ -50,10 +50,14 @@ class FarmParser {
             }
             val farmResult = parseFarm(farmObj, tileMap)
             if (farmResult.isFailure) {
-                return Result.failure(farmResult.exceptionOrNull()!!)
+                return Result.failure(farmResult.exceptionOrNull() ?: ParsingException(Constants.UNKNOWN_PARSING_ERROR))
             }
             val farm = farmResult.getOrNull()
-            if (farm != null) { farms.add(farm) }
+            if (farm != null) {
+                farms.add(farm)
+            } else {
+                return Result.failure(ParsingException(Constants.UNKNOWN_PARSING_ERROR))
+            }
         }
         return Result.success(farms)
     }
@@ -100,7 +104,7 @@ class FarmParser {
         val machinesArray = farmObj.getJSONArray("machines")
         val machinesResult = parseMachines(machinesArray, farmsteads)
         if (machinesResult.isFailure) {
-            return Result.failure(machinesResult.exceptionOrNull()!!)
+            return Result.failure(machinesResult.exceptionOrNull() ?: ParsingException("Unknown parsing error"))
         }
         val machines = machinesResult.getOrNull()!!
 

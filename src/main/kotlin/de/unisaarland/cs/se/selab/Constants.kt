@@ -256,6 +256,7 @@ object Constants {
     // String constants
     const val ID = "id"
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
+    const val UNKNOWN_PARSING_ERROR = "Unknown parsing error"
 
     // helpers for penalty
     const val SUNLIGHT_PENALTY_HELPER = 25

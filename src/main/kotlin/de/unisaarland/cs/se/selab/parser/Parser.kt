@@ -30,17 +30,17 @@ class Parser {
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(mapJsonFile)
+            Logger.logInvalidFile(File(mapJsonFilePath).name)
             return Result.failure(e)
         }
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(farmJsonFile)
+            Logger.logInvalidFile(File(farmJsonFilePath).name)
             return Result.failure(e)
         }
 
         val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
-            Logger.logInvalidFile(scenarioJsonFile)
+            Logger.logInvalidFile(File(scenarioJsonFilePath).name)
             return Result.failure(e)
         }
 
@@ -49,9 +49,9 @@ class Parser {
             return Result.failure(e)
         }
 
-        Logger.logParsedAndValidated(mapJsonFile)
-        Logger.logParsedAndValidated(farmJsonFile)
-        Logger.logParsedAndValidated(scenarioJsonFile)
+        Logger.logParsedAndValidated(java.io.File(mapJsonFilePath).name)
+        Logger.logParsedAndValidated(java.io.File(farmJsonFilePath).name)
+        Logger.logParsedAndValidated(java.io.File(scenarioJsonFilePath).name)
 
         val simData = SimulationData(tileMap, farms, incidents, chandler)
 

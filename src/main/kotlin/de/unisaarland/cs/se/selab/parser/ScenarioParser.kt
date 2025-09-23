@@ -69,7 +69,7 @@ class ScenarioParser {
         val clouds = mutableListOf<Cloud>()
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
-            val cloudId = obj.getInt("cloudId")
+            val cloudId = obj.getInt("id")
             if (clouds.any { it.id == cloudId }) {
                 return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
             }
@@ -78,16 +78,15 @@ class ScenarioParser {
                 return Result.failure(ParsingException(cloudValidation.message))
             }
 
-            val id = obj.getInt("id")
             val location = getLocationJson(obj)
             val amount = obj.getInt("amount")
             val duration = getDurationJson(obj)
-            if (id > Cloud.maxCloudId) Cloud.maxCloudId = id
+            if (cloudId > Cloud.maxCloudId) Cloud.maxCloudId = cloudId
             val tile = tileMap.getTileById(location)
             if (tile == null || tile.type == TileType.VILLAGE) {
                 return Result.failure(ParsingException("Invalid cloud location $location"))
             }
-            clouds.add(Cloud(id, location, amount, duration))
+            clouds.add(Cloud(cloudId, location, amount, duration))
         }
         return Result.success(clouds)
     }
@@ -131,16 +130,22 @@ class ScenarioParser {
         ids.add(id)
         val type = obj.getString("type")
         val tick = obj.getInt("tick")
+
         val (location, radius) =
-            if (type != "AnimalAttack") {
-                Pair(getLocationJson(obj), obj.getInt("radius"))
+            if (type != "BrokenMachine") {
+                val loc = getLocationJson(obj)
+                if (tileMap.getTileById(getLocationJson(obj)) == null) {
+                    return Result.failure(ParsingException("Incident id: $id has invalid location $loc"))
+                } else if (type != "CityExpansion") {
+                    Pair(getLocationJson(obj), obj.getInt("radius"))
+                } else {
+                    Pair(loc, -1)
+                }
             } else {
                 Pair(-1, -1)
             }
-        val tileTypeMap = if (type != "BrokenMachine") {
-            if (tileMap.getTileById(location) == null) {
-                return Result.failure(ParsingException("Incident id: $id has invalid location $location"))
-            }
+
+        val tileTypeMap = if (location != -1) {
             val tileIdsInRadius = tileMap.getTileIdsInRadius(location, radius)
             tileMap.idToTile.filterKeys { it in tileIdsInRadius }.mapValues { it.value.type }
         } else {
