@@ -94,7 +94,7 @@ object Constants {
         OCTOBER_SECOND_HALF
     )
     val POTATO_SOWING_WINDOW = listOf(APRIL_FIRST_HALF, APRIL_SECOND_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF)
-    val POTATO_WEEDING_TICKS = listOf<Int>() // handled by step
+    val POTATO_WEEDING_TICKS = emptyList<Int>() // handled by step
     const val POTATO_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
     val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING) // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
@@ -129,7 +129,7 @@ object Constants {
         THREE_TICKS_AFTER_SOWING
     ) // first 3 ticks after sowing
     val OAT_WEEDING_STEP = null
-    val OAT_POLLINATION = listOf<Int>() // self-pollinates
+    val OAT_POLLINATION = emptyList<Int>() // self-pollinates
     const val OAT_MIN_MOISTURE = 300
     const val OAT_MAX_SUNLIGHT = 90
     const val OAT_INITIAL_ESTIMATE = 1_200_000.toDouble()
@@ -143,7 +143,7 @@ object Constants {
     // PUMPKIN
     val PUMPKIN_HARVESTING_WINDOW = listOf(SEPTEMBER_FIRST_HALF, OCTOBER_SECOND_HALF)
     val PUMPKIN_SOWING_WINDOW = listOf(MAY_FIRST_HALF, JUNE_SECOND_HALF)
-    val PUMPKIN_WEEDING_TICKS = listOf<Int>() // handled by step
+    val PUMPKIN_WEEDING_TICKS = emptyList<Int>() // handled by step
     const val PUMPKIN_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
     val PUMPKIN_POLLINATION = listOf(TWO_TICKS_AFTER_SOWING) // 2 ticks after sowing
     const val PUMPKIN_MIN_MOISTURE = 600

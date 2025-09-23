@@ -40,8 +40,8 @@ class Plantable(
     var moisture: Int = moistureCapacity
     var fallowForTicks: Int? = null
     var operatedOnCurrentTick: Boolean = false
-    var harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf()
-    var harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf()
+    val harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf()
+    val harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf()
     var harvestedAtYearTick: Int? = null
 
     /**
@@ -93,8 +93,8 @@ class Plantable(
     /* ========== small helpers to reduce per-function complexity ========== */
 
     private fun addIrrigatingIfNeeded(actionsNeeded: MutableList<ActionType>) {
-        // (keeps your original semantics with !!)
-        if (plant != null && moisture < plant!!.plantType.minMoisture) {
+        val currentPlant = plant ?: return
+        if (moisture < currentPlant.plantType.minMoisture) {
             actionsNeeded.add(ActionType.IRRIGATING)
         }
     }
@@ -128,7 +128,7 @@ class Plantable(
     ) {
         if (state != PlantableState.GROWING) return
 
-        when (val plantType = plant?.plantType as FieldPlantType) {
+        when (val plantType = (plant?.plantType ?: error("null assertion message 6")) as FieldPlantType) {
             FieldPlantType.POTATO -> {
                 if (yearTick in plant!!.plantType.harvestingWindow) {
                     actionsNeeded.add(ActionType.HARVESTING)
@@ -159,7 +159,9 @@ class Plantable(
 
         val fieldPlantType = plant!!.plantType as FieldPlantType
         val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
-        if (yearTick in sowingWindowWithLateSowing && (plant as FieldPlant).sowedAtTick != currentTick) {
+        if (yearTick in sowingWindowWithLateSowing &&
+            ((plant ?: error("null assertion message 5")) as FieldPlant).sowedAtTick != currentTick
+        ) {
             actionsNeeded.add(ActionType.SOWING)
         }
     }
@@ -172,7 +174,7 @@ class Plantable(
     ) {
         if (state != PlantableState.GROWING) return
 
-        val pl = plant as PlantationPlant
+        val pl = (plant ?: error("null assertion message 4")) as PlantationPlant
         val pt = pl.plantType
         if (yearTick in pt.mowingTicks && pl.needToBeMowedAfter == 0) {
             actionsNeeded.add(ActionType.MOWING)
@@ -187,7 +189,9 @@ class Plantable(
         if (state != PlantableState.GROWING) return
 
         val plantationPlantType = plant!!.plantType as PlantationPlantType
-        if (yearTick in plantationPlantType.cuttingWindow && (plant as PlantationPlant).cutAtTick != currentTick) {
+        if (yearTick in plantationPlantType.cuttingWindow &&
+            ((plant ?: error("null assertion message 2")) as PlantationPlant).cutAtTick != currentTick
+        ) {
             actionsNeeded.add(ActionType.CUTTING)
         }
     }
@@ -198,7 +202,7 @@ class Plantable(
     ) {
         if (state != PlantableState.GROWING) return
 
-        when (val pt = plant?.plantType as PlantationPlantType) {
+        when (val pt = (plant?.plantType ?: error("null assertion message 1")) as PlantationPlantType) {
             PlantationPlantType.APPLE,
             PlantationPlantType.CHERRY,
             PlantationPlantType.ALMOND -> {

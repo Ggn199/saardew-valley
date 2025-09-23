@@ -32,7 +32,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     fun updateHarvestEstimates(currentTick: Int, yearTick: Int, farms: List<Farm>) {
         for (farm in farms) {
             for (plantationId in farm.plantations.sorted()) {
-                val plantation = tilemap.getTileById(plantationId) as Plantable
+                val plantation = (tilemap.getTileById(plantationId) ?: error("null assertion")) as Plantable
                 checkAndApplySunlightEffects(plantation)
                 checkAndApplyMoistureEffects(plantation)
                 // Action penalties: CUTTING -> MOWING -> HARVESTING
@@ -44,7 +44,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 checkAndApplyAnimalEffects(plantation)
             }
             for (fieldId in farm.fields.sorted()) {
-                val field = tilemap.getTileById(fieldId) as Plantable
+                val field = (tilemap.getTileById(fieldId) ?: error("message")) as Plantable
                 // Late SOWING applied first
                 checkAndApplyLateSowingEffects(field)
 
@@ -71,7 +71,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     private fun checkAndApplyMissedMowingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.MOWING in plantable.getRequiredActions(currentTick, yearTick)) {
-            val plant = plantable.plant as PlantationPlant
+            val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
             plant.harvestEstimate *= plant.plantType.mowingPenalty
         }
     }
@@ -84,7 +84,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     private fun checkAndApplyMissedCuttingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.CUTTING in plantable.getRequiredActions(currentTick, yearTick)) {
-            val plant = plantable.plant as PlantationPlant
+            val plant = (plantable.plant ?: error("nul assertion message")) as PlantationPlant
             plant.harvestEstimate *= plant.plantType.cuttingPenalty
         }
     }
@@ -97,7 +97,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     private fun checkAndApplyMissedWeedingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.WEEDING in plantable.getRequiredActions(currentTick, yearTick)) {
-            val plant = plantable.plant as FieldPlant
+            val plant = (plantable.plant ?: error("null assertion")) as FieldPlant
             val fieldPlantType = plant.plantType
             plant.harvestEstimate *= fieldPlantType.weedingPenalty
         }
@@ -236,7 +236,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
             var sumHarvestEstimate = 0.0
 
             for (field in farm.fields) {
-                val p = tilemap.getTileById(field) as Plantable
+                val p = (tilemap.getTileById(field) ?: error("error")) as Plantable
                 val harvestedMap = p.harvestedAmountInSimulation
 
                 sumFarmTotal += harvestedMap.values.sum().toInt()
@@ -249,7 +249,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
             }
 
             for (plantation in farm.plantations) {
-                val p = tilemap.getTileById(plantation) as Plantable
+                val p = (tilemap.getTileById(plantation) ?: error("null assertion message")) as Plantable
                 val harvestedMap = p.harvestedAmountInSimulation
 
                 sumFarmTotal += harvestedMap.values.sum().toInt()

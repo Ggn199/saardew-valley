@@ -265,11 +265,13 @@ object Logger {
      */
 
     fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int?) {
-        log(
-            LogLevel.IMPORTANT,
-            "[IMPORTANT] Farm Sowing: Machine $machineID has " +
-                "sowed $type according to sowing plan $sowingPlanID."
-        )
+        if (sowingPlanID != null) {
+            log(
+                LogLevel.IMPORTANT,
+                "[IMPORTANT] Farm Sowing: Machine $machineID has " +
+                    "sowed $type according to sowing plan $sowingPlanID."
+            )
+        }
     }
 
     /**
@@ -280,10 +282,12 @@ object Logger {
      */
 
     fun logFarmHarvest(machineID: Int, amount: Int, plantType: PlantType?) {
-        log(
-            LogLevel.IMPORTANT,
-            "[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest."
-        )
+        if (plantType == null) {
+            log(
+                LogLevel.IMPORTANT,
+                "[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest."
+            )
+        }
     }
 
     /**

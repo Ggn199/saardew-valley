@@ -94,9 +94,9 @@ class CloudHandler(
     }
 
     private fun rain(cloud: Cloud) { // Calling this, we ensure that the cloud has >= 5000L
-        val tile = tilemap.idToTile[cloud.location]
+        val tile = tilemap.idToTile[cloud.location] ?: return
 
-        if (tile!!.type == TileType.FIELD || tile.type == TileType.PLANTATION) {
+        if (tile.type == TileType.FIELD || tile.type == TileType.PLANTATION) {
             val plantableTile = tile as Plantable
             if (canRainSoilMoistureBelowCapacity(plantableTile)) {
                 val difference = plantableTile.moistureCapacity - plantableTile.moisture
@@ -156,14 +156,17 @@ class CloudHandler(
     }
 
     private fun canMoveCloud(cloud: Cloud): Boolean {
-        var ret = true // default return value
-        if (cloud.tileTraversalsLeft == 0) ret = false
-        val tile = tilemap.idToTile[cloud.location] ?: return false
-        if (tile.type == TileType.VILLAGE) ret = false // Cloud get stuck here and destroyed in the end of the tick
-        if (tile.direction == null) ret = false
-        if (tilemap.getTileIdInDirection(cloud.location, tile.direction!!) == null) ret = false
+        val tile = tilemap.idToTile[cloud.location]
+        val dir = tile?.direction
 
-        return ret
+        return when {
+            cloud.tileTraversalsLeft == 0 -> false
+            tile == null -> false
+            tile.type == TileType.VILLAGE -> false
+            dir == null -> false
+            tilemap.getTileIdInDirection(cloud.location, dir) == null -> false
+            else -> true
+        }
     }
 
     private fun shouldMerge(cloud1: Cloud): Cloud? {

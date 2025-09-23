@@ -127,7 +127,7 @@ class MachineController {
             }
 
             ActionType.CUTTING -> {
-                val plant = plantable.plant as PlantationPlant
+                val plant = (plantable.plant ?: error("assertion message")) as PlantationPlant
                 plant.alreadyCut = true
                 plant.cutAtTick = currentTick
             }
@@ -137,12 +137,12 @@ class MachineController {
             }
 
             ActionType.WEEDING -> {
-                val plant = plantable.plant as FieldPlant
+                val plant = (plantable.plant ?: error("null assertion message")) as FieldPlant
                 plant.lastWeededAt = currentTick
             }
 
             ActionType.MOWING -> {
-                val plant = plantable.plant as PlantationPlant
+                val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
                 plant.needToBeMowedAfter = 1
             }
         }
@@ -188,11 +188,9 @@ class MachineController {
     ) {
         val targetId: Int? =
             if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
-                if (tileMap.getTileById(machine.homeFarmsteadTileId)?.shed ?: false) {
-                    machine.homeFarmsteadTileId
-                } else { null }
+                machine.homeFarmsteadTileId
             } else {
-                farmsteadIds.sorted().firstOrNull {
+                farmsteadIds.sorted().filter { tileMap.getTileById(it)?.shed ?: false }.firstOrNull {
                     tileMap.canReach(machine.locatedTileId, it, machine.isCarryingHarvest)
                 }
             }

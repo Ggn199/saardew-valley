@@ -170,7 +170,7 @@ class MapParser {
                 (0 until arr.length()).map { FieldPlantType.valueOf(arr.getString(it)) }
             }
             TileType.PLANTATION -> listOf(PlantationPlantType.valueOf(tileJson.getString("plant")))
-            else -> listOf()
+            else -> emptyList()
         }
     }
 
@@ -239,14 +239,18 @@ class MapParser {
             TileType.FARMSTEAD, TileType.MEADOW -> {
                 if (shape != shapeSquare) {
                     return Result.failure(
-                        ValidationException("$type must be square (odd/odd coordinates)")
+                        ValidationException(
+                            "$type must be square (odd/odd coordinates)"
+                        )
                     )
                 }
             }
             TileType.FIELD, TileType.PLANTATION -> {
                 if (shape != shapeOctagonal) {
                     return Result.failure(
-                        ValidationException("$type must be octagonal (even/even coordinates)")
+                        ValidationException(
+                            "$type must be octagonal (even/even coordinates)"
+                        )
                     )
                 }
             }

@@ -191,7 +191,7 @@ class FarmHandler(
     ) {
         if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
-                val plant = plantation.plant as PlantationPlant
+                val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
                 plant.harvestEstimate = plant.plantType.initialHarvestEstimate
             }
         }
@@ -205,7 +205,7 @@ class FarmHandler(
     private fun resetAllPlantables(plantables: MutableList<Plantable>) {
         for (plantable in plantables) {
             plantable.operatedOnCurrentTick = false
-            plantable.harvestedAmountInTick = mutableMapOf()
+            plantable.harvestedAmountInTick.clear()
             plantable.fallowForTicks?.let {
                 if (it > 0) {
                     plantable.fallowForTicks = it - 1

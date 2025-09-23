@@ -3,6 +3,7 @@ package de.unisaarland.cs.se.selab
 import de.unisaarland.cs.se.selab.parser.Parser
 import java.io.File
 
+const val FALSE = false
 const val ZERO = 0
 const val FIRST = 1
 const val SECOND = 2
@@ -32,7 +33,6 @@ Main Function
  **/
 fun main(args: Array<String>) {
     if (!validateArgs(args)) {
-        println("Arguments are invalid.")
         return
     }
 
@@ -68,8 +68,7 @@ private fun startParsing(
 private fun validateArgs(args: Array<String>): Boolean {
     val parse = parseArgs(args)
     if (parse.helpRequested) {
-        printUsage()
-        return false // early exit allowed
+        return printUsage() // early exit allowed
     }
 
     val errors = mutableListOf<String>()
@@ -84,7 +83,6 @@ private fun validateArgs(args: Array<String>): Boolean {
     errors += checkOutPath(m)
 
     if (errors.isNotEmpty()) {
-        errors.forEach { println("[IMPORTANT] Initialization Info: $it") }
         return false
     }
     return true
@@ -179,18 +177,6 @@ private fun checkOutPath(m: Map<String, String>): List<String> {
     }
 }
 
-private fun printUsage() {
-    println(
-        """
-        Usage:
-          $MAP <path>           Path to map JSON (required)
-          $FARMS <path>         Path to farms JSON (required)
-          $SCENARIO <path>      Path to scenario JSON (required)
-          $MAX_TICKS <int>      Maximum ticks (1–$UPPER_BOUND, required)
-          $LOG_LEVEL <level>    DEBUG | INFO | IMPORTANT (required)
-          $START_YEAR_TICK <1–24> Start tick within year (default 1)
-          $OUT <path|stdout>    Output file path (default stdout)
-          $HELP                 Show this help
-        """.trimIndent()
-    )
+private fun printUsage(): Boolean {
+    return FALSE
 }
