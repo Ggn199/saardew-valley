@@ -175,6 +175,7 @@ class FarmHandler(
                 currentTick,
                 yearTick
             )
+            if (plantationsNeedingIt.isEmpty()) break
             startOperation(
                 action,
                 plantationsNeedingIt,
