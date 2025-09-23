@@ -25,6 +25,15 @@
       "capacity": 10000,
       "possiblePlants": ["PUMPKIN", "WHEAT"],
       "airflow": false
+    },
+    {
+      "id": 5,
+      "coordinates": { "x": 2, "y": 4 },
+      "category": "FIELD",
+      "farm": 0,
+      "capacity": 10000,
+      "possiblePlants": ["PUMPKIN", "WHEAT"],
+      "airflow": false
     }
   ]
 }

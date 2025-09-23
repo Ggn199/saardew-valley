@@ -46,25 +46,25 @@ class ScenarioParser {
         }
 
         val scenarioJson = JSONObject(jsonString)
-
-        val clouds = parseClouds(
-            scenarioJson.getJSONArray("clouds"),
-            tileMap
-        ).getOrElse { ex ->
-            return Result.failure(ex)
-        }.toMutableList()
-
+        val cloudsArray = scenarioJson.getJSONArray("clouds")
+        val cloudsResult = parseClouds(cloudsArray, tileMap)
+        val cloudsResultCheck = cloudsResult.getOrNull() ?: return Result.failure(
+            cloudsResult.exceptionOrNull() ?: Exception("Unknown error parsing clouds")
+        )
+        val clouds = cloudsResultCheck
+            .sortedBy { it.id }
+            .toMutableList()
         val cloudHandler = CloudHandler(tileMap, clouds)
-
-        val incidents = parseIncidents(
-            scenarioJson.getJSONArray("incidents"),
-            tileMap,
-            farms,
-            cloudHandler
-        ).getOrElse { ex ->
-            return Result.failure(ex)
-        }
-        return Result.success(Pair(incidents.toMutableList(), cloudHandler))
+        val incidentsArray = scenarioJson.getJSONArray("incidents")
+        val incidentsResult = parseIncidents(incidentsArray, tileMap, farms, cloudHandler)
+        val incidentsResultCheck = incidentsResult.getOrNull() ?: return Result.failure(
+            incidentsResult.exceptionOrNull() ?: Exception("Unknown error parsing incidents")
+        )
+        val incidents = incidentsResultCheck
+            .sortedBy { it.id }
+            .sortedBy { it.tick }
+            .toMutableList()
+        return Result.success(Pair(incidents, cloudHandler))
     }
 
     private fun validateJson(json: String, schemaPath: String): ValidationFailure? {
@@ -151,11 +151,11 @@ class ScenarioParser {
         val tick = obj.getInt("tick")
 
         val (location, radius) =
-            if (type != "BrokenMachine") {
+            if (type != "BROKEN_MACHINE") {
                 val loc = getLocationJson(obj)
                 if (tileMap.getTileById(getLocationJson(obj)) == null) {
                     return Result.failure(ParsingException("Incident id: $id has invalid location $loc"))
-                } else if (type != "CityExpansion") {
+                } else if (type != "CITY_EXPANSION") {
                     Pair(getLocationJson(obj), obj.getInt("radius"))
                 } else {
                     Pair(loc, -1)
@@ -164,7 +164,7 @@ class ScenarioParser {
                 Pair(-1, -1)
             }
 
-        val tileTypeMap = if (location != -1) {
+        val tileTypeMap = if (radius != -1) {
             val tileIdsInRadius = tileMap.getTileIdsInRadius(location, radius)
             tileMap.idToTile.filterKeys { it in tileIdsInRadius }.mapValues { it.value.type }
         } else {
@@ -172,12 +172,12 @@ class ScenarioParser {
         }
 
         return when (type) {
-            "CloudCreation" -> createCloudCreationIncident(obj, id, tick, tileTypeMap, cloudHandler, cloudCreationMap)
-            "AnimalAttack" -> createAnimalAttackIncident(id, tick, tileTypeMap)
-            "BeeHappy" -> createBeeHappyIncident(obj, id, tick, tileTypeMap)
-            "Drought" -> createDroughtIncident(id, tick, tileTypeMap)
-            "BrokenMachine" -> createBrokenMachineIncident(obj, id, tick, farms)
-            "CityExpansion" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location))
+            "CLOUD_CREATION" -> createCloudCreationIncident(obj, id, tick, tileTypeMap, cloudHandler, cloudCreationMap)
+            "ANIMAL_ATTACK" -> createAnimalAttackIncident(id, tick, tileTypeMap)
+            "BEE_HAPPY" -> createBeeHappyIncident(obj, id, tick, tileTypeMap)
+            "DROUGHT" -> createDroughtIncident(id, tick, tileTypeMap)
+            "BROKEN_MACHINE" -> createBrokenMachineIncident(obj, id, tick, farms)
+            "CITY_EXPANSION" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location))
             else -> Result.failure(ParsingException("Unknown incident type: $type"))
         }
     }

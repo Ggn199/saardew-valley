@@ -5,7 +5,6 @@ import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
-import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
 import de.unisaarland.cs.se.selab.incidents.Incident
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
@@ -30,17 +29,17 @@ class Parser {
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(mapJsonFilePath).name)
+            Logger.logInvalidFile(File(mapJsonFilePath).name + e.message)
             return Result.failure(e)
         }
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(farmJsonFilePath).name)
+            Logger.logInvalidFile(File(farmJsonFilePath).name + e.message)
             return Result.failure(e)
         }
 
         val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
-            Logger.logInvalidFile(File(scenarioJsonFilePath).name)
+            Logger.logInvalidFile(File(scenarioJsonFilePath).name + e.message)
             return Result.failure(e)
         }
 
@@ -292,14 +291,18 @@ class Parser {
      * Only CloudCreationIncident is checked for valid tile IDs.
      */
     fun crossValidationIncidentsAndMap(incidents: List<Incident>, tileMap: TileMap): Result<Boolean> {
-        val validTileIds = tileMap.idToTile.keys
-        for (incident in incidents) {
-            if (incident is CloudCreationIncident) {
-                if (!incident.tileIdsInRadius.all { it in validTileIds }) {
+        val cityExps = incidents.filterIsInstance<CityExpansionIncident>()
+        val locationsUntilTick = mutableSetOf<Int>()
+        for (cityExp in cityExps) {
+            val tile = tileMap.getTileById(cityExp.location) ?: return Result.failure(
+                ValidationException("CityExpansionIncident ${cityExp.id} references invalid tile ID.")
+            )
+            val neighbourTiles = tileMap.getAdjacentTiles(tile)
+            if (neighbourTiles.none { it.type == TileType.VILLAGE }) {
+                if (neighbourTiles.none { it.id in locationsUntilTick }) {
                     return Result.failure(
-                        ValidationException(
-                            "CloudCreationIncident ${incident.id} references invalid tile IDs."
-                        )
+                        ValidationException
+                        ("CityExpansionIncident ${cityExp.id} is not adjacent to a village or previous expansion.")
                     )
                 }
             }
