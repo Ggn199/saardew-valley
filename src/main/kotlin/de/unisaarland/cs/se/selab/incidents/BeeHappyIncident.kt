@@ -11,7 +11,7 @@ class BeeHappyIncident(
     override val tick: Int,
     val tileIdsInRadius: List<Int>,
     val effect: Int
-) : Incident() {
+) : Incident {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {
         // get all the Meadow tiles in tileIdsInRadius

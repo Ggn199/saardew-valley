@@ -9,7 +9,7 @@ class BrokenMachineIncident(
     override val tick: Int,
     val machine: Machine,
     val duration: Int
-) : Incident() {
+) : Incident {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {
         if (duration == -1) {

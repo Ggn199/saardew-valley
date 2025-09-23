@@ -9,7 +9,7 @@ class CityExpansionIncident(
     override val id: Int,
     override val tick: Int,
     val location: Int
-) : Incident() {
+) : Incident {
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap) {
         val oldTile = map.getTileById(location) ?: return

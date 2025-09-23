@@ -337,7 +337,8 @@ class FarmHandler(
         for (plantable in plantables) {
             if (plantable.operatedOnCurrentTick) {
                 continue
-            }
+            } // val plantType = plantable.plant?.plantType ?: continue
+
             val suitableMachines = getSuitableMachinesOrdered(action, machines, plantable.plant!!.plantType)
             if (suitableMachines.isEmpty()) {
                 continue

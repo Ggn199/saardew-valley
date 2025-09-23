@@ -14,7 +14,7 @@ class CloudCreationIncident(
     val tileIdsInRadius: List<Int>,
     val amount: Int,
     val duration: Int
-) : Incident() {
+) : Incident {
 
     /** Data class to log cloud unions */
     private
