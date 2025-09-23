@@ -1,7 +1,6 @@
 package de.unisaarland.cs.se.selab
 
 import de.unisaarland.cs.se.selab.parser.Parser
-import java.io.File
 
 const val FALSE = false
 const val STDOUT = "stdout"
@@ -24,7 +23,6 @@ private val LOG_LEVELS = setOf("DEBUG", "INFO", "IMPORTANT")
 
 /** Main **/
 fun main(args: Array<String>) {
-    // You said these are already separated:
     val flags: Array<String> = args.filter { it.startsWith("--") }.toTypedArray()
     val values: Array<String> = args.filterNot { it.startsWith("--") }.toTypedArray()
 
@@ -37,7 +35,7 @@ fun main(args: Array<String>) {
 
     createLogger(m.getValue(LOG_LEVEL), m[OUT] ?: STDOUT)
 
-    val (simData, ch) = startParsing(
+    val simData = startParsing(
         m.getValue(MAP),
         m.getValue(FARMS),
         m.getValue(SCENARIO)
@@ -46,7 +44,6 @@ fun main(args: Array<String>) {
     val maxTicks = m.getValue(MAX_TICKS).toInt()
     val startYearTick = m[START_YEAR_TICK]?.toIntOrNull() ?: 1
 
-    // If Simulation needs CloudHandler, pass `ch`; otherwise discard it.
     val simulation = Simulation(simData, maxTicks, startYearTick /*, ch */)
     simulation.run()
 }
@@ -67,7 +64,7 @@ private fun startParsing(
     mapJsonFile: String,
     farmJsonFile: String,
     scenarioJsonFile: String
-): Result<Pair<SimulationData, CloudHandler>> {
+): Result<SimulationData> {
     val parser = Parser()
     return parser.parse(mapJsonFile, farmJsonFile, scenarioJsonFile)
 }
@@ -101,7 +98,6 @@ private fun parseArgsSeparated(flags: Array<String>, values: Array<String>): Par
         when {
             flag == HELP -> {
                 help = true
-                // no value consumed
             }
             flag !in VALID_FLAGS -> {
                 errors += "Unknown flag $flag"
@@ -119,11 +115,9 @@ private fun parseArgsSeparated(flags: Array<String>, values: Array<String>): Par
             }
         }
     }
-    // Any extra values with no matching flag?
     if (vi < values.size) {
         errors += "Unexpected extra value(s): ${values.drop(vi).joinToString(" ")}"
     }
-
     return ParseResult(map, errors, help)
 }
 
@@ -139,15 +133,8 @@ private fun validateArgs(parse: ParseResult): Boolean {
     errors += checkMaxTicks(m)
     errors += checkStartYearTick(m)
     errors += checkLogLevel(m)
-    errors += checkInputFiles(m)
-    errors += checkOutPath(m)
 
-    if (errors.isNotEmpty()) {
-        // You can route these through Logger if desired
-        errors.forEach { Logger.logInvalidFile(it) }
-        return false
-    }
-    return true
+    return errors.isEmpty()
 }
 
 private fun checkRequired(m: Map<String, String>): List<String> {
@@ -169,33 +156,6 @@ private fun checkStartYearTick(m: Map<String, String>): List<String> {
 private fun checkLogLevel(m: Map<String, String>): List<String> {
     val level = m[LOG_LEVEL]?.uppercase()
     return if (level !in LOG_LEVELS) listOf("log_level is invalid.") else emptyList()
-}
-
-private fun checkInputFiles(m: Map<String, String>): List<String> {
-    val errs = mutableListOf<String>()
-    listOf(MAP, FARMS, SCENARIO).forEach { flag ->
-        m[flag]?.let { path ->
-            val f = File(path)
-            if (!f.exists() || !f.isFile || !f.canRead()) errs += "$path is invalid."
-        } ?: run {
-            errs += "Missing required argument $flag"
-        }
-    }
-    return errs
-}
-
-private fun checkOutPath(m: Map<String, String>): List<String> {
-    val outPath = m[OUT] ?: STDOUT
-    if (outPath == STDOUT) return emptyList()
-
-    return try {
-        val f = File(outPath)
-        f.parentFile?.mkdirs()
-        if (!f.exists()) f.createNewFile()
-        if (!f.canWrite()) listOf("output path $outPath is invalid.") else emptyList()
-    } catch (_: Exception) {
-        listOf("output path $outPath is invalid.")
-    }
 }
 
 private fun printUsage(): Boolean {

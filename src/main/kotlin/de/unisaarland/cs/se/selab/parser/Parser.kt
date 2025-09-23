@@ -23,7 +23,7 @@ class Parser {
         mapJsonFilePath: String,
         farmJsonFilePath: String,
         scenarioJsonFilePath: String
-    ): Result<Pair<SimulationData, CloudHandler>> {
+    ): Result<SimulationData> {
         val mapJsonFile = java.io.File(mapJsonFilePath).readText()
         val farmJsonFile = java.io.File(farmJsonFilePath).readText()
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
@@ -44,17 +44,19 @@ class Parser {
         }
 
         crossValidate(tileMap, farms, incidents).onFailure { e ->
-            Logger.logInvalidFile("Cross Validation failed: ${e.message ?: "unknown error"}")
+            Logger.logInvalidFile(File(mapJsonFilePath).name)
+            Logger.logInvalidFile(File(farmJsonFilePath).name)
+            Logger.logInvalidFile(File(scenarioJsonFilePath).name)
             return Result.failure(e)
         }
 
-        Logger.logParsedAndValidated(java.io.File(mapJsonFilePath).name)
-        Logger.logParsedAndValidated(java.io.File(farmJsonFilePath).name)
-        Logger.logParsedAndValidated(java.io.File(scenarioJsonFilePath).name)
+        Logger.logParsedAndValidated(File(mapJsonFilePath).name)
+        Logger.logParsedAndValidated(File(farmJsonFilePath).name)
+        Logger.logParsedAndValidated(File(scenarioJsonFilePath).name)
 
         val simData = SimulationData(tileMap, farms, incidents, chandler)
 
-        return Result.success(Pair(simData, chandler))
+        return Result.success(simData)
     }
 
     /**
