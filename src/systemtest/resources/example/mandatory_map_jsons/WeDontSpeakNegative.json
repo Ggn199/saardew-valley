@@ -1,0 +1,12 @@
+{
+  "tiles": [
+    {
+      "id": -1,
+      "coordinates": { "x": -2, "y": 0 },
+      "category": "PLANTATION",
+      "capacity": -5000,
+      "plant": "CHERRY",
+      "airflow": false
+    }
+  ]
+}

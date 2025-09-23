@@ -222,6 +222,9 @@ class FarmHandler(
                 val plant = plantable.plant as? PlantationPlant?
                 plant?.needToBeMowedAfter = -1
             }
+            val plant = plantable.plant ?: continue
+            plant.pollinatedEffects.clear()
+            plant.animalEffects.clear()
         }
     }
 

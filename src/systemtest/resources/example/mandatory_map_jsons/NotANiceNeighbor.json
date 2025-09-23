@@ -1,0 +1,15 @@
+{
+  "tiles": [
+    {
+      "id": 0,
+      "category": "FOREST",
+      "coordinates": { "x": 0, "y": 0 },
+      "airflow": true
+    },
+    {
+      "id": 1,
+      "category": "VILLAGE",
+      "coordinates": { "x": 1, "y": 1 }
+    }
+  ]
+}

@@ -32,9 +32,7 @@ class MapParser {
      * @param jsonString The JSON string containing the map data
      * @return Result containing the TileMap, or an error if parsing fails
      */
-    fun parseMap(
-        jsonString: String
-    ): Result<TileMap> {
+    fun parseMap(jsonString: String): Result<TileMap> {
         val mapSchemaPath = "classpath://schema/map.schema"
         val mapValidation = validateJsonAgainstSchema(jsonString, mapSchemaPath)
         if (mapValidation != null) {

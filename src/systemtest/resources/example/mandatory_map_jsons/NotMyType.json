@@ -1,0 +1,11 @@
+{
+  "tiles": [
+    {
+      "id": 0,
+      "coordinates": { "x": 0, "y": 0 },
+      "category": "FIELD",
+      "plant": "APPLE",
+      "airflow": false
+    }
+  ]
+}

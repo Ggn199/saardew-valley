@@ -1,5 +1,7 @@
 package general
 
+import de.unisaarland.cs.se.selab.main
+import de.unisaarland.cs.se.selab.parser.MapParser
 import de.unisaarland.cs.se.selab.parser.Parser
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -113,5 +115,78 @@ class ParserTesting {
 
         val result5 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath5)
         assertTrue(result5.isFailure, "5 - Parsing should have failed but succeeded")
+    }
+
+    @Test
+    fun testParseMapWithMandatoryInvalidMaps() {
+        val mapJsonPath1 = "src/systemtest/resources/example/mandatory_map_jsons/DontGrowOnSquare.json"
+        val mapJsonPath2 = "src/systemtest/resources/example/mandatory_map_jsons/NoHomeAdvantage.json"
+        val mapJsonPath3 = "src/systemtest/resources/example/mandatory_map_jsons/NotANiceNeighbor.json"
+        val mapJsonPath4 = "src/systemtest/resources/example/mandatory_map_jsons/NotMyType.json"
+        val mapJsonPath5 = "src/systemtest/resources/example/mandatory_map_jsons/NotOneDirection.json"
+        val mapJsonPath6 = "src/systemtest/resources/example/mandatory_map_jsons/NoWildlifeNearMyCity.json"
+        val mapJsonPath7 = "src/systemtest/resources/example/mandatory_map_jsons/OneBrainCell.json"
+        val mapJsonPath8 = "src/systemtest/resources/example/mandatory_map_jsons/WeDontSpeakNegative.json"
+        val mapJsonPath9 = "src/systemtest/resources/example/mandatory_map_jsons/WeHaveCompassAtHome.json"
+
+        val mapJsonFile1 = java.io.File(mapJsonPath1).readText()
+        val mapJsonFile2 = java.io.File(mapJsonPath2).readText()
+        val mapJsonFile3 = java.io.File(mapJsonPath3).readText()
+        val mapJsonFile4 = java.io.File(mapJsonPath4).readText()
+        val mapJsonFile5 = java.io.File(mapJsonPath5).readText()
+        val mapJsonFile6 = java.io.File(mapJsonPath6).readText()
+        val mapJsonFile7 = java.io.File(mapJsonPath7).readText()
+        val mapJsonFile8 = java.io.File(mapJsonPath8).readText()
+        val mapJsonFile9 = java.io.File(mapJsonPath9).readText()
+
+        val parser = MapParser()
+        val result1 = parser.parseMap(mapJsonFile1)
+        assertTrue(result1.isFailure, "Parsing should have failed but succeeded")
+        val result2 = parser.parseMap(mapJsonFile2)
+        assertTrue(result2.isFailure, "Parsing should have failed but succeeded")
+        val result3 = parser.parseMap(mapJsonFile3)
+        assertTrue(result3.isFailure, "Parsing should have failed but succeeded")
+        val result4 = parser.parseMap(mapJsonFile4)
+        assertTrue(result4.isFailure, "Parsing should have failed but succeeded")
+        val result5 = parser.parseMap(mapJsonFile5)
+        assertTrue(result5.isFailure, "Parsing should have failed but succeeded")
+        val result6 = parser.parseMap(mapJsonFile6)
+        assertTrue(result6.isFailure, "Parsing should have failed but succeeded")
+        val result7 = parser.parseMap(mapJsonFile7)
+        assertTrue(result7.isFailure, "Parsing should have failed but succeeded")
+        val result8 = parser.parseMap(mapJsonFile8)
+        assertTrue(result8.isFailure, "Parsing should have failed but succeeded")
+        val result9 = parser.parseMap(mapJsonFile9)
+        assertTrue(result9.isFailure, "Parsing should have failed but succeeded")
+    }
+
+    @Test
+    fun testingIfMainWorks() {
+        val mapJsonPath2 = "src/systemtest/resources/example/mandatory_map_jsons/NoHomeAdvantage.json"
+        val farmJsonPath = "src/systemtest/resources/example/farms.json"
+        val scenarioJsonPath = "src/systemtest/resources/example/scenario.json"
+
+        val args = arrayOf(
+            "--map", mapJsonPath2,
+            "--farms", farmJsonPath,
+            "--scenario", scenarioJsonPath,
+            "--start_year_tick", "10",
+            "--max_ticks", "15",
+            "--log_level", "DEBUG",
+            "--out", "stdout"
+        )
+
+        val oldOut = System.out
+        val outBuf = java.io.ByteArrayOutputStream()
+        System.setOut(java.io.PrintStream(outBuf))
+        try {
+            main(args) // should return before Simulation is created
+        } finally {
+            System.setOut(oldOut)
+        }
+
+        val out = outBuf.toString()
+        // Adjust to whatever your Logger prints on invalid files:
+        assertTrue(out.contains("invalid"), "Expected an 'invalid' log line, got:\n$out")
     }
 }

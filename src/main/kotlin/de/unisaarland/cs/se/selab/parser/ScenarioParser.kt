@@ -46,6 +46,7 @@ class ScenarioParser {
         }
 
         val scenarioJson = JSONObject(jsonString)
+
         val cloudsArray = scenarioJson.getJSONArray("clouds")
         val cloudsResult = parseClouds(cloudsArray, tileMap)
         val cloudsResultCheck = cloudsResult.getOrNull() ?: return Result.failure(
@@ -54,7 +55,9 @@ class ScenarioParser {
         val clouds = cloudsResultCheck
             .sortedBy { it.id }
             .toMutableList()
+
         val cloudHandler = CloudHandler(tileMap, clouds)
+
         val incidentsArray = scenarioJson.getJSONArray("incidents")
         val incidentsResult = parseIncidents(incidentsArray, tileMap, farms, cloudHandler)
         val incidentsResultCheck = incidentsResult.getOrNull() ?: return Result.failure(

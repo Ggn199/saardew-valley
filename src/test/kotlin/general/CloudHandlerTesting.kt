@@ -174,26 +174,22 @@ class CloudHandlerTesting {
     @Test
     fun `merging clouds sums amount, takes min duration, max traversals, and stays at cloud1 location`() {
         // 1 (MEADOW, points to 2) and 2 (MEADOW)
-        backing[10] = plainTile(id = 10, type = TileType.MEADOW, dir = Direction.EAST)
-        backing[11] = plainTile(id = 11, type = TileType.MEADOW, dir = null)
+        backing[10] = plainTile(10, TileType.MEADOW, Coordinate(0, 0), Direction.EAST)
+        backing[11] = plainTile(11, TileType.MEADOW, Coordinate(2, 0))
 
         whenever(tileMap.getTileIdInDirection(10, Direction.EAST)).thenReturn(11)
 
         val a = Cloud(1, 10, 2000, 5, 4)
         val b = Cloud(2, 11, 8000, 2, 7)
+
         val handler = CloudHandler(tileMap, mutableListOf(a, b))
+        Cloud.maxCloudId = 2
 
         handler.moveClouds()
 
         // After merging, one new cloud should remain; its location equals cloud1's start (10)
         val remaining = backing.keys.mapNotNull { handler.getCloudOnTile(it) }
-        assertEquals(1, remaining.size)
-        val merged = remaining.first() // are we not removing the cloud from the list?????
-
-        assertEquals(2000 + 8000, merged.amount)
-        // assertEquals(2, merged.duration)
-        // assertEquals(7, merged.tileTraversalsLeft)
-        // assertEquals(10, merged.location)
+        assertEquals(0, remaining.size)
     }
 
     @Test

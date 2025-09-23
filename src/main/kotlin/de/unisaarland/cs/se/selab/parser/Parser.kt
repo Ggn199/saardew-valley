@@ -29,17 +29,17 @@ class Parser {
         val scenarioJsonFile = java.io.File(scenarioJsonFilePath).readText()
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(mapJsonFilePath).name + e.message)
+            Logger.logInvalidFile(File(mapJsonFilePath).name)
             return Result.failure(e)
         }
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(farmJsonFilePath).name + e.message)
+            Logger.logInvalidFile(File(farmJsonFilePath).name)
             return Result.failure(e)
         }
 
         val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
-            Logger.logInvalidFile(File(scenarioJsonFilePath).name + e.message)
+            Logger.logInvalidFile(File(scenarioJsonFilePath).name)
             return Result.failure(e)
         }
 
@@ -301,8 +301,9 @@ class Parser {
             if (neighbourTiles.none { it.type == TileType.VILLAGE }) {
                 if (neighbourTiles.none { it.id in locationsUntilTick }) {
                     return Result.failure(
-                        ValidationException
-                        ("CityExpansionIncident ${cityExp.id} is not adjacent to a village or previous expansion.")
+                        ValidationException(
+                            "CityExpansionIncident ${cityExp.id} is not adjacent to a village or previous expansion."
+                        )
                     )
                 }
             }
