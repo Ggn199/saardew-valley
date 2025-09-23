@@ -60,6 +60,7 @@ class CloudHandler(
         }
         if (cloud.duration == 1) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
+            destroyCloud(cloud)
         }
     }
 
@@ -90,6 +91,7 @@ class CloudHandler(
 
         if (cloud.duration == 1) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
+            destroyCloud(cloud)
         }
     }
 
@@ -151,6 +153,7 @@ class CloudHandler(
 
         if (targetTile!!.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
+            Logger.logCloudDestroyed(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
     }
