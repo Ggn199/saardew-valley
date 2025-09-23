@@ -191,7 +191,7 @@ class CloudHandler(
     private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
         val newDuration = minOf(cloud1.duration, cloud2.duration)
-        val newLocation = cloud1.location
+        val newLocation = cloud2.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
         // update maxCloudId for all clouds
         Cloud.maxCloudId += 1
