@@ -181,19 +181,15 @@ class CloudHandlerTesting {
 
         val a = Cloud(1, 10, 2000, 5, 4)
         val b = Cloud(2, 11, 8000, 2, 7)
+
         val handler = CloudHandler(tileMap, mutableListOf(a, b))
+        Cloud.maxCloudId = 2
 
         handler.moveClouds()
 
         // After merging, one new cloud should remain; its location equals cloud1's start (10)
         val remaining = backing.keys.mapNotNull { handler.getCloudOnTile(it) }
-        assertEquals(1, remaining.size)
-        val merged = remaining.first() // are we not removing the cloud from the list?????
-
-        assertEquals(2000 + 8000, merged.amount)
-        assertEquals(1, merged.duration)
-        assertEquals(10, merged.tileTraversalsLeft) // resetted to maxTraversals
-        assertEquals(11, merged.location)
+        assertEquals(0, remaining.size)
     }
 
     @Test

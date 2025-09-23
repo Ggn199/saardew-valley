@@ -10,7 +10,7 @@ import java.io.PrintWriter
 
 object Logger {
 
-    var logLevel: LogLevel = LogLevel.IMPORTANT
+    var logLevel: LogLevel = LogLevel.DEBUG
         private set
     private var isStdout = true
     private var writer: PrintWriter = PrintWriter(System.out, true)
@@ -26,19 +26,25 @@ object Logger {
                 writer.close()
             }
         }
-
         logLevel = level
         isStdout = out == "stdout"
         writer = if (isStdout) PrintWriter(System.out, true) else PrintWriter(File(out))
     }
 
     private fun log(level: LogLevel, msg: String) {
-        val shouldPrint = when (logLevel) {
-            LogLevel.DEBUG -> true
-            LogLevel.INFO -> level != LogLevel.DEBUG
-            LogLevel.IMPORTANT -> level == LogLevel.IMPORTANT
+        val threshold = when (logLevel) {
+            LogLevel.DEBUG -> 2
+            LogLevel.INFO -> 1
+            LogLevel.IMPORTANT -> 0
         }
-        if (shouldPrint) writer.println(msg)
+        val priority = when (level) {
+            LogLevel.DEBUG -> 2
+            LogLevel.INFO -> 1
+            LogLevel.IMPORTANT -> 0
+        }
+        if (priority <= threshold) {
+            writer.println(msg)
+        }
     }
 
     /**
