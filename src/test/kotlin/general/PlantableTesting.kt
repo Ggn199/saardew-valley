@@ -129,7 +129,6 @@ class PlantableTesting {
         assertTrue(ActionType.WEEDING in acts)
     }
 
-
     @Test
     fun `FIELD WEEDING when currentTick-sowedAtTick is in weedingTicks list`() {
         val wt = FieldPlantType.WHEAT
@@ -142,7 +141,6 @@ class PlantableTesting {
         assertTrue(ActionType.WEEDING in acts)
     }
 
-
     @Test
     fun `PLANTATION MOWING when yearTick in mowing ticks and needToBeMowedAfter is zero`() {
         val pt = PlantationPlantType.APPLE
@@ -153,7 +151,6 @@ class PlantableTesting {
         val acts = p.getRequiredActions(currentTick = 10, yearTick = ytick)
         assertTrue(ActionType.MOWING in acts)
     }
-
 
     @Test
     fun `PLANTATION CUTTING when yearTick in cuttingWindow and not already cut this tick`() {
@@ -177,7 +174,6 @@ class PlantableTesting {
         assertFalse(ActionType.CUTTING in acts)
     }
 
-
     @Test
     fun `FIELD WHEAT HARVESTING includes late window (+2 ticks)`() {
         val ft = FieldPlantType.WHEAT
@@ -188,7 +184,6 @@ class PlantableTesting {
         val acts = f.getRequiredActions(currentTick = 10, yearTick = lateTick)
         assertTrue(ActionType.HARVESTING in acts)
     }
-
 
     @Test
     fun `PLANTATION APPLE HARVESTING includes late window (+1 tick)`() {
@@ -211,7 +206,6 @@ class PlantableTesting {
         val acts = p.getRequiredActions(currentTick = 10, yearTick = late3)
         assertTrue(ActionType.HARVESTING in acts)
     }
-
 
     @Test
     fun `FIELD SOWING suggested when EMPTY and yearTick in sowingWindow or late`() {
