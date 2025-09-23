@@ -52,8 +52,8 @@ class FarmParser {
             if (farmResult.isFailure) {
                 return Result.failure(farmResult.exceptionOrNull()!!)
             }
-            val farm = farmResult.getOrNull()!!
-            farms.add(farm)
+            val farm = farmResult.getOrNull()
+            if (farm !=null) {farms.add(farm)}
         }
         return Result.success(farms)
     }

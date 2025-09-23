@@ -44,16 +44,8 @@ class Parser {
             return Result.failure(e)
         }
 
-        validateMap(tileMap).onFailure { e ->
-            Logger.logInvalidFile(mapJsonFile)
-            return Result.failure(e)
-        }
-        validateFarms(tileMap, farms).onFailure { e ->
-            Logger.logInvalidFile(farmJsonFile)
-            return Result.failure(e)
-        }
-        validateScenario(tileMap, farms, incidents).onFailure { e ->
-            Logger.logInvalidFile(scenarioJsonFile)
+        crossValidate(tileMap, farms, incidents).onFailure { e ->
+            Logger.logInvalidFile("Cross Validation failed: ${e.message}")
             return Result.failure(e)
         }
 
@@ -95,6 +87,13 @@ class Parser {
     }
 
     /** Cross Validation functions **/
+    private fun crossValidate(tileMap: TileMap, farms: List<Farm>, incidents: List<Incident>): Result<Boolean> {
+        validateMap(tileMap).onFailure { return Result.failure(it) }
+        validateFarms(tileMap, farms).onFailure { return Result.failure(it) }
+        validateScenario(tileMap, farms, incidents).onFailure { return Result.failure(it) }
+        return Result.success(true)
+    }
+
     /**
      * Validates the map structure and tile adjacency rules.
      */

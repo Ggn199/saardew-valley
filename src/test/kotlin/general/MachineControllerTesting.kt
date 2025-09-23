@@ -65,7 +65,7 @@ class MachineControllerTesting {
     fun `doAction SOWING sets plant, state, and harvestEstimate`() {
         val farm = farmstead(100, 2, 2)
         val f = fieldPlantable(10, 4, 2)
-        val r = road(200, 6, 2)
+        // val r = road(200, 6, 2)
         val mc = MachineController()
         val m = machine(home = farm.id, located = farm.id)
 
