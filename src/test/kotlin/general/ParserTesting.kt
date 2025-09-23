@@ -97,6 +97,10 @@ class ParserTesting {
         // CityExpansionWithoutVillageAdjacency
 
         val parser = Parser()
+
+        val result6 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath6)
+        assertTrue(result6.isFailure, "6 - Parsing should have failed but succeeded")
+
         val result1 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath1)
         assertTrue(result1.isFailure, "1 - Parsing should have failed but succeeded")
 
@@ -111,9 +115,6 @@ class ParserTesting {
 
         val result5 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath5)
         assertTrue(result5.isFailure, "5 - Parsing should have failed but succeeded")
-
-        val result6 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath6)
-        assertTrue(result6.isFailure, "6 - Parsing should have failed but succeeded")
     }
 
     @Test
