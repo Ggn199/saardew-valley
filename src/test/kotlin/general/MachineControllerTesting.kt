@@ -94,7 +94,7 @@ class MachineControllerTesting {
         val f = fieldPlantable(10, 4, 2)
         // Put it in growing state with some estimate
         f.state = PlantableState.GROWING
-        (f.plant as FieldPlant).harvestEstimate = 250.0
+        ((f.plant ?: error("null assertion message")) as FieldPlant).harvestEstimate = 250.0
 
         val mc = MachineController()
         val m = machine(home = farm.id, located = f.id)
@@ -181,11 +181,11 @@ class MachineControllerTesting {
 
         val f1 = fieldPlantable(10, 8, 2).apply {
             state = PlantableState.GROWING
-            (plant as FieldPlant).harvestEstimate = 100.0
+            ((plant ?: error("null assertion message 2")) as FieldPlant).harvestEstimate = 100.0
         }
         val f2 = fieldPlantable(11, 10, 2).apply {
             state = PlantableState.GROWING
-            (plant as FieldPlant).harvestEstimate = 200.0
+            ((plant ?: error("null assertion message 1")) as FieldPlant).harvestEstimate = 200.0
         }
 
         val map = tileMapOf(home, a, b, f1, f2)
@@ -200,7 +200,7 @@ class MachineControllerTesting {
             plantables = list,
             actiontype = ActionType.HARVESTING,
             plantType = FieldPlantType.WHEAT,
-            farmsteadIds = listOf(),
+            farmsteadIds = emptyList(),
             currentTick = 50,
             yearTick = 9,
             sowingPlanId = null

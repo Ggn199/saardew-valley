@@ -335,24 +335,24 @@ class FarmHandler(
         yearTick: Int
     ) {
         for (plantable in plantables) {
-            if (plantable.operatedOnCurrentTick) {
-                continue
-            } // val plantType = plantable.plant?.plantType ?: continue
+            val plant = plantable.plant
+            val machine =
+                if (!plantable.operatedOnCurrentTick && plant != null) {
+                    getSuitableMachinesOrdered(action, machines, plant.plantType).firstOrNull()
+                } else { null }
 
-            val suitableMachines = getSuitableMachinesOrdered(action, machines, plantable.plant!!.plantType)
-            if (suitableMachines.isEmpty()) {
-                continue
-            }
-            val machine = suitableMachines.first()
+            if (machine == null || plant == null) continue
+
             machineController.runMachine(
                 machine,
                 tilemap,
                 mutableListOf(plantable),
                 action,
-                plantable.plant!!.plantType,
+                plant.plantType,
                 farmsteadIds,
                 currentTick,
-                yearTick, null
+                yearTick,
+                null
             )
         }
     }

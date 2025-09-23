@@ -119,7 +119,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         for (plantType in plantTypes) {
             val penalties = plantType.harvestPenalties
             if (harvestedAt !in plantType.harvestingWindow) {
-                val deficit = harvestedAt?.minus(plantType.harvestingWindow.maxOrNull()!!)
+                val deficit = harvestedAt?.minus(plantType.harvestingWindow.max())
                 when (deficit) {
                     1 -> plantable.harvestedAmountInSimulation[plantType] =
                         (plantable.harvestedAmountInSimulation[plantType] ?: 0.0) * penalties[0]
@@ -170,7 +170,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
             val deficit = minMoist - moisture
             val steps = deficit / Constants.MOISTURE_PENALTY_HELPER
             if (steps > 0) {
-                val perStepPenalty = plantable.plant!!.plantType.moisturePenaltyInGrams.toDouble()
+                val perStepPenalty = plant.plantType.moisturePenaltyInGrams.toDouble()
                 val reduction = steps * perStepPenalty
                 plant.harvestEstimate = (plant.harvestEstimate - reduction).coerceAtLeast(0.0)
             }
@@ -188,7 +188,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
             val penalty = fieldPlantType.lateSowingPenalty
             val sowedAt = (plant as FieldPlant).sowedAtTick
             if (sowedAt !in fieldPlantType.sowingWindow) {
-                val deficit = sowedAt - fieldPlantType.sowingWindow.maxOrNull()!!
+                val deficit = sowedAt - fieldPlantType.sowingWindow.max()
                 val newEstimate = plant.harvestEstimate * penalty.pow(deficit)
                 plant.harvestEstimate = newEstimate.coerceAtLeast(0.0)
             }

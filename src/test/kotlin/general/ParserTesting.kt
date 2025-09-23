@@ -13,7 +13,7 @@ class ParserTesting {
 
         val parser = Parser()
         val result = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath)
-        assertTrue(result.isSuccess, "Parsing failed: ${result.exceptionOrNull()?.message}")
+        assertTrue(result.isSuccess, "Parsing failed: ${result.exceptionOrNull()?.message ?: "unknown error"}")
     }
 
     @Test

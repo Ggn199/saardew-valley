@@ -56,23 +56,28 @@ class MapParser {
     ): Result<Pair<MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>>> {
         val idTileMap = mutableMapOf<Int, Tile>()
         val coordinateMap = mutableMapOf<Coordinate, Tile>()
-        tilesJsonArray.forEach { tileJson ->
-            if (tileJson is JSONObject) {
-                val tileResult = validateAndCreateTile(tileJson)
-                if (tileResult.isFailure) return Result.failure(tileResult.exceptionOrNull()!!)
-                val tile = tileResult.getOrNull()!!
-                if (tile.id in idTileMap.keys) {
-                    return Result.failure(ValidationException("Duplicate tile id ${tile.id}"))
-                }
-                if (tile.coordinates in coordinateMap.keys) {
-                    return Result.failure(ValidationException("Duplicate tile coordinate ${tile.coordinates}"))
-                }
-                idTileMap[tile.id] = tile
-                coordinateMap[tile.coordinates] = tile
-            } else {
-                return Result.failure(ParsingException("Invalid tile format"))
+        val seenIds = HashSet<Int>()
+        val seenCoords = HashSet<Coordinate>()
+
+        for (i in 0 until tilesJsonArray.length()) {
+            val any = tilesJsonArray.get(i)
+            val obj = any as? JSONObject
+                ?: return Result.failure(ParsingException("Invalid tile format"))
+
+            val tile = validateAndCreateTile(obj)
+                .getOrElse { ex -> return Result.failure(ex) }
+
+            if (!seenIds.add(tile.id)) {
+                return Result.failure(ValidationException("Duplicate tile id ${tile.id}"))
             }
+            if (!seenCoords.add(tile.coordinates)) {
+                return Result.failure(ValidationException("Duplicate tile coordinate ${tile.coordinates}"))
+            }
+
+            idTileMap[tile.id] = tile
+            coordinateMap[tile.coordinates] = tile
         }
+
         return Result.success(Pair(idTileMap, coordinateMap))
     }
 
@@ -98,22 +103,27 @@ class MapParser {
     private fun createTile(
         tileJson: JSONObject
     ): Result<Tile> {
-        val coordResult = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
-        if (coordResult.isFailure) return Result.failure(coordResult.exceptionOrNull()!!)
-        val coord = coordResult.getOrNull()!!
+        val coord = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
+            .getOrElse { ex -> return Result.failure(ex) }
+
         val airflow = tileJson.optBoolean("airflow")
         val dir: Direction? = if (airflow) {
             Direction.createDirection(tileJson.getString("direction"))
         } else {
             null
         }
-        val farm = if (tileJson.has("farm")) tileJson.getInt("farm") else null
+
+        val farm: Int? = if (tileJson.has("farm")) tileJson.getInt("farm") else null
         val type = TileType.valueOf(tileJson.getString("category"))
-        val locCatDirResult = validateLocationCategoryAndDirection(coord, type, dir)
-        if (locCatDirResult.isFailure) return Result.failure(locCatDirResult.exceptionOrNull()!!)
+
+        validateLocationCategoryAndDirection(coord, type, dir)
+            .getOrElse { ex -> return Result.failure(ex) }
+
         return when (type) {
-            TileType.FIELD, TileType.PLANTATION -> createPlantableTile(tileJson, coord, type, farm, dir)
-            else -> createBasicTile(tileJson, coord, type, farm, dir)
+            TileType.FIELD, TileType.PLANTATION ->
+                createPlantableTile(tileJson, coord, type, farm, dir)
+            else ->
+                createBasicTile(tileJson, coord, type, farm, dir)
         }
     }
 

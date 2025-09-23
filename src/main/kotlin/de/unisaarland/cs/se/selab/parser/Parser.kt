@@ -45,7 +45,7 @@ class Parser {
         }
 
         crossValidate(tileMap, farms, incidents).onFailure { e ->
-            Logger.logInvalidFile("Cross Validation failed: ${e.message}")
+            Logger.logInvalidFile("Cross Validation failed: ${e.message ?: "unknown error"}")
             return Result.failure(e)
         }
 
@@ -276,13 +276,12 @@ class Parser {
     fun crossValidationIncidents(incidents: List<Incident>): Result<Boolean> {
         val ids = mutableSetOf<Int>()
         for (incident in incidents) {
-            if (ids.contains(incident.id)) {
+            if (!ids.add(incident.id)) {
                 return Result.failure(
                     ValidationException(
                         "Duplicate incident ID ${incident.id}"
                     )
                 )
-                ids.add(incident.id)
             }
         }
         return Result.success(true)

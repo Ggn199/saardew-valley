@@ -44,16 +44,26 @@ class ScenarioParser {
         if (scenarioValidation != null) {
             return Result.failure(ParsingException(scenarioValidation.message))
         }
+
         val scenarioJson = JSONObject(jsonString)
-        val cloudsArray = scenarioJson.getJSONArray("clouds")
-        val cloudsResult = parseClouds(cloudsArray, tileMap)
-        if (cloudsResult.isFailure) return Result.failure(cloudsResult.exceptionOrNull()!!)
-        val clouds = cloudsResult.getOrNull()!!.toMutableList()
+
+        val clouds = parseClouds(
+            scenarioJson.getJSONArray("clouds"),
+            tileMap
+        ).getOrElse { ex ->
+            return Result.failure(ex)
+        }.toMutableList()
+
         val cloudHandler = CloudHandler(tileMap, clouds)
-        val incidentsArray = scenarioJson.getJSONArray("incidents")
-        val incidentsResult = parseIncidents(incidentsArray, tileMap, farms, cloudHandler)
-        if (incidentsResult.isFailure) return Result.failure(incidentsResult.exceptionOrNull()!!)
-        val incidents = incidentsResult.getOrNull()!!
+
+        val incidents = parseIncidents(
+            scenarioJson.getJSONArray("incidents"),
+            tileMap,
+            farms,
+            cloudHandler
+        ).getOrElse { ex ->
+            return Result.failure(ex)
+        }
         return Result.success(Pair(incidents.toMutableList(), cloudHandler))
     }
 
@@ -100,14 +110,23 @@ class ScenarioParser {
         val incidentSchemaPath = "classpath://schema/incident.schema"
         val incidents = mutableListOf<Incident>()
         val cloudCreationMap = mutableMapOf<Pair<Int, Int>, Int>() // (tick, tileId) -> incidentId
-        val ids = mutableSetOf<Int>()
+        val ids = HashSet<Int>() // track seen incident IDs
+
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
-            val result = createIncident(obj, incidentSchemaPath, tileMap, farms, cloudHandler, cloudCreationMap, ids)
-            when {
-                result.isFailure -> return Result.failure(result.exceptionOrNull()!!)
-                else -> incidents.add(result.getOrNull()!!)
+
+            val incident = createIncident(
+                obj,
+                incidentSchemaPath,
+                tileMap,
+                farms,
+                cloudHandler,
+                cloudCreationMap,
+                ids
+            ).getOrElse { ex ->
+                return Result.failure(ex)
             }
+            incidents += incident
         }
         return Result.success(incidents)
     }
