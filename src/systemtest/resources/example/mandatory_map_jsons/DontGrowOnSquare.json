@@ -1,0 +1,13 @@
+{
+  "tiles": [
+    {
+      "id": 5,
+      "category": "PLANTATION",
+      "coordinates": {"x": 5, "y": 5},
+      "airflow": false,
+      "farm" : 11,
+      "capacity": 300,
+      "plant": "APPLE"
+    }
+  ]
+}
