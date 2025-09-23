@@ -102,6 +102,7 @@ class MachineController {
                 plantable.plant = plant
                 plantable.state = PlantableState.GROWING
                 plant.harvestEstimate = plantType.initialHarvestEstimate
+                plantable.operatedOnCurrentTick = true
                 if (sowingPlanId != null) {
                     Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
                 }
@@ -116,6 +117,7 @@ class MachineController {
                 if (plantable.type == TileType.FIELD) {
                     plantable.plant = null
                 }
+                plantable.operatedOnCurrentTick = true
                 plantable.fallowForTicks = Constants.FALLOW_DURATION
                 plantable.harvestedAtYearTick = yearTick
                 machine.isCarryingHarvest = true
@@ -134,20 +136,24 @@ class MachineController {
                 val plant = (plantable.plant ?: error("assertion message")) as PlantationPlant
                 plant.alreadyCut = true
                 plant.cutAtTick = currentTick
+                plantable.operatedOnCurrentTick = true
             }
 
             ActionType.IRRIGATING -> {
                 plantable.moisture = plantable.moistureCapacity
+                plantable.operatedOnCurrentTick = true
             }
 
             ActionType.WEEDING -> {
                 val plant = (plantable.plant ?: error("null assertion message")) as FieldPlant
                 plant.lastWeededAt = currentTick
+                plantable.operatedOnCurrentTick = true
             }
 
             ActionType.MOWING -> {
                 val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
                 plant.needToBeMowedAfter = 1
+                plantable.operatedOnCurrentTick = true
             }
         }
         machine.dayCounter += machine.duration

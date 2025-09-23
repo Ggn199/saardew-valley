@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab.farm
 import de.unisaarland.cs.se.selab.ActionType
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.plant.PlantType
 
 /**
@@ -40,6 +41,6 @@ data class Machine(
      * @return true if the machine is available, false otherwise.
      */
     fun isAvailable(): Boolean {
-        return !used && brokenTicksLeft == 0
+        return !used && brokenTicksLeft == 0 && dayCounter + duration <= Constants.DAYS_IN_TICK
     }
 }

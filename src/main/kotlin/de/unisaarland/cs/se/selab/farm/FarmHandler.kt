@@ -150,7 +150,7 @@ class FarmHandler(
         yearTick: Int
     ) {
         if (machines.isEmpty()) return
-        while (machines.any { it.isAvailable() }) {
+        while (machines.any { it.isAvailable() } && fields.any { !it.operatedOnCurrentTick && it.plant != null }) {
             val action = findBestActionThatRemainingMachinesCanDoForFields(machines) ?: break
             startOperation(action, fields.toMutableList(), machines, farmsteads.toMutableList(), currentTick, yearTick)
         }
@@ -164,11 +164,20 @@ class FarmHandler(
         yearTick: Int
     ) {
         if (machines.isEmpty()) return
-        while (machines.any { it.isAvailable() }) {
+        while (
+            machines.any { m -> m.isAvailable() } &&
+            plantations.any { p -> !p.operatedOnCurrentTick && p.plant != null }
+        ) {
             val action = findBestActionThatRemainingMachinesCanDoForPlantations(machines) ?: break
-            startOperation(
+            val plantationsNeedingIt = filterPlantablesThatRequire(
                 action,
                 plantations.toMutableList(),
+                currentTick,
+                yearTick
+            )
+            startOperation(
+                action,
+                plantationsNeedingIt,
                 machines,
                 farmsteads.toMutableList(),
                 currentTick,
@@ -415,6 +424,7 @@ class FarmHandler(
             filterPlantablesThatAreOfPlantType(
                 plantType,
                 filterPlantablesThatRequire(
+                    ActionType.SOWING,
                     plantables,
                     currentTick,
                     yearTick
@@ -431,12 +441,13 @@ class FarmHandler(
      * @return A list of plantables that require the specified action at the current tick.
      */
     private fun filterPlantablesThatRequire(
+        actionType: ActionType,
         plantables: MutableList<Plantable>,
         currentTick: Int,
         yearTick: Int
     ): MutableList<Plantable> {
         return plantables.filter { p ->
-            p.getRequiredActions(currentTick, yearTick).contains(ActionType.SOWING)
+            p.getRequiredActions(currentTick, yearTick).contains(actionType)
         }.toMutableList()
     }
 

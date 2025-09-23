@@ -1,7 +1,7 @@
 package de.unisaarland.cs.se.selab
 
 import de.unisaarland.cs.se.selab.plant.PlantType
-import java.io.File
+import java.io.FileOutputStream
 import java.io.PrintWriter
 
 /**
@@ -28,7 +28,8 @@ object Logger {
         }
         logLevel = level
         isStdout = out == "stdout"
-        writer = if (isStdout) PrintWriter(System.out, true) else PrintWriter(File(out))
+        val outStream = runCatching { FileOutputStream(out) }.getOrDefault(System.out)
+        writer = if (isStdout) PrintWriter(System.out, true) else PrintWriter(outStream, true)
     }
 
     private fun log(level: LogLevel, msg: String) {
