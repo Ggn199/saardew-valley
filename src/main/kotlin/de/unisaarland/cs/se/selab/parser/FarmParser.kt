@@ -42,13 +42,18 @@ class FarmParser {
         val farmsJson = JSONObject(jsonString)
         val farmsJsonArray = farmsJson.getJSONArray("farms")
         val farms = mutableListOf<Farm>()
+        val duplicateError = mutableListOf<String>()
         for (idx in 0 until farmsJsonArray.length()) {
             val farmObj = farmsJsonArray.getJSONObject(idx)
             val farmID = farmObj.getInt(Constants.ID)
             if (farms.any { it.id == farmID }) {
-                return Result.failure(ParsingException("Duplicate farm ID $farmID"))
+                duplicateError.add("Duplicate farm ID $farmID")
             }
-            val farmResult = parseFarm(farmObj, tileMap)
+            val farmName = farmObj.getString(Constants.NAME)
+            if (farms.any { it.name == farmName }) {
+                return Result.failure(ParsingException("Duplicate farm name $farmName"))
+            }
+            val farmResult = parseFarm(farmObj, tileMap, farmID, farmName)
             if (farmResult.isFailure) {
                 return Result.failure(farmResult.exceptionOrNull() ?: ParsingException(Constants.UNKNOWN_PARSING_ERROR))
             }
@@ -69,7 +74,7 @@ class FarmParser {
      * @param tileMap The tile map to validate farmsteads and fields.
      * @return A Result containing the Farm if successful, or a ParsingException if parsing fails.
      */
-    private fun parseFarm(farmObj: JSONObject, tileMap: TileMap): Result<Farm> {
+    private fun parseFarm(farmObj: JSONObject, tileMap: TileMap, id: Int, name: String): Result<Farm> {
         val farmSchemaPath = "classpath://schema/farm.schema"
         val farmSchema: Schema = SchemaLoader.forURL(farmSchemaPath).load()
         val farmJsonValue: JsonValue = JsonParser(farmObj.toString()).parse()
@@ -78,9 +83,6 @@ class FarmParser {
         if (farmValidation != null) {
             return Result.failure(ParsingException(farmValidation.message))
         }
-
-        val id = farmObj.getInt(Constants.ID)
-        val name = farmObj.getString("name")
 
         val farmsteads = farmObj.getJSONArray("farmsteads").let { arr ->
             (0 until arr.length()).map { idx -> arr.getInt(idx) }
@@ -176,20 +178,22 @@ class FarmParser {
         farmsteads: List<Int>
     ): Result<List<Machine>> {
         val machines = mutableListOf<Machine>()
-        val seenIds = HashSet<Int>()
 
         for (i in 0 until machinesArray.length()) {
             val obj = machinesArray.getJSONObject(i)
-            val id = obj.getInt(Constants.ID)
 
-            if (!seenIds.add(id)) {
-                return Result.failure(ParsingException("Duplicate machine ID $id"))
+            val machineId = obj.getInt(Constants.ID)
+            if (machines.any { it.id == machineId }) {
+                return Result.failure(ParsingException("Duplicate machine ID $machineId"))
             }
 
-            val machine = parseMachine(obj, farmsteads)
+            val machineName = obj.getString(Constants.NAME)
+            if (machines.any { it.name == machineName }) {
+                return Result.failure(ParsingException("Duplicate farm name $machineName"))
+            }
+            val machine = parseMachine(obj, farmsteads, machineId, machineName)
                 .getOrElse { ex -> return Result.failure(ex) }
-
-            machines += machine
+            machines.add(machine)
         }
         return Result.success(machines)
     }
@@ -203,7 +207,9 @@ class FarmParser {
      */
     private fun parseMachine(
         machineObj: JSONObject,
-        farmsteads: List<Int>
+        farmsteads: List<Int>,
+        id: Int,
+        name: String
     ): Result<Machine> {
         val machineSchemaPath = "classpath://schema/machine.schema"
         val machineSchema: Schema = SchemaLoader.forURL(machineSchemaPath).load()
@@ -219,8 +225,6 @@ class FarmParser {
         if (!farmsteads.contains(location)) {
             return Result.failure(ParsingException("Machine location $location is not in farmsteads $farmsteads"))
         }
-        val id = machineObj.getInt(Constants.ID)
-        val name = machineObj.getString("name")
         val actions = machineObj.getJSONArray("actions").let { arr ->
             (0 until arr.length()).map {
                 ActionType.valueOf(arr.getString(it))

@@ -6,6 +6,7 @@ import com.github.erosb.jsonsKema.SchemaLoader
 import com.github.erosb.jsonsKema.ValidationFailure
 import com.github.erosb.jsonsKema.Validator
 import com.github.erosb.jsonsKema.ValidatorConfig
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Direction
 import de.unisaarland.cs.se.selab.map.Plantable
@@ -105,7 +106,8 @@ class MapParser {
     ): Result<Tile> {
         val coord = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
             .getOrElse { ex -> return Result.failure(ex) }
-
+        val category = tileJson.getString("category")
+        validateNoExtraFields(tileJson, category)
         val airflow = tileJson.optBoolean("airflow")
         val dir: Direction? = if (airflow) {
             Direction.createDirection(tileJson.getString("direction"))
@@ -113,8 +115,8 @@ class MapParser {
             null
         }
 
+        val type = TileType.valueOf(category)
         val farm: Int? = if (tileJson.has("farm")) tileJson.getInt("farm") else null
-        val type = TileType.valueOf(tileJson.getString("category"))
 
         validateLocationCategoryAndDirection(coord, type, dir)
             .getOrElse { ex -> return Result.failure(ex) }
@@ -139,14 +141,14 @@ class MapParser {
         val state = getPlantableState(type)
         return Result.success(
             Plantable(
-                tileJson.getInt("id"),
+                tileJson.getInt(Constants.ID),
                 coord,
                 type,
                 farm,
                 dir,
                 state,
                 plants,
-                tileJson.optInt("capacity"),
+                tileJson.optInt(Constants.CAPACITY),
                 growingPlant
             )
         )
@@ -161,7 +163,7 @@ class MapParser {
     ): Result<Tile> {
         return Result.success(
             Tile(
-                tileJson.getInt("id"),
+                tileJson.getInt(Constants.ID),
                 coord,
                 type,
                 farm,
@@ -179,7 +181,7 @@ class MapParser {
             TileType.FIELD -> tileJson.getJSONArray("possiblePlants").let { arr ->
                 (0 until arr.length()).map { FieldPlantType.valueOf(arr.getString(it)) }
             }
-            TileType.PLANTATION -> listOf(PlantationPlantType.valueOf(tileJson.getString("plant")))
+            TileType.PLANTATION -> listOf(PlantationPlantType.valueOf(tileJson.getString(Constants.PLANT)))
             else -> emptyList()
         }
     }
@@ -267,6 +269,81 @@ class MapParser {
             else -> {}
         }
         return Result.success(Unit)
+    }
+
+    private fun validateNoExtraFields(tileObj: JSONObject, type: String): Result<Unit> {
+        val allowedFields = getValidFieldsForType(type)
+            .getOrElse { ex -> return Result.failure(ex) }
+        val extraFields = tileObj.keys().asSequence().filter { it !in allowedFields }.toList()
+        if (extraFields.isNotEmpty()) {
+            return Result.failure(
+                ValidationException(
+                    "Extra fields ${extraFields.joinToString()} in $type tile"
+                )
+            )
+        } else {
+            return Result.success(Unit)
+        }
+    }
+
+    private fun getValidFieldsForType(type: String): Result<Set<String>> {
+        return when (type) {
+            "FARMSTEAD" -> Result.success(
+                setOf(
+                    Constants.ID,
+                    Constants.COORDINATES,
+                    Constants.CATEGORY,
+                    Constants.FARM,
+                    Constants.DIRECTION,
+                    Constants.AIRFLOW
+                )
+            )
+            "FIELD" -> Result.success(
+                setOf(
+                    Constants.ID,
+                    Constants.COORDINATES,
+                    Constants.CATEGORY,
+                    Constants.FARM,
+                    Constants.DIRECTION,
+                    Constants.AIRFLOW,
+                    Constants.POSSIBLEPLANTS,
+                    Constants.CAPACITY
+                )
+            )
+            "PLANTATION" -> Result.success(
+                setOf(
+                    Constants.ID,
+                    Constants.COORDINATES,
+                    Constants.CATEGORY,
+                    Constants.FARM,
+                    Constants.DIRECTION,
+                    Constants.AIRFLOW,
+                    Constants.CAPACITY,
+                    Constants.PLANT
+                )
+            )
+            "VILLAGE" -> Result.success(
+                setOf(
+                    Constants.ID,
+                    Constants.COORDINATES,
+                    Constants.CATEGORY,
+                    Constants.FARM,
+                    Constants.DIRECTION,
+                    Constants.AIRFLOW,
+                    Constants.SHED
+                )
+            )
+            "MEADOW", "ROAD", "FOREST" -> Result.success(
+                setOf(
+                    Constants.ID,
+                    Constants.COORDINATES,
+                    Constants.CATEGORY,
+                    Constants.DIRECTION,
+                    Constants.AIRFLOW
+                )
+            )
+            else -> Result.failure(ValidationException("Unknown tile type $type"))
+        }
     }
 
     private fun validateJsonAgainstSchema(

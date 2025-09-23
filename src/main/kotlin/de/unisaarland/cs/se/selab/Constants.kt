@@ -255,6 +255,17 @@ object Constants {
 
     // String constants
     const val ID = "id"
+    const val NAME = "name"
+    const val COORDINATES = "coordinates"
+    const val FARM = "farm"
+    const val PLANT = "plant"
+    const val CATEGORY = "category"
+    const val POSSIBLEPLANTS = "possiblePlants"
+    const val TYPE = "type"
+    const val AIRFLOW = "airflow"
+    const val DIRECTION = "direction"
+    const val CAPACITY = "capacity"
+    const val SHED = "shed"
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
     const val UNKNOWN_PARSING_ERROR = "Unknown parsing error"
 
