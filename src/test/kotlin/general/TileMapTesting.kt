@@ -1,21 +1,21 @@
 package general
 
 import de.unisaarland.cs.se.selab.map.Coordinate
+import de.unisaarland.cs.se.selab.map.Direction
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.assertFalse
-import kotlin.test.assertSame
-import kotlin.test.assertNull
 import kotlin.test.assertNotNull
-import de.unisaarland.cs.se.selab.map.Direction
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class TileMapTesting {
 
-    //small helpers
+    // small helpers
 
     private fun road(id: Int, x: Int, y: Int, owner: Int? = null) =
         Tile(id = id, coordinates = Coordinate(x, y), type = TileType.ROAD, ownerId = owner)
@@ -41,13 +41,13 @@ class TileMapTesting {
         return TileMap(idTo.toMutableMap(), coordTo.toMutableMap())
     }
 
-
     @Test
     fun testGetTileById() {
         val coord = Coordinate(0, 0)
         val tile = Tile(1, coord, TileType.ROAD, ownerId = 42)
         val tileMap = TileMap(
-            idToTile = mutableMapOf(1 to tile), coordinateToTile = mutableMapOf(coord to tile)
+            idToTile = mutableMapOf(1 to tile),
+            coordinateToTile = mutableMapOf(coord to tile)
         )
         assertEquals(tile, tileMap.getTileById(1))
     }
@@ -56,11 +56,11 @@ class TileMapTesting {
     fun testIsValidStep() {
         val tile = Tile(2, Coordinate(1, 1), TileType.ROAD, ownerId = 1)
         val tileMap = TileMap(
-            idToTile = mutableMapOf(2 to tile), coordinateToTile = mutableMapOf(tile.coordinates to tile)
+            idToTile = mutableMapOf(2 to tile),
+            coordinateToTile = mutableMapOf(tile.coordinates to tile)
         )
         assertTrue(tileMap.isValidStep(tile, machineFarmId = 1, withHarvest = false))
     }
-
 
     @Test
     fun `getTileById and getTileByCoordinate work`() {
@@ -72,7 +72,6 @@ class TileMapTesting {
         assertNull(m.getTileById(999))
         assertNull(m.getTileByCoordinate(Coordinate(5, 5)))
     }
-
 
     @Test
     fun `isValidStep forbids FOREST, allows ROAD and MEADOW`() {
@@ -107,7 +106,6 @@ class TileMapTesting {
         assertTrue(m.isValidStep(v, machineFarmId = 5, withHarvest = false))
         assertFalse(m.isValidStep(v, machineFarmId = 5, withHarvest = true))
     }
-
 
     @Test
     fun `square tiles (odd,odd) only use diagonals NW NE SW SE`() {
@@ -152,7 +150,7 @@ class TileMapTesting {
         assertEquals(nw.id, m.getTileIdInDirection(c.id, Direction.NORTHWEST))
     }
 
-    //getAdjacentTiles
+    // getAdjacentTiles
 
     @Test
     fun `getAdjacentTiles returns 4 neighbors for square, 8 for octagonal when present`() {
@@ -177,7 +175,6 @@ class TileMapTesting {
         assertEquals(setOf(n, e, s, w, ne2, se2, sw2, nw2), mOct.getAdjacentTiles(cOct).toSet())
     }
 
-
     @Test
     fun `getTileIdsInRadius includes center and shells up to radius`() {
         // make + around (2,2) in an oct grid
@@ -194,7 +191,6 @@ class TileMapTesting {
         assertEquals(setOf(1, 2, 3, 4, 5), m.getTileIdsInRadius(1, 1).toSet())
         assertTrue(m.getTileIdsInRadius(1, 2).containsAll(listOf(6, 7))) // farther ring
     }
-
 
     @Test
     fun `canReach true across ROAD and MEADOW`() {
@@ -232,7 +228,6 @@ class TileMapTesting {
         val m = tileMapOf(a, f, goal)
         assertFalse(m.canReach(a.id, goal.id, withHarvest = false))
     }
-
 
     @Test
     fun `getNextTileInRange returns null for empty search list`() {

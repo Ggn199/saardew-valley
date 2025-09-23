@@ -9,12 +9,10 @@ import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
-
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-
 
 class PlantableTesting {
 
@@ -105,7 +103,6 @@ class PlantableTesting {
         assertTrue(ActionType.IRRIGATING in acts)
     }
 
-
     @Test
     fun `FIELD WEEDING with step-based schedule and first-time weeding`() {
         // choose a type that has non-null weedingStep (e.g., POTATO)
@@ -186,7 +183,7 @@ class PlantableTesting {
         val ft = FieldPlantType.WHEAT
         assumeTrue(ft.harvestingWindow.isNotEmpty())
         val maxTick = ft.harvestingWindow.max()
-        val lateTick = ((maxTick + 1 - 1) % 24) + 1  // wrap 1..24
+        val lateTick = ((maxTick + 1 - 1) % 24) + 1 // wrap 1..24
         val f = fieldPlantable(type = ft)
         val acts = f.getRequiredActions(currentTick = 10, yearTick = lateTick)
         assertTrue(ActionType.HARVESTING in acts)

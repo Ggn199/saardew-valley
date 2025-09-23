@@ -78,17 +78,17 @@ class FarmParser {
         val name = farmObj.getString("name")
         val farmsteads = farmObj.getJSONArray("farmsteads").let { arr ->
             (0 until arr.length()).map {
-            arr.getInt(it)
+                arr.getInt(it)
             }
         }
         val fields = farmObj.getJSONArray("fields").let { arr ->
             (0 until arr.length()).map {
-            arr.getInt(it)
+                arr.getInt(it)
             }
         }
         val plantations = farmObj.getJSONArray("plantations").let { arr ->
             (0 until arr.length()).map {
-            arr.getInt(it)
+                arr.getInt(it)
             }
         }
 
@@ -216,7 +216,7 @@ class FarmParser {
         val name = machineObj.getString("name")
         val actions = machineObj.getJSONArray("actions").let { arr ->
             (0 until arr.length()).map {
-            ActionType.valueOf(arr.getString(it))
+                ActionType.valueOf(arr.getString(it))
             }
         }
         val plants = machineObj.getJSONArray("plants").let { arr ->

@@ -13,7 +13,11 @@ import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantType
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class MachineControllerTesting {
 
@@ -106,7 +110,7 @@ class MachineControllerTesting {
         )
 
         // estimate set to 0, amounts accumulated, state & flags updated
-        //assertEquals(0.0, (f.plant as FieldPlant).harvestEstimate)
+        // assertEquals(0.0, (f.plant as FieldPlant).harvestEstimate)
         assertTrue((f.harvestedAmountInTick[FieldPlantType.WHEAT] ?: 0.0) > 0.0)
         assertTrue((f.harvestedAmountInSimulation[FieldPlantType.WHEAT] ?: 0.0) > 0.0)
         assertEquals(PlantableState.FALLOW, f.state)
@@ -150,7 +154,7 @@ class MachineControllerTesting {
         ) // will FAIL with current code
     }
 
-    //canContinue logic
+    // canContinue logic
 
     @Test
     fun `canContinue is false when broken or not enough day budget`() {
@@ -167,19 +171,21 @@ class MachineControllerTesting {
         assertFalse(mc.canContinue(tight))
     }
 
-    //runMachine happy path with two fields in range
+    // runMachine happy path with two fields in range
 
     @Test
     fun `runMachine visits two fields and performs actions then returns`() {
-        val home = farmstead(1, 2, 2)     // home
+        val home = farmstead(1, 2, 2) // home
         val a = road(2, 4, 2)
         val b = road(3, 6, 2)
 
         val f1 = fieldPlantable(10, 8, 2).apply {
-            state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 100.0
+            state = PlantableState.GROWING
+            (plant as FieldPlant).harvestEstimate = 100.0
         }
         val f2 = fieldPlantable(11, 10, 2).apply {
-            state = PlantableState.GROWING; (plant as FieldPlant).harvestEstimate = 200.0
+            state = PlantableState.GROWING
+            (plant as FieldPlant).harvestEstimate = 200.0
         }
 
         val map = tileMapOf(home, a, b, f1, f2)

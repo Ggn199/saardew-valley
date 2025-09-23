@@ -1,29 +1,25 @@
 package de.unisaarland.cs.se.selab.parser
 
-import com.github.erosb.jsonsKema.SchemaLoader
-import kotlin.math.absoluteValue
-
+import com.github.erosb.jsonsKema.FormatValidationPolicy
 import com.github.erosb.jsonsKema.JsonParser
+import com.github.erosb.jsonsKema.SchemaLoader
 import com.github.erosb.jsonsKema.ValidationFailure
 import com.github.erosb.jsonsKema.Validator
 import com.github.erosb.jsonsKema.ValidatorConfig
-import com.github.erosb.jsonsKema.FormatValidationPolicy
-
-import org.json.JSONArray
-import org.json.JSONObject
-
 import de.unisaarland.cs.se.selab.map.Coordinate
-import de.unisaarland.cs.se.selab.map.Tile
-import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.map.Direction
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
-
-import de.unisaarland.cs.se.selab.plant.PlantType
+import de.unisaarland.cs.se.selab.map.Tile
+import de.unisaarland.cs.se.selab.map.TileMap
+import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
-import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.absoluteValue
 
 /**
  * Parser for the entire map, including all tiles.
@@ -241,12 +237,18 @@ class MapParser {
         }
         when (type) {
             TileType.FARMSTEAD, TileType.MEADOW -> {
-                if (shape != shapeSquare) {return Result.
-                failure(ValidationException("$type must be square (odd/odd coordinates)"))}
+                if (shape != shapeSquare) {
+                    return Result.failure(
+                        ValidationException("$type must be square (odd/odd coordinates)")
+                    )
+                }
             }
             TileType.FIELD, TileType.PLANTATION -> {
-                if (shape != shapeOctagonal) {return Result.
-                failure(ValidationException("$type must be octagonal (even/even coordinates)"))}
+                if (shape != shapeOctagonal) {
+                    return Result.failure(
+                        ValidationException("$type must be octagonal (even/even coordinates)")
+                    )
+                }
             }
             else -> {}
         }

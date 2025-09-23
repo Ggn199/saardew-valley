@@ -1,27 +1,27 @@
 package de.unisaarland.cs.se.selab.parser
 
-import com.github.erosb.jsonsKema.SchemaLoader
-import com.github.erosb.jsonsKema.ValidatorConfig
-import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.Validator
-import com.github.erosb.jsonsKema.ValidationFailure
 import com.github.erosb.jsonsKema.FormatValidationPolicy
+import com.github.erosb.jsonsKema.JsonParser
+import com.github.erosb.jsonsKema.SchemaLoader
+import com.github.erosb.jsonsKema.ValidationFailure
+import com.github.erosb.jsonsKema.Validator
+import com.github.erosb.jsonsKema.ValidatorConfig
 import de.unisaarland.cs.se.selab.Cloud
 import de.unisaarland.cs.se.selab.CloudHandler
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
-import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
 import de.unisaarland.cs.se.selab.incidents.AnimalAttackIncident
 import de.unisaarland.cs.se.selab.incidents.BeeHappyIncident
-import de.unisaarland.cs.se.selab.incidents.DroughtIncident
 import de.unisaarland.cs.se.selab.incidents.BrokenMachineIncident
 import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
+import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
+import de.unisaarland.cs.se.selab.incidents.DroughtIncident
 import de.unisaarland.cs.se.selab.incidents.Incident
+import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
-import de.unisaarland.cs.se.selab.map.Tile
-import de.unisaarland.cs.se.selab.Constants
-import org.json.JSONObject
 import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * * ScenarioParser is responsible for parsing scenario JSON files to create Cloud and Incident objects.
@@ -84,8 +84,9 @@ class ScenarioParser {
             val duration = getDurationJson(obj)
             if (id > Cloud.maxCloudId) Cloud.maxCloudId = id
             val tile = tileMap.getTileById(location)
-            if (tile == null || tile.type == TileType.VILLAGE)
-            {return Result.failure(ParsingException("Invalid cloud location $location"))}
+            if (tile == null || tile.type == TileType.VILLAGE) {
+                return Result.failure(ParsingException("Invalid cloud location $location"))
+            }
             clouds.add(Cloud(id, location, amount, duration))
         }
         return Result.success(clouds)
@@ -130,8 +131,12 @@ class ScenarioParser {
         ids.add(id)
         val type = obj.getString("type")
         val tick = obj.getInt("tick")
-        val (location, radius) = if (type != "AnimalAttack")
-        {Pair(getLocationJson(obj), obj.getInt("radius")) } else {Pair(-1, -1)}
+        val (location, radius) =
+            if (type != "AnimalAttack") {
+                Pair(getLocationJson(obj), obj.getInt("radius"))
+            } else {
+                Pair(-1, -1)
+            }
         val tileTypeMap = if (type != "BrokenMachine") {
             if (tileMap.getTileById(location) == null) {
                 return Result.failure(ParsingException("Incident id: $id has invalid location $location"))
@@ -143,7 +148,7 @@ class ScenarioParser {
         }
 
         return when (type) {
-            "CloudCreation" -> createCloudCreationIncident(obj, id, tick, tileTypeMap, cloudHandler,cloudCreationMap)
+            "CloudCreation" -> createCloudCreationIncident(obj, id, tick, tileTypeMap, cloudHandler, cloudCreationMap)
             "AnimalAttack" -> createAnimalAttackIncident(id, tick, tileTypeMap)
             "BeeHappy" -> createBeeHappyIncident(obj, id, tick, tileTypeMap)
             "Drought" -> createDroughtIncident(id, tick, tileTypeMap)
@@ -210,8 +215,9 @@ class ScenarioParser {
     ): Result<Incident> {
         val tileIds = tiles.filterValues { it == TileType.FIELD || it == TileType.PLANTATION }.keys.toList()
         if (tileIds.isEmpty()) {
-            return Result.failure(ParsingException
-                ("Drought incident id: $id has no field or plantation tiles in radius"))
+            return Result.failure(
+                ParsingException("Drought incident id: $id has no field or plantation tiles in radius")
+            )
         }
         return Result.success(DroughtIncident(id, tick, tileIds))
     }
@@ -225,8 +231,9 @@ class ScenarioParser {
         val machineId = obj.getInt("machineid")
         val duration = getDurationJson(obj)
         val machine = farms.flatMap { it.machines }.firstOrNull { it.id == machineId }
-            ?: return Result.failure(ParsingException
-                ("BrokenMachine incident id: $id references non-existent machine id: $machineId"))
+            ?: return Result.failure(
+                ParsingException("BrokenMachine incident id: $id references non-existent machine id: $machineId")
+            )
         return Result.success(BrokenMachineIncident(id, tick, machine, duration))
     }
 
@@ -237,12 +244,14 @@ class ScenarioParser {
         tile: Tile?
     ): Result<Incident> {
         if (tile == null) {
-            return Result.failure(ParsingException
-                (String.format(Constants.INVALID_LOCATION_ERROR, id, getLocationJson(obj))))
+            return Result.failure(
+                ParsingException(String.format(Constants.INVALID_LOCATION_ERROR, id, getLocationJson(obj)))
+            )
         }
         if (tile.type != TileType.ROAD && tile.type != TileType.FIELD) {
-            return Result.failure(ParsingException
-                ("CityExpansion incident id: $id is not expanding into a valid tile type"))
+            return Result.failure(
+                ParsingException("CityExpansion incident id: $id is not expanding into a valid tile type")
+            )
         }
         return Result.success(CityExpansionIncident(id, tick, tile.id))
     }
