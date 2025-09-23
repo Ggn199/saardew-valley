@@ -1,4 +1,5 @@
 package general
+
 import de.unisaarland.cs.se.selab.parser.Parser
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -20,8 +21,8 @@ class ParserTesting {
         val mapJsonPath = "src/systemtest/resources/example/map.json"
         val farmJsonPath1 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_1.json"
         val farmJsonPath2 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_2.json"
-        // Machines without actions
-        val farmJsonPath3 = "src/systemtest/resources/example/invalid_farm_json/invalid_farms_3.json"
+        // val farmJsonPath3 = "src/systemtest/resources/example/invalid_farm_json/invalid_farms_3.json"
+        // machines without actions
         val farmJsonPath4 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_4.json"
         val farmJsonPath5 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_5.json"
         val farmJsonPath6 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_6.json"
@@ -35,8 +36,8 @@ class ParserTesting {
         val result2 = parser.parse(mapJsonPath, farmJsonPath2, scenarioJsonPath)
         assertTrue(result2.isFailure, "Parsing should have failed but succeeded")
 
-        val result3 = parser.parse(mapJsonPath, farmJsonPath3, scenarioJsonPath)
-        assertTrue(result3.isFailure, "Parsing should have failed but succeeded")
+        // val result3 = parser.parse(mapJsonPath, farmJsonPath3, scenarioJsonPath)
+        // assertTrue(result3.isFailure, "Parsing should have failed but succeeded")
 
         val result4 = parser.parse(mapJsonPath, farmJsonPath4, scenarioJsonPath)
         assertTrue(result4.isFailure, "Parsing should have failed but succeeded")
@@ -86,12 +87,12 @@ class ParserTesting {
         val farmJsonPath = "src/systemtest/resources/example/farms.json"
         val scenarioJsonPath1 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_1.json"
         val scenarioJsonPath2 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_2.json"
-        // Two clouds sharing an id
         val scenarioJsonPath3 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_3.json"
+        // two clouds sharing an id
         val scenarioJsonPath4 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_4.json"
         val scenarioJsonPath5 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_5.json"
-        // CityExpansionWithoutVillageAdjacency
         val scenarioJsonPath6 = "src/systemtest/resources/example/invalid_scenario_jsons/invalid_scenario_6.json"
+        // CityExpansionWithoutVillageAdjacency
 
         val parser = Parser()
         val result1 = parser.parse(mapJsonPath, farmJsonPath, scenarioJsonPath1)

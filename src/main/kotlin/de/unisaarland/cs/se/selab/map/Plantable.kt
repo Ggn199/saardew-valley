@@ -126,11 +126,13 @@ class Plantable(
         actionsNeeded: MutableList<ActionType>,
         yearTick: Int
     ) {
-        if (state != PlantableState.GROWING) return
+        val p = plant ?: return // local snapshot, early-exit if null
 
-        when (val plantType = (plant?.plantType ?: error("null assertion message 6")) as FieldPlantType) {
+        val fieldPlant = p as? FieldPlant ?: return
+        if (state != PlantableState.GROWING) return
+        when (val plantType = fieldPlant.plantType) {
             FieldPlantType.POTATO -> {
-                if (yearTick in plant!!.plantType.harvestingWindow) {
+                if (yearTick in fieldPlant.plantType.harvestingWindow) {
                     actionsNeeded.add(ActionType.HARVESTING)
                 }
             }
@@ -143,7 +145,7 @@ class Plantable(
                 if (yearTick in w) actionsNeeded.add(ActionType.HARVESTING)
             }
             FieldPlantType.PUMPKIN -> {
-                if (yearTick in plant!!.plantType.harvestingWindow) {
+                if (yearTick in fieldPlant.plantType.harvestingWindow) {
                     actionsNeeded.add(ActionType.HARVESTING)
                 }
             }
@@ -156,12 +158,10 @@ class Plantable(
         currentTick: Int
     ) {
         if (state != PlantableState.EMPTY) return
-
-        val fieldPlantType = plant!!.plantType as FieldPlantType
-        val sowingWindowWithLateSowing = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
-        if (yearTick in sowingWindowWithLateSowing &&
-            ((plant ?: error("null assertion message 5")) as FieldPlant).sowedAtTick != currentTick
-        ) {
+        val p = plant ?: return
+        val fieldPlant = p as? FieldPlant ?: return
+        val sowingWindowWithLate = extendWithLateWindowWithTwoTicks(fieldPlant.plantType.sowingWindow)
+        if (yearTick in sowingWindowWithLate && fieldPlant.sowedAtTick != currentTick) {
             actionsNeeded.add(ActionType.SOWING)
         }
     }
@@ -186,9 +186,10 @@ class Plantable(
         yearTick: Int,
         currentTick: Int
     ) {
+        val p = plant ?: return // local snapshot, early-exit if null
+        val plantationPlant = p as? PlantationPlant ?: return
         if (state != PlantableState.GROWING) return
-
-        val plantationPlantType = plant!!.plantType as PlantationPlantType
+        val plantationPlantType = plantationPlant.plantType
         if (yearTick in plantationPlantType.cuttingWindow &&
             ((plant ?: error("null assertion message 2")) as PlantationPlant).cutAtTick != currentTick
         ) {

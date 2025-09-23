@@ -78,22 +78,18 @@ class FarmParser {
         if (farmValidation != null) {
             return Result.failure(ParsingException(farmValidation.message))
         }
+
         val id = farmObj.getInt(Constants.ID)
         val name = farmObj.getString("name")
+
         val farmsteads = farmObj.getJSONArray("farmsteads").let { arr ->
-            (0 until arr.length()).map {
-                arr.getInt(it)
-            }
+            (0 until arr.length()).map { idx -> arr.getInt(idx) }
         }
         val fields = farmObj.getJSONArray("fields").let { arr ->
-            (0 until arr.length()).map {
-                arr.getInt(it)
-            }
+            (0 until arr.length()).map { idx -> arr.getInt(idx) }
         }
         val plantations = farmObj.getJSONArray("plantations").let { arr ->
-            (0 until arr.length()).map {
-                arr.getInt(it)
-            }
+            (0 until arr.length()).map { idx -> arr.getInt(idx) }
         }
 
         val validationError = validateFarmComponents(farmsteads, fields, plantations, tileMap)
@@ -102,20 +98,24 @@ class FarmParser {
         }
 
         val machinesArray = farmObj.getJSONArray("machines")
-        val machinesResult = parseMachines(machinesArray, farmsteads)
-        if (machinesResult.isFailure) {
-            return Result.failure(machinesResult.exceptionOrNull() ?: ParsingException("Unknown parsing error"))
-        }
-        val machines = machinesResult.getOrNull()!!
+        val machines: List<Machine> = parseMachines(machinesArray, farmsteads)
+            .getOrElse { ex -> return Result.failure(ex) }
 
         val sowingPlansArray = farmObj.getJSONArray("sowingPlans")
-        val sowingPlansResult = parseSowingPlans(sowingPlansArray, tileMap, machines, fields)
-        if (sowingPlansResult.isFailure) {
-            return Result.failure(sowingPlansResult.exceptionOrNull()!!)
-        }
-        val sowingPlans = sowingPlansResult.getOrNull()!!
+        val sowingPlans: List<SowingPlan> = parseSowingPlans(sowingPlansArray, tileMap, machines, fields)
+            .getOrElse { ex -> return Result.failure(ex) }
 
-        return Result.success(Farm(id, name, farmsteads, fields, plantations, machines.toMutableList(), sowingPlans))
+        return Result.success(
+            Farm(
+                id = id,
+                name = name,
+                farmsteads = farmsteads,
+                fields = fields,
+                plantations = plantations,
+                machines = machines.toMutableList(),
+                sowingPlans = sowingPlans
+            )
+        )
     }
 
     private fun validateFarmComponents(
@@ -176,17 +176,20 @@ class FarmParser {
         farmsteads: List<Int>
     ): Result<List<Machine>> {
         val machines = mutableListOf<Machine>()
+        val seenIds = HashSet<Int>()
+
         for (i in 0 until machinesArray.length()) {
-            val machineObj = machinesArray.getJSONObject(i)
-            val mID = machineObj.getInt(Constants.ID)
-            if (machines.any { it.id == mID }) {
-                return Result.failure(ParsingException("Duplicate machine ID $mID"))
+            val obj = machinesArray.getJSONObject(i)
+            val id = obj.getInt(Constants.ID)
+
+            if (!seenIds.add(id)) {
+                return Result.failure(ParsingException("Duplicate machine ID $id"))
             }
-            val machinesResult = parseMachine(machineObj, farmsteads)
-            if (machinesResult.isFailure) {
-                return Result.failure(machinesResult.exceptionOrNull()!!)
-            }
-            machines.add(machinesResult.getOrNull()!!)
+
+            val machine = parseMachine(obj, farmsteads)
+                .getOrElse { ex -> return Result.failure(ex) }
+
+            machines += machine
         }
         return Result.success(machines)
     }
@@ -244,17 +247,20 @@ class FarmParser {
         fields: List<Int>
     ): Result<List<SowingPlan>> {
         val sowingPlans = mutableListOf<SowingPlan>()
+        val seenIds = HashSet<Int>()
+
         for (i in 0 until sowingPlansArray.length()) {
-            val sowingPlanObj = sowingPlansArray.getJSONObject(i)
-            val sPiD = sowingPlanObj.getInt(Constants.ID)
-            if (sowingPlans.any { it.id == sPiD }) {
-                return Result.failure(ParsingException("Duplicate sowing plan ID $sPiD"))
+            val obj = sowingPlansArray.getJSONObject(i)
+            val id = obj.getInt(Constants.ID)
+
+            if (!seenIds.add(id)) {
+                return Result.failure(ParsingException("Duplicate sowing plan ID $id"))
             }
-            val sowingPlanResult = parseSowingPlan(sowingPlanObj, tileMap, machines, fields)
-            if (sowingPlanResult.isFailure) {
-                return Result.failure(sowingPlanResult.exceptionOrNull()!!)
-            }
-            sowingPlans.add(sowingPlanResult.getOrNull()!!)
+
+            val plan = parseSowingPlan(obj, tileMap, machines, fields)
+                .getOrElse { ex -> return Result.failure(ex) }
+
+            sowingPlans += plan
         }
         return Result.success(sowingPlans)
     }

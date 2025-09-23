@@ -102,7 +102,9 @@ class MachineController {
                 plantable.plant = plant
                 plantable.state = PlantableState.GROWING
                 plant.harvestEstimate = plantType.initialHarvestEstimate
-                Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
+                if (sowingPlanId != null) {
+                    Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
+                }
             }
 
             ActionType.HARVESTING -> {
@@ -123,7 +125,9 @@ class MachineController {
                     // I did not add this for now because plantations will grow continuously
                     else -> {}
                 }
-                Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)
+                if (planttype != null) {
+                    Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)
+                }
             }
 
             ActionType.CUTTING -> {

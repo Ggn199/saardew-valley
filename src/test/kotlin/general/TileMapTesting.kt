@@ -44,7 +44,12 @@ class TileMapTesting {
     @Test
     fun testGetTileById() {
         val coord = Coordinate(0, 0)
-        val tile = Tile(1, coord, TileType.ROAD, ownerId = 42)
+        val tile = Tile(
+            1,
+            coord,
+            TileType.ROAD,
+            ownerId = 42
+        )
         val tileMap = TileMap(
             idToTile = mutableMapOf(1 to tile),
             coordinateToTile = mutableMapOf(coord to tile)
@@ -54,7 +59,12 @@ class TileMapTesting {
 
     @Test
     fun testIsValidStep() {
-        val tile = Tile(2, Coordinate(1, 1), TileType.ROAD, ownerId = 1)
+        val tile = Tile(
+            2,
+            Coordinate(1, 1),
+            TileType.ROAD,
+            ownerId = 1
+        )
         val tileMap = TileMap(
             idToTile = mutableMapOf(2 to tile),
             coordinateToTile = mutableMapOf(tile.coordinates to tile)
@@ -251,14 +261,6 @@ class TileMapTesting {
         assertNotNull(res)
         assertEquals(5, res.id)
     }
-
-  /*  @Test
-    fun `getCoordinateByTileId works`() {
-        val t = road(5, 2, 4)
-        val m = tileMapOf(t)
-        assertEquals(Coordinate(2, 4), m.getCoordinateByTileId(5))
-    }
-*/
 
     @Test
     fun `getTileIdInDirection works`() {

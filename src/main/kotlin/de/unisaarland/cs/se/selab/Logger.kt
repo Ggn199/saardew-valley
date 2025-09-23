@@ -264,14 +264,12 @@ object Logger {
      * @param sowingPlanID The ID of the sowing plan according to which the machine sowed.
      */
 
-    fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int?) {
-        if (sowingPlanID != null) {
-            log(
-                LogLevel.IMPORTANT,
-                "[IMPORTANT] Farm Sowing: Machine $machineID has " +
-                    "sowed $type according to sowing plan $sowingPlanID."
-            )
-        }
+    fun logFarmSowing(machineID: Int, type: PlantType, sowingPlanID: Int) {
+        log(
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Farm Sowing: Machine $machineID has " +
+                "sowed $type according to sowing plan $sowingPlanID."
+        )
     }
 
     /**
@@ -281,13 +279,11 @@ object Logger {
      * @param plantType The type of plant that was harvested.
      */
 
-    fun logFarmHarvest(machineID: Int, amount: Int, plantType: PlantType?) {
-        if (plantType == null) {
-            log(
-                LogLevel.IMPORTANT,
-                "[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest."
-            )
-        }
+    fun logFarmHarvest(machineID: Int, amount: Int, plantType: PlantType) {
+        log(
+            LogLevel.IMPORTANT,
+            "[IMPORTANT] Farm Harvest: Machine $machineID has collected $amount g of $plantType harvest."
+        )
     }
 
     /**
