@@ -16,6 +16,7 @@ class Simulation(
     private val yearTick: Int
 ) {
     private var currentTick = 0
+    private var yearTicK = yearTick
     private val tilemap: TileMap = simData.tileMap
 
     private val cloudHandler: CloudHandler = simData.cloudHandler
@@ -52,7 +53,7 @@ class Simulation(
      * Logs the start of each tick.
      */
     private fun tick() {
-        Logger.logTickStartedInYearTick(currentTick, yearTick)
+        Logger.logTickStartedInYearTick(currentTick, yearTicK)
         // 1. set sunlights and reduce moisture phase
         environmentHandler.setSunlightForTick(currentTick)
         environmentHandler.reduceSoilMoisture()
@@ -68,6 +69,7 @@ class Simulation(
         // 4. Harvest Calculation Phase
         harvestCalculator.updateHarvestEstimates(currentTick, yearTick, farmHandler.farms)
         currentTick++
+        yearTicK++
     }
 
     /** Terminates the simulation.
