@@ -97,6 +97,12 @@ class CloudCreationIncident(
     }
 
     private fun mergeDuration(existing: Int, incoming: Int): Int {
-        return if (existing == -1 || incoming == -1) -1 else maxOf(existing, incoming)
+        return if (existing == -1) {
+            incoming
+        } else if (incoming == -1) {
+            existing
+        } else {
+            minOf(existing, incoming)
+        }
     }
 }
