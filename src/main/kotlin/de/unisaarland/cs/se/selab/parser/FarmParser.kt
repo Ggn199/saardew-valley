@@ -127,6 +127,9 @@ class FarmParser {
         if (farmsteads.isEmpty()) {
             errors.add("Farm must have at least one farmstead")
         }
+        if (fields.isEmpty() && plantations.isEmpty()) {
+            return Result.failure(ValidationException("Farm must have at least one field or plantation"))
+        }
         checkExistenceOwnershipDuplicates(ownerId, farmsteads, TileType.FARMSTEAD, tileMap, errors)
         checkExistenceOwnershipDuplicates(ownerId, fields, TileType.FIELD, tileMap, errors)
         checkExistenceOwnershipDuplicates(ownerId, plantations, TileType.PLANTATION, tileMap, errors)
