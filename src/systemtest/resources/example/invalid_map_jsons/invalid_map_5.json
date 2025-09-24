@@ -1,5 +1,18 @@
 {
   "tiles": [
-    { "id": 2, "coordinates": { "x": 1, "y": 1 }, "category": "FIELD", "farm": 0, "capacity": 10000, "plant": "WHEAT", "airflow": false }
+    {
+      "id": 5,
+      "category": "ROAD",
+      "coordinates": {"x": 2, "y": 2},
+      "airflow": false
+    },
+    {
+      "id": 1,
+      "category": "FARMSTEAD",
+      "coordinates": { "x": 1, "y": 1 },
+      "airflow": false,
+      "farm": 10,
+      "shed": true
+    }
   ]
 }

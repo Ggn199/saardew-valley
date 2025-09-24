@@ -1,0 +1,40 @@
+{
+  "farms": [
+    {
+      "id": 6,
+      "name": "F",
+      "farmsteads": [30],
+      "fields": [400],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 30,
+          "name": "F-M1",
+          "actions": ["SOWING"],
+          "plants": ["OAT"],
+          "duration": 1,
+          "location": 30
+        }
+      ],
+      "sowingPlans": []
+    },
+    {
+      "id": 6,
+      "name": "F",
+      "farmsteads": [31],
+      "fields": [],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 31,
+          "name": "F-M2",
+          "actions": ["HARVESTING"],
+          "plants": ["OAT"],
+          "duration": 1,
+          "location": 31
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

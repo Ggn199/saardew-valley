@@ -1,7 +1,7 @@
 {
   "tiles": [
     {
-      "id": 0,
+      "id": 5,
       "coordinates": { "x": 1, "y": 1 },
       "category": "FARMSTEAD",
       "farm": 0,
@@ -27,7 +27,7 @@
       "airflow": false
     },
     {
-      "id": 5,
+      "id": 7,
       "coordinates": { "x": 2, "y": 4 },
       "category": "FIELD",
       "farm": 0,

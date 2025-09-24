@@ -81,7 +81,7 @@ class MachineControllerTesting {
 
         assertEquals(PlantableState.GROWING, f.state)
         assertNotNull(f.plant)
-        assertEquals(FieldPlantType.WHEAT.initialHarvestEstimate.toDouble(), f.plant!!.harvestEstimate)
+        assertEquals<Int>(FieldPlantType.WHEAT.initialHarvestEstimate, f.plant!!.harvestEstimate)
         assertTrue(m.used)
         assertEquals(m.duration, m.dayCounter)
     }
@@ -94,7 +94,7 @@ class MachineControllerTesting {
         val f = fieldPlantable(10, 4, 2)
         // Put it in growing state with some estimate
         f.state = PlantableState.GROWING
-        ((f.plant ?: error("null assertion message")) as FieldPlant).harvestEstimate = 250.0
+        ((f.plant ?: error("null assertion message")) as FieldPlant).harvestEstimate = 250
 
         val mc = MachineController()
         val m = machine(home = farm.id, located = f.id)
@@ -111,8 +111,8 @@ class MachineControllerTesting {
 
         // estimate set to 0, amounts accumulated, state & flags updated
         // assertEquals(0.0, (f.plant as FieldPlant).harvestEstimate)
-        assertTrue((f.harvestedAmountInTick[FieldPlantType.WHEAT] ?: 0.0) > 0.0)
-        assertTrue((f.harvestedAmountInSimulation[FieldPlantType.WHEAT] ?: 0.0) > 0.0)
+        assertTrue((f.harvestedAmountInTick[FieldPlantType.WHEAT] ?: 0) > 0)
+        assertTrue((f.harvestedAmountInSimulation[FieldPlantType.WHEAT] ?: 0) > 0)
         assertEquals(PlantableState.FALLOW, f.state)
         assertEquals(Constants.FALLOW_DURATION, f.fallowForTicks)
         assertTrue(m.isCarryingHarvest)
@@ -181,11 +181,11 @@ class MachineControllerTesting {
 
         val f1 = fieldPlantable(10, 8, 2).apply {
             state = PlantableState.GROWING
-            ((plant ?: error("null assertion message 2")) as FieldPlant).harvestEstimate = 100.0
+            ((plant ?: error("null assertion message 2")) as FieldPlant).harvestEstimate = 100
         }
         val f2 = fieldPlantable(11, 10, 2).apply {
             state = PlantableState.GROWING
-            ((plant ?: error("null assertion message 1")) as FieldPlant).harvestEstimate = 200.0
+            ((plant ?: error("null assertion message 1")) as FieldPlant).harvestEstimate = 200
         }
 
         val map = tileMapOf(home, a, b, f1, f2)

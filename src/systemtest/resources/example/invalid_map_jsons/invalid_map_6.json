@@ -1,5 +1,15 @@
 {
   "tiles": [
-    { "id": 2, "coordinates": { "x": 2, "y": 2 }, "category": "FIELD", "farm": 0, "plant": "WHEAT", "airflow": false }
+    {
+      "id": 0,
+      "category": "FOREST",
+      "coordinates": { "x": -5, "y": -1 },
+      "airflow": true
+    },
+    {
+      "id": 1,
+      "category": "VILLAGE",
+      "coordinates": { "x": -4, "y": -2 }
+    }
   ]
 }

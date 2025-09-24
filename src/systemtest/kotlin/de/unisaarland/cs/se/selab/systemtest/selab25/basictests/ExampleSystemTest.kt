@@ -12,12 +12,12 @@ class ExampleSystemTest : ExampleSystemTestExtension() {
     override val description = "Tests statistics after 0 ticks."
 
     // Paths are relative from the `src/systemtest/resources` directory.
-    override val farms = "example/farms.json"
-    override val scenario = "example/scenario.json"
-    override val map = "example/map.json"
+    override val farms = "classpath://example/farms.json"
+    override val scenario = "classpath://example/scenario.json"
+    override val map = "classpath://example/map.json"
 
     override val logLevel = "DEBUG"
-    override val maxTicks = 0
+    override val maxTicks = 1
     override val startYearTick = 1
 
     override suspend fun run() {

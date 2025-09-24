@@ -191,13 +191,13 @@ class CloudHandler(
 
     private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
-        val newDuration : Int
-        if (cloud1.duration == -1) {
-            newDuration = cloud2.duration
+        val newDuration: Int
+        newDuration = if (cloud1.duration == -1) {
+            cloud2.duration
         } else if (cloud2.duration == -1) {
-            newDuration = cloud1.duration
+            cloud1.duration
         } else {
-            newDuration = minOf(cloud1.duration, cloud2.duration)
+            minOf(cloud1.duration, cloud2.duration)
         }
         val newLocation = cloud2.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)

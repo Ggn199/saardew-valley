@@ -1,0 +1,24 @@
+{
+  "farms": [
+    {
+      "id": 5,
+      "name": "E",
+      "farmsteads": [20],
+      "fields": [300],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 20,
+          "name": "E-M",
+          "actions": ["SOWING"],
+          "plants": ["POTATO", "WHEAT", "OAT", "PUMPKIN"],
+          "duration": 1,
+          "location": 20
+        }
+      ],
+      "sowingPlans": [
+        { "id": 0, "tick": 0, "plant": "APPLE", "fields": [300] }
+      ]
+    }
+  ]
+}

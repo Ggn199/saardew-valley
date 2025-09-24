@@ -50,7 +50,7 @@ enum class FieldPlantType(
             get() = Constants.POTATO_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.POTATO_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.POTATO_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.POTATO_ANIMAL_PENALTY
@@ -76,7 +76,7 @@ enum class FieldPlantType(
             get() = Constants.WHEAT_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.WHEAT_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.WHEAT_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.WHEAT_ANIMAL_PENALTY
@@ -102,7 +102,7 @@ enum class FieldPlantType(
             get() = Constants.OAT_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.OAT_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.OAT_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.OAT_ANIMAL_PENALTY
@@ -128,7 +128,7 @@ enum class FieldPlantType(
             get() = Constants.PUMPKIN_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.PUMPKIN_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.PUMPKIN_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.PUMPKIN_ANIMAL_PENALTY

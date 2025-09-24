@@ -1,0 +1,40 @@
+{
+  "farms": [
+    {
+      "id": 3,
+      "name": "D1",
+      "farmsteads": [11],
+      "fields": [200],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 10,
+          "name": "D1-M",
+          "actions": ["SOWING"],
+          "plants": ["WHEAT"],
+          "duration": 1,
+          "location": 11
+        }
+      ],
+      "sowingPlans": []
+    },
+    {
+      "id": 4,
+      "name": "D2",
+      "farmsteads": [12],
+      "fields": [200],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 11,
+          "name": "D2-M",
+          "actions": ["WEEDING"],
+          "plants": ["WHEAT"],
+          "duration": 1,
+          "location": 12
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

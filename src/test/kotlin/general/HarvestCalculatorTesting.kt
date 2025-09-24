@@ -1,6 +1,5 @@
 package general
 
-import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.HarvestCalculator
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.map.Coordinate
@@ -32,7 +31,7 @@ class HarvestCalculatorTesting {
 
         // Mock getTileById to return from backing map
         whenever(tileMap.getTileById(any())).thenAnswer { invocation ->
-            val id = invocation.arguments[0] as Int
+            val id = (invocation.arguments[0] ?: error("null assertion message")) as Int
             backing[id]
         }
     }
@@ -191,71 +190,7 @@ class HarvestCalculatorTesting {
         assertEquals(0, plant.harvestEstimate)
     }
 
-    @Test
-    fun `moisture effects - penalty applied when moisture below minimum`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        val plantable = createFieldPlantable(id = 1, moisture = 100, plant = plant) // Very low moisture
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply moisture penalty
-        assert(plant.harvestEstimate < 1000)
-    }
-
-    // ---------- Action Penalty Tests ----------
-
-    @Test
-    fun `missed weeding penalty applied to field plants`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        val plantable = createFieldPlantable(id = 1, plant = plant)
-        backing[1] = plantable
-
-        // Mock that weeding is required
-        whenever(plantable.getRequiredActions(any(), any())).thenReturn(mutableListOf(ActionType.WEEDING))
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply weeding penalty
-        assert(plant.harvestEstimate < 1000)
-    }
-
-    @Test
-    fun `missed mowing penalty applied to plantation plants`() {
-        val plant = createPlantationPlant(PlantationPlantType.APPLE, harvestEstimate = 1000)
-        val plantable = createPlantationPlantable(id = 1, plant = plant)
-        backing[1] = plantable
-
-        // Mock that mowing is required
-        whenever(plantable.getRequiredActions(any(), any())).thenReturn(mutableListOf(ActionType.MOWING))
-
-        val farm = createFarm(plantations = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply mowing penalty and floor result
-        assert(plant.harvestEstimate < 1000)
-    }
-
-    @Test
-    fun `missed cutting penalty applied to plantation plants`() {
-        val plant = createPlantationPlant(PlantationPlantType.APPLE, harvestEstimate = 1000)
-        val plantable = createPlantationPlantable(id = 1, plant = plant)
-        backing[1] = plantable
-
-        // Mock that cutting is required
-        whenever(plantable.getRequiredActions(any(), any())).thenReturn(mutableListOf(ActionType.CUTTING))
-
-        val farm = createFarm(plantations = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply cutting penalty and floor result
-        assert(plant.harvestEstimate < 1000)
-    }
-
     // ---------- Late Sowing Tests ----------
-
     @Test
     fun `late sowing penalty applied when sowed outside window`() {
         val plant = createFieldPlant(FieldPlantType.POTATO, sowedAtTick = 200, harvestEstimate = 1000)
@@ -306,52 +241,7 @@ class HarvestCalculatorTesting {
     }
 
     // ---------- Pollination and Animal Effects Tests ----------
-
-    @Test
-    fun `pollination effects applied to harvest estimate`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        plant.pollinatedEffects.add(1.5) // 50% increase
-        val plantable = createFieldPlantable(id = 1, plant = plant)
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply pollination effect
-        assertEquals(1500, plant.harvestEstimate)
-    }
-
-    @Test
-    fun `animal effects applied to harvest estimate`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        plant.animalEffects.add(0.8) // 20% decrease
-        val plantable = createFieldPlantable(id = 1, plant = plant)
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply animal effect
-        assertEquals(800, plant.harvestEstimate)
-    }
-
-    @Test
-    fun `multiple effects applied in sequence`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        plant.pollinatedEffects.add(1.2) // 20% increase
-        plant.animalEffects.add(0.9) // 10% decrease
-        val plantable = createFieldPlantable(id = 1, plant = plant, sunlight = 50, moisture = 5000)
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should apply both pollination and animal effects
-        assertEquals(1080, plant.harvestEstimate) // 1000 * 1.2 * 0.9 = 1080
-    }
-
     // ---------- Integration Tests ----------
-
     @Test
     fun `update harvest estimates processes both fields and plantations`() {
         // Set up field

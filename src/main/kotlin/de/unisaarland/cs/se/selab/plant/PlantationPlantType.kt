@@ -35,7 +35,7 @@ enum class PlantationPlantType(
             get() = Constants.APPLE_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.APPLE_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.APPLE_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.APPLE_ANIMAL_PENALTY
@@ -60,7 +60,7 @@ enum class PlantationPlantType(
             get() = Constants.ALMOND_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.ALMOND_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.ALMOND_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.ALMOND_ANIMAL_PENALTY
@@ -85,7 +85,7 @@ enum class PlantationPlantType(
             get() = Constants.CHERRY_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.CHERRY_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.CHERRY_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.CHERRY_ANIMAL_PENALTY
@@ -110,7 +110,7 @@ enum class PlantationPlantType(
             get() = Constants.GRAPE_MIN_MOISTURE
         override val maxSunlight: Int
             get() = Constants.GRAPE_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Double
+        override val initialHarvestEstimate: Int
             get() = Constants.GRAPE_INITIAL_ESTIMATE
         override val animalAttackPenalty: Double
             get() = Constants.GRAPE_ANIMAL_PENALTY

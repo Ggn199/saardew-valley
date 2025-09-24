@@ -6,8 +6,10 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import kotlin.math.floor
 import kotlin.math.pow
 
 /**
@@ -35,6 +37,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
             // Sort the tiles in order of increasing tile id.
             val plantableTileIds = (farm.fields + farm.plantations).sorted()
             for (tileId in plantableTileIds) {
+                if (tilemap.getTileById(tileId)?.type == TileType.VILLAGE) {
+                    continue
+                }
                 val plantAble = (tilemap.getTileById(tileId) ?: error("Tile does not exist")) as Plantable
                 val plant = plantAble.plant
                 if (plantAble.plant == null) continue
@@ -64,10 +69,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
                     checkAndApplyPollinationEffects(plantAble)
                     checkAndApplyAnimalEffects(plantAble)
                 }
-
             }
         }
     }
+
     /** Checks if mowing was missed and applies the corresponding penalty to the harvest estimate.
      *
      * @param currentTick The current tick in the game.
@@ -78,8 +83,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
         if (ActionType.MOWING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
             plant.harvestEstimate =
-                (plant.harvestEstimate * plant.plantType.mowingPenalty).let{ kotlin.math.floor(it).toInt() }
-            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate,plant.plantType)
+                (plant.harvestEstimate * plant.plantType.mowingPenalty).let { kotlin.math.floor(it).toInt() }
+            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
 
@@ -94,9 +99,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
             val plant = (plantable.plant ?: error("nul assertion message")) as PlantationPlant
             // Apply cutting penalty and round down to the nearest integer
             plant.harvestEstimate =
-                (plant.harvestEstimate * plant.plantType.cuttingPenalty).let{ kotlin.math.floor(it).toInt() }
-            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate,plant.plantType)
-
+                (plant.harvestEstimate * plant.plantType.cuttingPenalty).let { kotlin.math.floor(it).toInt() }
+            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
 
@@ -111,8 +115,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
             val plant = (plantable.plant ?: error("null assertion")) as FieldPlant
             val fieldPlantType = plant.plantType
             plant.harvestEstimate =
-                (plant.harvestEstimate * fieldPlantType.weedingPenalty).let{ kotlin.math.floor(it).toInt() }
-            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate,plant.plantType)
+                (plant.harvestEstimate * fieldPlantType.weedingPenalty).let { kotlin.math.floor(it).toInt() }
+            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
 
@@ -120,35 +124,32 @@ class HarvestCalculator(private var tilemap: TileMap) {
      *
      * @param plantable The plantable tile (field or plantation) to check.
      */
-    private fun checkAndApplyLateHarvestingEffects(
-        plantable: Plantable
-    ) { // we are penalizing this after the simulation but what if
-        // there are two late harvesting of POTATO in one simulation
-        // we might have to have a function to update it end of every tick
-        // same for the sowing I guess, there might be 2 late sowing in one plantable
-        if (plantable.harvestedAmountInSimulation.isEmpty()) return
-        val plantTypes = plantable.harvestedAmountInSimulation.keys
-        val harvestedAt = plantable.harvestedAtYearTick
-        for (plantType in plantTypes) {
+
+    private fun checkAndApplyLateHarvestingEffects(plantable: Plantable) {
+        val map = plantable.harvestedAmountInSimulation
+        if (map.isEmpty()) return
+
+        val harvestedAt = plantable.harvestedAtYearTick ?: return
+
+        fun lateDeficit(plantType: PlantType, harvestedAtTick: Int): Int? {
+            val maxTick = plantType.harvestingWindow.maxOrNull() ?: return null
+            return if (harvestedAtTick > maxTick) harvestedAtTick - maxTick else null
+        }
+
+        fun applyPenalty(amount: Int, plantType: PlantType, deficit: Int): Int {
+            // penalties[0] applies at deficit==1, penalties[1] at deficit==2, etc.
             val penalties = plantType.harvestPenalties
-            if (harvestedAt !in plantType.harvestingWindow) {
-                val deficit = harvestedAt?.minus(plantType.harvestingWindow.max())
-                when (deficit) {
-                    1 -> plantable.harvestedAmountInSimulation[plantType] =
-                        (plantable.harvestedAmountInSimulation[plantType] ?: 0) *
-                                penalties[0].let{ kotlin.math.floor(it).toInt() }
-
-                    2 -> plantable.harvestedAmountInSimulation[plantType] =
-                        (plantable.harvestedAmountInSimulation[plantType] ?: 0) *
-                                penalties[1].let{ kotlin.math.floor(it).toInt() }
-
-                    3 -> plantable.harvestedAmountInSimulation[plantType] =
-                        (plantable.harvestedAmountInSimulation[plantType] ?: 0) *
-                                penalties[2].let{ kotlin.math.floor(it).toInt() }
-
-                    else -> plantable.harvestedAmountInSimulation[plantType] = 0
-                }
+            return when {
+                deficit <= 0 -> amount
+                deficit <= penalties.size -> floor(amount * penalties[deficit - 1]).toInt().coerceAtLeast(0)
+                else -> 0 // beyond defined late-window → total loss (fits WHEAT/OAT rules)
             }
+        }
+
+        // iterate over snapshot to avoid concurrent modification pitfalls
+        for ((ptype, amount) in map.toMap()) {
+            val deficit = lateDeficit(ptype, harvestedAt) ?: continue
+            map[ptype] = applyPenalty(amount, ptype, deficit)
         }
     }
 
@@ -170,7 +171,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val factor = plant.plantType.sunlightPenalty
                 val newEstimate = plant.harvestEstimate * factor.pow(steps)
                 plant.harvestEstimate =
-                    newEstimate.coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt()}
+                    newEstimate.coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt() }
             }
         }
     }
@@ -190,8 +191,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val perStepPenalty = plant.plantType.moisturePenaltyInGrams.toDouble()
                 val reduction = steps * perStepPenalty
                 plant.harvestEstimate =
-                    (plant.harvestEstimate -
-                            reduction).coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt()}
+                    (
+                        plant.harvestEstimate -
+                            reduction
+                        ).coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt() }
             }
         }
     }
@@ -210,7 +213,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val deficit = sowedAt - fieldPlantType.sowingWindow.max()
                 val newEstimate = plant.harvestEstimate * penalty.pow(deficit)
                 plant.harvestEstimate =
-                    newEstimate.coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt()}
+                    newEstimate.coerceAtLeast(0.0).let { kotlin.math.floor(it).toInt() }
             }
         }
     }
@@ -222,7 +225,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
-            plant.harvestEstimate *= effect.let{ kotlin.math.floor(it).toInt()}
+            plant.harvestEstimate *= effect.let { kotlin.math.floor(it).toInt() }
         }
     }
 
@@ -233,7 +236,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyAnimalEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.animalEffects) {
-            plant.harvestEstimate *= effect.let{ kotlin.math.floor(it).toInt()}
+            plant.harvestEstimate *= effect.let { kotlin.math.floor(it).toInt() }
         }
     }
 
@@ -295,4 +298,3 @@ class HarvestCalculator(private var tilemap: TileMap) {
         }
     }
 }
-

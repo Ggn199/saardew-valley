@@ -10,7 +10,7 @@ interface PlantType {
     val harvestingWindow: List<Int>
     val minMoisture: Int
     val maxSunlight: Int
-    val initialHarvestEstimate: Double
+    val initialHarvestEstimate: Int
     val harvestPenalties: List<Double>
     val sunlightPenalty: Double
         get() = DEFAULT_SUNLIGHT_PENALTY
