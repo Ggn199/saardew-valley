@@ -273,10 +273,10 @@ class MapParser {
     }
 
     private fun validateNoExtraFields(tileObj: JSONObject, type: String, airflow: Boolean): Result<Unit> {
-        val allowedFields = getValidFieldsForType(type)
+        var allowedFields = getValidFieldsForType(type)
             .getOrElse { ex -> return Result.failure(ex) }
         if (airflow) {
-            allowedFields.plus(Constants.DIRECTION)
+            allowedFields = allowedFields.plus(Constants.DIRECTION)
         }
         val extraFields = tileObj.keys().asSequence().filter { it !in allowedFields }.toList()
         if (extraFields.isNotEmpty()) {

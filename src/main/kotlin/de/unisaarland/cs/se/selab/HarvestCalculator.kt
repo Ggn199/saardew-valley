@@ -259,7 +259,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
             var sumHarvestEstimate = 0
 
             for (field in farm.fields) {
-                val p = (tilemap.getTileById(field) ?: error("error")) as Plantable
+                val tile = tilemap.getTileById(field) ?: error("error")
+                if (tile.type == TileType.VILLAGE) {
+                    continue
+                }
+                val p = tile as Plantable
                 val harvestedMap = p.harvestedAmountInSimulation
 
                 sumFarmTotal += harvestedMap.values.sum()
