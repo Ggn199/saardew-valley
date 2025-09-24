@@ -1,7 +1,7 @@
 {
   "tiles": [
     {
-      "id": 5,
+      "id": 0,
       "coordinates": { "x": 1, "y": 1 },
       "category": "FARMSTEAD",
       "farm": 0,
@@ -20,15 +20,6 @@
     {
       "id": 2,
       "coordinates": { "x": 2, "y": 2 },
-      "category": "FIELD",
-      "farm": 0,
-      "capacity": 10000,
-      "possiblePlants": ["PUMPKIN", "WHEAT"],
-      "airflow": false
-    },
-    {
-      "id": 7,
-      "coordinates": { "x": 2, "y": 4 },
       "category": "FIELD",
       "farm": 0,
       "capacity": 10000,

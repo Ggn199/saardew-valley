@@ -309,6 +309,7 @@ class MapParser {
                     Constants.CATEGORY,
                     Constants.FARM,
                     Constants.AIRFLOW,
+                    Constants.CAPACITY,
                     Constants.POSSIBLEPLANTS,
 
                 )
