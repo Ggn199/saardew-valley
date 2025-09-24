@@ -141,9 +141,10 @@ class CloudHandler(
         Logger.logCloudMoved(cloud.id, cloud.amount, cloud.location, targetTileId)
         if (oldTile?.type == TileType.FIELD || oldTile?.type == TileType.PLANTATION) {
             val plantableTile = oldTile as Plantable
-            val sunlight = plantableTile.sunlight
+            var sunlight = plantableTile.sunlight
             if (sunlight != null) {
                 plantableTile.sunlight = maxOf(sunlight - SUNLIGHT_REDUCTION_ON_MOVE, 0)
+                sunlight = maxOf(sunlight - SUNLIGHT_REDUCTION_ON_MOVE, 0)
                 Logger.logCloudMoveSunlight(oldTile.id, sunlight)
             }
         }
@@ -190,7 +191,14 @@ class CloudHandler(
 
     private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
-        val newDuration = minOf(cloud1.duration, cloud2.duration)
+        val newDuration : Int
+        if (cloud1.duration == -1) {
+            newDuration = cloud2.duration
+        } else if (cloud2.duration == -1) {
+            newDuration = cloud1.duration
+        } else {
+            newDuration = minOf(cloud1.duration, cloud2.duration)
+        }
         val newLocation = cloud2.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
         // update maxCloudId for all clouds
