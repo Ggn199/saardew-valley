@@ -2,6 +2,7 @@ package de.unisaarland.cs.se.selab.systemtest.selab25
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsing
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 
 /**
  * Used for test registration
@@ -17,6 +18,7 @@ object SystemTestRegistration {
     fun registerSystemTestsForReferenceImplementation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())
+        testSuite.registerTest(SystemTestForParsingMaxTickZero())
     }
 
     /**

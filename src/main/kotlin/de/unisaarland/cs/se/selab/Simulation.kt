@@ -61,7 +61,7 @@ class Simulation(
         // 1.5 Cloud Phase
         cloudHandler.moveClouds()
         // 2. Farm Phase
-        farmHandler.startFarmPhase(currentTick, yearTick)
+        // farmHandler.startFarmPhase(currentTick, yearTick)
 
         // 3. Incident Phase
         incidentHandler.handleIncidents(currentTick)

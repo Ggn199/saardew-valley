@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.math.floor
@@ -42,21 +43,17 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val plantAble = (tilemap.getTileById(tileId) ?: error("Tile does not exist")) as Plantable
                 val plant = plantAble.plant
                 if (plantAble.plant == null) continue
-                if (plant?.plantType is PlantationPlantType) {
-                    val missingActions = mutableListOf<ActionType>()
+                if (plant?.plantType is FieldPlantType) {
                     checkAndApplySunlightEffects(plantAble)
                     checkAndApplyMoistureEffects(plantAble)
                     // Action penalties: CUTTING -> MOWING -> HARVESTING
-                    checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantAble, missingActions)
-                    checkAndApplyMissedMowingEffects(currentTick, yearTick, plantAble, missingActions)
-                    checkAndApplyMissedIrrigatingEffects(currentTick, yearTick, plantAble, missingActions)
-                    checkAndApplyLateHarvestingEffects(plantAble, missingActions)
+                    checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantAble)
+                    checkAndApplyMissedMowingEffects(currentTick, yearTick, plantAble)
+                    checkAndApplyLateHarvestingEffects(plantAble)
 
                     checkAndApplyPollinationEffects(plantAble)
                     checkAndApplyAnimalEffects(plantAble)
-                    logMissingActionsInOrder(tileId, missingActions)
                 } else {
-                    val missingActions = mutableListOf<ActionType>()
                     // Late SOWING applied first
                     checkAndApplyLateSowingEffects(plantAble)
 
@@ -64,15 +61,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
                     checkAndApplyMoistureEffects(plantAble)
 
                     // Missed WEEDING
-                    checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantAble, missingActions)
+                    checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantAble)
 
-                    checkAndApplyMissedIrrigatingEffects(currentTick, yearTick, plantAble, missingActions)
                     // Late/missed HARVESTING
-                    checkAndApplyLateHarvestingEffects(plantAble, missingActions)
+                    checkAndApplyLateHarvestingEffects(plantAble)
 
                     checkAndApplyPollinationEffects(plantAble)
                     checkAndApplyAnimalEffects(plantAble)
-                    logMissingActionsInOrder(tileId, missingActions)
                 }
             }
         }
@@ -84,17 +79,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param yearTick The current tick within the year (0-359).
      * @param plantable The plantable tile (field or plantation) to check.
      */
-    private fun checkAndApplyMissedMowingEffects(
-        currentTick: Int,
-        yearTick: Int,
-        plantable: Plantable,
-        missingActions: MutableList<ActionType>
-    ) {
+    private fun checkAndApplyMissedMowingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.MOWING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
             plant.harvestEstimate =
                 (plant.harvestEstimate * plant.plantType.mowingPenalty).let { floor(it).toInt() }
-            missingActions.add(ActionType.MOWING)
             Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
@@ -105,18 +94,12 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param yearTick The current tick within the year (0-359).
      * @param plantable The plantable tile (field or plantation) to check.
      */
-    private fun checkAndApplyMissedCuttingEffects(
-        currentTick: Int,
-        yearTick: Int,
-        plantable: Plantable,
-        missingActions: MutableList<ActionType>
-    ) {
+    private fun checkAndApplyMissedCuttingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.CUTTING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = (plantable.plant ?: error("nul assertion message")) as PlantationPlant
             // Apply cutting penalty and round down to the nearest integer
             plant.harvestEstimate =
                 (plant.harvestEstimate * plant.plantType.cuttingPenalty).let { floor(it).toInt() }
-            missingActions.add(ActionType.CUTTING)
             Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
@@ -127,38 +110,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param yearTick The current tick within the year (0-359).
      * @param plantable The plantable tile (field or plantation) to check.
      */
-    private fun checkAndApplyMissedWeedingEffects(
-        currentTick: Int,
-        yearTick: Int,
-        plantable: Plantable,
-        missingActions: MutableList<ActionType>
-    ) {
+    private fun checkAndApplyMissedWeedingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
         if (ActionType.WEEDING in plantable.getRequiredActions(currentTick, yearTick)) {
             val plant = (plantable.plant ?: error("null assertion")) as FieldPlant
             val fieldPlantType = plant.plantType
             plant.harvestEstimate =
                 (plant.harvestEstimate * fieldPlantType.weedingPenalty).let { floor(it).toInt() }
-            missingActions.add(ActionType.WEEDING)
             Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
-        }
-    }
-
-    /** Checks if irrigating was missed and applies the corresponding penalty to the harvest estimate.
-     *
-     * @param currentTick The current tick in the game.
-     * @param yearTick The current tick within the year (0-359).
-     * @param plantable The plantable tile (field or plantation) to check.
-     * @param missingActions The list to add missing actions to.
-     */
-    private fun checkAndApplyMissedIrrigatingEffects(
-        currentTick: Int,
-        yearTick: Int,
-        plantable: Plantable,
-        missingActions: MutableList<ActionType>
-    ) {
-        if (ActionType.IRRIGATING in plantable.getRequiredActions(currentTick, yearTick)) {
-            // Assuming there's an irrigatingPenalty property in the plant type
-            missingActions.add(ActionType.IRRIGATING)
         }
     }
 
@@ -167,30 +125,31 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param plantable The plantable tile (field or plantation) to check.
      */
 
-    private fun checkAndApplyLateHarvestingEffects(plantable: Plantable, missingActions: MutableList<ActionType>) {
-        if (plantable.harvestedAmountInSimulation.isEmpty()) return
-        val plantTypes = plantable.harvestedAmountInSimulation.keys
-        val harvestedAt = plantable.harvestedAtYearTick
+    private fun checkAndApplyLateHarvestingEffects(plantable: Plantable) {
+        val map = plantable.harvestedAmountInSimulation
+        if (map.isEmpty()) return
 
-        for (plantType in plantTypes) {
-            if (harvestedAt !in plantType.harvestingWindow) {
-                missingActions.add(ActionType.HARVESTING)
-                val deficit = harvestedAt?.minus(plantType.harvestingWindow.max())
-                val penalties = plantType.harvestPenalties
+        val harvestedAt = plantable.harvestedAtYearTick ?: return
 
-                val newAmount = when {
-                    deficit == 1 && penalties.isNotEmpty() ->
-                        floor((plantable.harvestedAmountInSimulation[plantType] ?: 0) * penalties[0]).toInt()
-                    deficit == 2 && penalties.size > 1 ->
-                        floor((plantable.harvestedAmountInSimulation[plantType] ?: 0) * penalties[1]).toInt()
-                    deficit == 3 && penalties.size > 2 ->
-                        floor((plantable.harvestedAmountInSimulation[plantType] ?: 0) * penalties[2]).toInt()
-                    else -> 0
-                }
+        fun lateDeficit(plantType: PlantType, harvestedAtTick: Int): Int? {
+            val maxTick = plantType.harvestingWindow.maxOrNull() ?: return null
+            return if (harvestedAtTick > maxTick) harvestedAtTick - maxTick else null
+        }
 
-                plantable.harvestedAmountInSimulation[plantType] = newAmount
-                Logger.logHarvestEstimateChanged(plantable.id, newAmount, plantType)
+        fun applyPenalty(amount: Int, plantType: PlantType, deficit: Int): Int {
+            // penalties[0] applies at deficit==1, penalties[1] at deficit==2, etc.
+            val penalties = plantType.harvestPenalties
+            return when {
+                deficit <= 0 -> amount
+                deficit <= penalties.size -> floor(amount * penalties[deficit - 1]).toInt().coerceAtLeast(0)
+                else -> 0 // beyond defined late-window → total loss (fits WHEAT/OAT rules)
             }
+        }
+
+        // iterate over snapshot to avoid concurrent modification pitfalls
+        for ((ptype, amount) in map.toMap()) {
+            val deficit = lateDeficit(ptype, harvestedAt) ?: continue
+            map[ptype] = applyPenalty(amount, ptype, deficit)
         }
     }
 
@@ -213,6 +172,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val newEstimate = plant.harvestEstimate * factor.pow(steps)
                 plant.harvestEstimate =
                     newEstimate.coerceAtLeast(0.0).let { floor(it).toInt() }
+                Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
             }
         }
     }
@@ -221,9 +181,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val plant = plantable.plant ?: return
         val minMoist = plant.plantType.minMoisture
         val moisture = plantable.moisture
-        if (moisture <= 0 && plant.harvestEstimate > 0) {
+        if (moisture <= 0) {
             plant.harvestEstimate = 0
-            Logger.logHarvestEstimateChanged(plantable.id, 0, plant.plantType)
             return
         }
         if (moisture < minMoist) {
@@ -345,22 +304,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
             Logger.logStatisticsTotalHarvestedAmountForEachPlantType(PlantationPlantType.CHERRY, sumCherry)
 
             Logger.logStatisticsTotalHarvestEstimateInMap(sumHarvestEstimate)
-        }
-    }
-    private fun logMissingActionsInOrder(tileId: Int, missingActions: List<ActionType>) {
-        if (missingActions.isEmpty()) return
-
-        val actionOrder = listOf(
-            ActionType.WEEDING,
-            ActionType.CUTTING,
-            ActionType.MOWING,
-            ActionType.IRRIGATING,
-            ActionType.HARVESTING
-        )
-        val orderedMissingActions = actionOrder.filter { it in missingActions }
-
-        if (orderedMissingActions.isNotEmpty()) {
-            Logger.logActionNotPerformed(tileId, orderedMissingActions)
         }
     }
 }
