@@ -1,0 +1,33 @@
+{
+  "tiles": [
+    {
+      "id": 50,
+      "coordinates": { "x": 20, "y": 10 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "270",
+      "farm": 3,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 51,
+      "coordinates": { "x": 22, "y": 12 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "315",
+      "farm": 3,
+      "capacity": 1500,
+      "plant": "GRAPE"
+    },
+    {
+      "id": 52,
+      "coordinates": { "x": 21, "y": 11 },
+      "category": "FARMSTEAD",
+      "airflow": true,
+      "direction": "135",
+      "farm": 3,
+      "shed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "tiles": [
+    {
+      "id": 1,
+      "coordinates": { "x": 0, "y": 0 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 1,
+      "possiblePlants": ["POTATO", "WHEAT", "OAT", "PUMPKIN"]
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 2, "y": 2 },
+      "category": "PLANTATION",
+      "airflow": false,
+      "farm": 2,
+      "capacity": 2147483647,
+      "plant": "APPLE"
+    }
+  ]
+}

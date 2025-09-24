@@ -1,0 +1,27 @@
+{
+  "tiles": [
+    {
+      "id": 0,
+      "coordinates": { "x": 10, "y": 10 },
+      "category": "ROAD",
+      "airflow": true,
+      "direction": "90"
+    },
+    {
+      "id": 2147483647,
+      "coordinates": { "x": 11, "y": 11 },
+      "category": "VILLAGE"
+
+    },
+    {
+      "id": 12,
+      "coordinates": { "x": 12, "y": 12 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "0",
+      "farm": 1,
+      "capacity": 500,
+      "plant": "CHERRY"
+    }
+  ]
+}

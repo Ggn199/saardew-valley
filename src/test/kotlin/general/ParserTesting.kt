@@ -3,6 +3,7 @@ package general
 import de.unisaarland.cs.se.selab.main
 import de.unisaarland.cs.se.selab.parser.MapParser
 import de.unisaarland.cs.se.selab.parser.Parser
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -84,6 +85,16 @@ class ParserTesting {
     }
 
     @Test
+    fun testParseMapWithValidMap() {
+        val mapJsonPath = "src/systemtest/resources/example/valid_map_jsons/farmTiles.json"
+        val mapJsonFile = File(mapJsonPath).readText()
+        val parser = MapParser()
+
+        val result = parser.parseMap(mapJsonFile)
+        assertTrue(result.isSuccess, "Parsing should have succeeded")
+    }
+
+    @Test
     fun testParseMapWithInvalidScenario() {
         val mapJsonPath = "src/systemtest/resources/example/map.json"
         val farmJsonPath = "src/systemtest/resources/example/farms.json"
@@ -129,15 +140,15 @@ class ParserTesting {
         val mapJsonPath8 = "src/systemtest/resources/example/mandatory_map_jsons/WeDontSpeakNegative.json"
         val mapJsonPath9 = "src/systemtest/resources/example/mandatory_map_jsons/WeHaveCompassAtHome.json"
 
-        val mapJsonFile1 = java.io.File(mapJsonPath1).readText()
-        val mapJsonFile2 = java.io.File(mapJsonPath2).readText()
-        val mapJsonFile3 = java.io.File(mapJsonPath3).readText()
-        val mapJsonFile4 = java.io.File(mapJsonPath4).readText()
-        val mapJsonFile5 = java.io.File(mapJsonPath5).readText()
-        val mapJsonFile6 = java.io.File(mapJsonPath6).readText()
-        val mapJsonFile7 = java.io.File(mapJsonPath7).readText()
-        val mapJsonFile8 = java.io.File(mapJsonPath8).readText()
-        val mapJsonFile9 = java.io.File(mapJsonPath9).readText()
+        val mapJsonFile1 = File(mapJsonPath1).readText()
+        val mapJsonFile2 = File(mapJsonPath2).readText()
+        val mapJsonFile3 = File(mapJsonPath3).readText()
+        val mapJsonFile4 = File(mapJsonPath4).readText()
+        val mapJsonFile5 = File(mapJsonPath5).readText()
+        val mapJsonFile6 = File(mapJsonPath6).readText()
+        val mapJsonFile7 = File(mapJsonPath7).readText()
+        val mapJsonFile8 = File(mapJsonPath8).readText()
+        val mapJsonFile9 = File(mapJsonPath9).readText()
 
         val parser = MapParser()
         val result1 = parser.parseMap(mapJsonFile1)

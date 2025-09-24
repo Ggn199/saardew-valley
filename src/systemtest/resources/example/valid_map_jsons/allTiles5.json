@@ -1,0 +1,26 @@
+{
+  "tiles": [
+    {
+      "id": 100,
+      "coordinates": { "x": 3, "y": 3 },
+      "category": "FARMSTEAD",
+      "airflow": false,
+      "farm": 1,
+      "shed": true
+    },
+    {
+      "id": 101,
+      "coordinates": { "x": 4, "y": 4 },
+      "category": "FOREST",
+      "airflow": true,
+      "direction": "225"
+    },
+    {
+      "id": 102,
+      "coordinates": { "x": 5, "y": 5 },
+      "category": "MEADOW",
+      "airflow": true,
+      "direction": "45"
+    }
+  ]
+}
