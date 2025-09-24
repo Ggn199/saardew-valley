@@ -261,7 +261,6 @@ object Constants {
     const val PLANT = "plant"
     const val CATEGORY = "category"
     const val POSSIBLEPLANTS = "possiblePlants"
-    const val TYPE = "type"
     const val AIRFLOW = "airflow"
     const val DIRECTION = "direction"
     const val CAPACITY = "capacity"
