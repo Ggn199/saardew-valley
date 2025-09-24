@@ -312,6 +312,7 @@ class FarmParser {
         if (fields.isEmpty()) {
             return Result.failure(ParsingException("SowingPlan must target at least one FIELD tile"))
         }
+        val validFields = fields.filter { farmFields.contains(it) }
         val plant = FieldPlantType.valueOf(spObj.getString("plant"))
         val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
         if (sowingMachines.isEmpty()) {
@@ -319,7 +320,7 @@ class FarmParser {
         }
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
-        return Result.success(SowingPlan(id, tick, plant, fields))
+        return Result.success(SowingPlan(id, tick, plant, validFields))
     }
 
     private fun validateJsonAgainstSchema(
