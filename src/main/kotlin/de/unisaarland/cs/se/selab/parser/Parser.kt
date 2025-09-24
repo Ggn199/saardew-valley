@@ -1,7 +1,6 @@
 package de.unisaarland.cs.se.selab.parser
 
 import de.unisaarland.cs.se.selab.CloudHandler
-import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.SimulationData
 import de.unisaarland.cs.se.selab.farm.Farm
