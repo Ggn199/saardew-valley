@@ -1,5 +1,16 @@
 {
   "tiles": [
-    { "id": 0, "coordinates": { "x": 0, "y": 0 }, "category": "FARMSTEAD", "farm": 0, "shed": true, "airflow": false }
+    {
+      "id": 0,
+      "category": "FOREST",
+      "coordinates": { "x": 2, "y": 2 },
+      "airflow": false
+    },
+    {
+      "id": 1,
+      "category": "FOREST",
+      "coordinates": { "x": 0, "y": 2 },
+      "airflow": false
+    }
   ]
 }
