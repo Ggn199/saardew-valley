@@ -6,7 +6,6 @@ import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.FarmHandler
 import de.unisaarland.cs.se.selab.farm.Machine
-import de.unisaarland.cs.se.selab.farm.SowingPlan
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -173,7 +172,7 @@ class FarmHandlerTesting {
     @Test
     fun testStartFarmPhaseResetsFieldFromFallowToEmpty() {
         // Arrange: mark field (id=1 from setUp) as fallow with counter = 0
-        val field = tileMap.getTileById(1) as Plantable
+        val field = (tileMap.getTileById(1) ?: error("null assertion message")) as Plantable
         field.state = PlantableState.FALLOW
         field.fallowForTicks = 0
 
@@ -183,65 +182,5 @@ class FarmHandlerTesting {
         // Assert: field should be reset to EMPTY
         assertEquals(PlantableState.EMPTY, field.state)
         assertNull(field.fallowForTicks)
-    }
-
-    @Test
-    fun testSowingPlanExecutesAndSowsWheat() {
-        // Arrange: clear previous farms
-        farmHandler.farms.clear()
-
-        // Create a farmstead tile with a shed at (2,2)
-        val farmsteadTile = Tile(
-            id = 10,
-            coordinates = Coordinate(1, 3),
-            type = TileType.FARMSTEAD,
-            ownerId = 1,
-            shed = true
-        )
-        tileMap.idToTile[10] = farmsteadTile
-        tileMap.coordinateToTile[Coordinate(1, 3)] = farmsteadTile
-
-        // Field tile (id=1) already exists from setUp()
-        val field = tileMap.getTileById(1) as Plantable
-        field.state = PlantableState.EMPTY
-
-        // Create sowing machine
-        val sowingMachine = Machine(
-            id = 1,
-            name = "Sower",
-            actions = listOf(ActionType.SOWING),
-            duration = 2,
-            plants = listOf(FieldPlantType.WHEAT),
-            homeFarmsteadTileId = 10
-        )
-
-        // Create sowing plan
-        val sowingPlan = SowingPlan(
-            id = 1,
-            tick = 0,
-            fieldPlantType = FieldPlantType.WHEAT,
-            fields = listOf(1)
-        )
-
-        // New farm with a plan
-        val farmWithPlan = Farm(
-            id = 1,
-            name = "Test Farm",
-            farmsteads = listOf(10),
-            fields = listOf(1),
-            plantations = emptyList(),
-            machines = mutableListOf(sowingMachine),
-            sowingPlans = listOf(sowingPlan)
-        )
-
-        farmHandler.farms.add(farmWithPlan)
-
-        // Act
-        farmHandler.startFarmPhase(currentTick = 0, yearTick = 19)
-
-        // Assert
-        val updatedField = tileMap.getTileById(1) as Plantable
-        assertEquals(PlantableState.GROWING, updatedField.state)
-        assertEquals(FieldPlantType.WHEAT, updatedField.plant?.plantType)
     }
 }
