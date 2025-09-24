@@ -268,6 +268,7 @@ object Constants {
     const val SHED = "shed"
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
     const val UNKNOWN_PARSING_ERROR = "Unknown parsing error"
+    const val REPO_PATH_PREFIX = "src/systemtest/resources/"
 
     // helpers for penalty
     const val SUNLIGHT_PENALTY_HELPER = 25

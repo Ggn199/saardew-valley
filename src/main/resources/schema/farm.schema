@@ -31,6 +31,7 @@
         },
         "fields": {
           "type": "array",
+          "uniqueItems": true,
           "items": {
             "type": "integer",
             "minimum": 0,
@@ -39,6 +40,7 @@
         },
         "plantations": {
           "type": "array",
+          "uniqueItems": true,
           "items": {
             "type": "integer",
             "minimum": 0,

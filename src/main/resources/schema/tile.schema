@@ -60,6 +60,7 @@
         },
         "possiblePlants": {
           "type": "array",
+          "uniqueItems": true,
           "items": {
             "type": "string",
             "enum": ["POTATO", "WHEAT", "OAT", "PUMPKIN"]

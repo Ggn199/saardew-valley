@@ -195,8 +195,8 @@ class ScenarioParser {
     ): Result<Incident> {
         val amount = obj.getInt("amount")
         val duration = getDurationJson(obj)
-        val tileIds = tiles.keys.toList()
-        if (tiles.values.all { it == TileType.VILLAGE }) {
+        val tileIds = tiles.filterValues { it != TileType.VILLAGE }.keys.toList()
+        if (tileIds.isEmpty()) {
             return Result.failure(ParsingException("CloudCreation incident id: $id has no valid tiles to create cloud"))
         }
         for (tileId in tileIds) {

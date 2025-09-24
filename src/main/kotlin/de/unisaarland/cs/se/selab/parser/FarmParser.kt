@@ -2,8 +2,6 @@ package de.unisaarland.cs.se.selab.parser
 
 import com.github.erosb.jsonsKema.FormatValidationPolicy
 import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.JsonValue
-import com.github.erosb.jsonsKema.Schema
 import com.github.erosb.jsonsKema.SchemaLoader
 import com.github.erosb.jsonsKema.ValidationFailure
 import com.github.erosb.jsonsKema.Validator
@@ -13,6 +11,7 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.SowingPlan
+import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
@@ -76,10 +75,7 @@ class FarmParser {
      */
     private fun parseFarm(farmObj: JSONObject, tileMap: TileMap, id: Int, name: String): Result<Farm> {
         val farmSchemaPath = "classpath://schema/farm.schema"
-        val farmSchema: Schema = SchemaLoader.forURL(farmSchemaPath).load()
-        val farmJsonValue: JsonValue = JsonParser(farmObj.toString()).parse()
-        val farmValidator: Validator = Validator.create(farmSchema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-        val farmValidation: ValidationFailure? = farmValidator.validate(farmJsonValue)
+        val farmValidation: ValidationFailure? = validateJsonAgainstSchema(farmObj, farmSchemaPath)
         if (farmValidation != null) {
             return Result.failure(ParsingException(farmValidation.message))
         }
@@ -94,13 +90,13 @@ class FarmParser {
             (0 until arr.length()).map { idx -> arr.getInt(idx) }
         }
 
-        val validationError = validateFarmComponents(farmsteads, fields, plantations, tileMap)
-        if (validationError != null) {
-            return Result.failure(ValidationException(validationError))
+        val validationError = validateFarmComponents(id, farmsteads, fields, plantations, tileMap)
+        if (validationError.isFailure) {
+            return Result.failure(validationError.exceptionOrNull() ?: ValidationException("unknown validation error"))
         }
 
         val machinesArray = farmObj.getJSONArray("machines")
-        val machines: List<Machine> = parseMachines(machinesArray, farmsteads)
+        val machines: List<Machine> = parseMachines(machinesArray, farmsteads, tileMap)
             .getOrElse { ex -> return Result.failure(ex) }
 
         val sowingPlansArray = farmObj.getJSONArray("sowingPlans")
@@ -121,61 +117,72 @@ class FarmParser {
     }
 
     private fun validateFarmComponents(
+        ownerId: Int,
         farmsteads: List<Int>,
         fields: List<Int>,
         plantations: List<Int>,
         tileMap: TileMap
-    ): String? {
+    ): Result<Unit> {
         val errors = mutableListOf<String>()
         if (farmsteads.isEmpty()) {
             errors.add("Farm must have at least one farmstead")
         }
-        for ((idx, farmsteadId) in farmsteads.withIndex()) {
-            checkTileType(
-                tileMap,
-                farmsteadId,
-                TileType.FARMSTEAD,
-                "Farmstead ID $farmsteadId is not a FARMSTEAD tile",
-                errors
+        checkExistenceOwnershipDuplicates(ownerId, farmsteads, TileType.FARMSTEAD, tileMap, errors)
+        checkExistenceOwnershipDuplicates(ownerId, fields, TileType.FIELD, tileMap, errors)
+        checkExistenceOwnershipDuplicates(ownerId, plantations, TileType.PLANTATION, tileMap, errors)
+        return if (errors.isNotEmpty()) {
+            Result.failure(
+                ValidationException(errors.first())
             )
-            if (farmsteads.indexOf(farmsteadId) != idx) {
-                errors.add("Duplicate farmstead ID $farmsteadId")
+        } else { Result.success(Unit) }
+    }
+
+    private fun checkExistenceOwnershipDuplicates(
+        ownerId: Int,
+        tiles: List<Int>,
+        expectedType: TileType,
+        tileMap: TileMap,
+        errors: MutableList<String>
+    ) {
+        for ((idx, tileId) in tiles.withIndex()) {
+            val tile = tileMap.getTileById(tileId)
+            if (tile != null) {
+                checkOwner(tile, ownerId).onFailure { msg -> errors.add(msg.message ?: "Unknown parsing error") }
+                checkTileType(
+                    tile,
+                    expectedType,
+                    "Tile ID $tileId is not a $expectedType tile",
+                    errors
+                )
+            }
+            if (tiles.indexOf(tileId) != idx) {
+                errors.add("Duplicate farmstead ID $tileId")
             }
         }
-        for (field in fields) {
-            checkTileType(tileMap, field, TileType.FIELD, "Field ID $field is not a FIELD tile", errors)
+    }
+
+    private fun checkOwner(tile: Tile, ownerId: Int): Result<Unit> {
+        if (tile.ownerId != ownerId) {
+            return Result.failure(ValidationException("Tile ID $tile is not owned by farm ID $ownerId"))
         }
-        for (plantationId in plantations) {
-            checkTileType(
-                tileMap,
-                plantationId,
-                TileType.PLANTATION,
-                "Plantation ID $plantationId is not a PLANTATION tile",
-                errors
-            )
-        }
-        if (plantations.isEmpty() && fields.isEmpty()) {
-            errors.add("Farm must have at least one field or plantation")
-        }
-        return if (errors.isNotEmpty()) errors.joinToString("; ") else null
+        return Result.success(Unit)
     }
 
     private fun checkTileType(
-        tileMap: TileMap,
-        id: Int,
+        tile: Tile,
         expectedType: TileType,
         errorMsg: String,
         errors: MutableList<String>
     ) {
-        val tile = tileMap.getTileById(id)
-        if (tile?.type != expectedType) {
+        if (tile.type != expectedType) {
             errors.add(errorMsg)
         }
     }
 
     private fun parseMachines(
         machinesArray: JSONArray,
-        farmsteads: List<Int>
+        farmsteads: List<Int>,
+        tileMap: TileMap
     ): Result<List<Machine>> {
         val machines = mutableListOf<Machine>()
 
@@ -191,7 +198,7 @@ class FarmParser {
             if (machines.any { it.name == machineName }) {
                 return Result.failure(ParsingException("Duplicate farm name $machineName"))
             }
-            val machine = parseMachine(obj, farmsteads, machineId, machineName)
+            val machine = parseMachine(obj, farmsteads, machineId, machineName, tileMap)
                 .getOrElse { ex -> return Result.failure(ex) }
             machines.add(machine)
         }
@@ -209,21 +216,22 @@ class FarmParser {
         machineObj: JSONObject,
         farmsteads: List<Int>,
         id: Int,
-        name: String
+        name: String,
+        tileMap: TileMap
     ): Result<Machine> {
         val machineSchemaPath = "classpath://schema/machine.schema"
-        val machineSchema: Schema = SchemaLoader.forURL(machineSchemaPath).load()
-        val machineValidator: Validator = Validator.create(
-            machineSchema,
-            ValidatorConfig(FormatValidationPolicy.ALWAYS)
-        )
-        val machineValidation: ValidationFailure? = machineValidator.validate(JsonParser(machineObj.toString()).parse())
+        val machineValidation: ValidationFailure? = validateJsonAgainstSchema(machineObj, machineSchemaPath)
         if (machineValidation != null) {
             return Result.failure(ParsingException(machineValidation.message))
         }
         val location = machineObj.getInt("location")
         if (!farmsteads.contains(location)) {
             return Result.failure(ParsingException("Machine location $location is not in farmsteads $farmsteads"))
+        }
+        val farmstead = tileMap.getTileById(location)
+            ?: return Result.failure(ParsingException("Machine location $location does not exist in tile map"))
+        if (!farmstead.shed) {
+            return Result.failure(ParsingException("Machine location $location does not have a shed"))
         }
         val actions = machineObj.getJSONArray("actions").let { arr ->
             (0 until arr.length()).map {
@@ -251,14 +259,13 @@ class FarmParser {
         fields: List<Int>
     ): Result<List<SowingPlan>> {
         val sowingPlans = mutableListOf<SowingPlan>()
-        val seenIds = HashSet<Int>()
 
         for (i in 0 until sowingPlansArray.length()) {
             val obj = sowingPlansArray.getJSONObject(i)
             val id = obj.getInt(Constants.ID)
 
-            if (!seenIds.add(id)) {
-                return Result.failure(ParsingException("Duplicate sowing plan ID $id"))
+            if (sowingPlans.any { it.id == id }) {
+                return Result.failure(ParsingException("Duplicate sowing plan $id"))
             }
 
             val plan = parseSowingPlan(obj, tileMap, machines, fields)
