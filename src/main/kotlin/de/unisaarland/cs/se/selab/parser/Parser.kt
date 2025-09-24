@@ -164,6 +164,11 @@ class Parser {
             val tile = tileMap.getTileById(cityExp.location) ?: return Result.failure(
                 ValidationException("CityExpansionIncident ${cityExp.id} references invalid tile ID.")
             )
+            if (cityExp.location in tickLocation.values) {
+                return Result.failure(
+                    ValidationException("Multiple CityExpansionIncidents expand to the same tile ${cityExp.location}.")
+                )
+            }
             val neighbourTiles = tileMap.getAdjacentTiles(tile)
             if (neighbourTiles.none { it.type == TileType.VILLAGE }) {
                 if (neighbourTiles.none { it.id in tickLocation.values }) {

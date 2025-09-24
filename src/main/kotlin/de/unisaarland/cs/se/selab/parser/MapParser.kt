@@ -105,8 +105,11 @@ class MapParser {
         val coord = validateAndCreateCoordinates(tileJson.getJSONObject("coordinates"))
             .getOrElse { ex -> return Result.failure(ex) }
         val category = tileJson.getString("category")
-        validateNoExtraFields(tileJson, category)
         val airflow = tileJson.optBoolean("airflow")
+        val validationError = validateNoExtraFields(tileJson, category, airflow)
+        if (validationError.isFailure) {
+            return Result.failure(validationError.exceptionOrNull() ?: ValidationException("unknown validation error"))
+        }
         val dir: Direction? = if (airflow) {
             Direction.createDirection(tileJson.getString("direction"))
         } else {
@@ -269,9 +272,12 @@ class MapParser {
         return Result.success(Unit)
     }
 
-    private fun validateNoExtraFields(tileObj: JSONObject, type: String): Result<Unit> {
+    private fun validateNoExtraFields(tileObj: JSONObject, type: String, airflow: Boolean): Result<Unit> {
         val allowedFields = getValidFieldsForType(type)
             .getOrElse { ex -> return Result.failure(ex) }
+        if (airflow) {
+            allowedFields.plus(Constants.DIRECTION)
+        }
         val extraFields = tileObj.keys().asSequence().filter { it !in allowedFields }.toList()
         if (extraFields.isNotEmpty()) {
             return Result.failure(
@@ -292,7 +298,7 @@ class MapParser {
                     Constants.COORDINATES,
                     Constants.CATEGORY,
                     Constants.FARM,
-                    Constants.DIRECTION,
+                    Constants.SHED,
                     Constants.AIRFLOW
                 )
             )
@@ -302,10 +308,9 @@ class MapParser {
                     Constants.COORDINATES,
                     Constants.CATEGORY,
                     Constants.FARM,
-                    Constants.DIRECTION,
                     Constants.AIRFLOW,
                     Constants.POSSIBLEPLANTS,
-                    Constants.CAPACITY
+
                 )
             )
             "PLANTATION" -> Result.success(
@@ -314,7 +319,6 @@ class MapParser {
                     Constants.COORDINATES,
                     Constants.CATEGORY,
                     Constants.FARM,
-                    Constants.DIRECTION,
                     Constants.AIRFLOW,
                     Constants.CAPACITY,
                     Constants.PLANT
@@ -325,10 +329,6 @@ class MapParser {
                     Constants.ID,
                     Constants.COORDINATES,
                     Constants.CATEGORY,
-                    Constants.FARM,
-                    Constants.DIRECTION,
-                    Constants.AIRFLOW,
-                    Constants.SHED
                 )
             )
             "MEADOW", "ROAD", "FOREST" -> Result.success(
@@ -336,7 +336,6 @@ class MapParser {
                     Constants.ID,
                     Constants.COORDINATES,
                     Constants.CATEGORY,
-                    Constants.DIRECTION,
                     Constants.AIRFLOW
                 )
             )
