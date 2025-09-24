@@ -40,8 +40,8 @@ class Plantable(
     var moisture: Int = moistureCapacity
     var fallowForTicks: Int? = null
     var operatedOnCurrentTick: Boolean = false
-    val harvestedAmountInTick: MutableMap<PlantType, Double> = mutableMapOf()
-    val harvestedAmountInSimulation: MutableMap<PlantType, Double> = mutableMapOf()
+    val harvestedAmountInTick: MutableMap<PlantType, Int> = mutableMapOf()
+    val harvestedAmountInSimulation: MutableMap<PlantType, Int> = mutableMapOf()
     var harvestedAtYearTick: Int? = null
 
     /**
@@ -51,8 +51,8 @@ class Plantable(
      * @param type plant type for which harvested amount is added
      * @param delta amount to add to harvested amount
      */
-    fun addHarvest(harvestedAmountMap: MutableMap<PlantType, Double>, type: PlantType, delta: Double) {
-        harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0.0) + delta
+    fun addHarvest(harvestedAmountMap: MutableMap<PlantType, Int>, type: PlantType, delta: Int) {
+        harvestedAmountMap[type] = (harvestedAmountMap[type] ?: 0) + delta
     }
 
     /**

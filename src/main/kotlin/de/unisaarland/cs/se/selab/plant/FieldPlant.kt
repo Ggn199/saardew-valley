@@ -10,7 +10,7 @@ class FieldPlant(
     override val plantType: FieldPlantType,
     var lastWeededAt: Int? = null,
     var sowedAtTick: Int
-) : Plant(plantType.initialHarvestEstimate, mutableListOf(), mutableListOf()) {
+) : Plant(plantType.initialHarvestEstimate.toInt(), mutableListOf(), mutableListOf()) {
 
     /** A field blooming certain amount of ticks after sowed.
      * @param tick is current tick

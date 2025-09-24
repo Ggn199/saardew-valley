@@ -9,7 +9,7 @@ package de.unisaarland.cs.se.selab.plant
  */
 abstract class Plant(
 
-    var harvestEstimate: Double,
+    var harvestEstimate: Int,
     var pollinatedEffects: MutableList<Double>,
     var animalEffects: MutableList<Double>
 ) {

@@ -9,7 +9,7 @@ class PlantationPlant(
     var alreadyCut: Boolean = false,
     var cutAtTick: Int? = null,
     var needToBeMowedAfter: Int = 0
-) : Plant(plantType.initialHarvestEstimate, mutableListOf(), mutableListOf()) {
+) : Plant(plantType.initialHarvestEstimate.toInt(), mutableListOf(), mutableListOf()) {
 
     /** A plantation plant is never blooming
      * @param tick The year tick

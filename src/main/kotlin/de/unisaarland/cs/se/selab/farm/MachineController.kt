@@ -101,7 +101,7 @@ class MachineController {
                 val plant = FieldPlant(plantType as FieldPlantType, 0, yearTick)
                 plantable.plant = plant
                 plantable.state = PlantableState.GROWING
-                plant.harvestEstimate = plantType.initialHarvestEstimate
+                plant.harvestEstimate = plantType.initialHarvestEstimate.toInt()
                 plantable.operatedOnCurrentTick = true
                 if (sowingPlanId != null) {
                     Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
@@ -109,9 +109,9 @@ class MachineController {
             }
 
             ActionType.HARVESTING -> {
-                val amount = plantable.plant?.harvestEstimate ?: 0.0
+                val amount = plantable.plant?.harvestEstimate ?: 0
                 val planttype = plantable.plant?.plantType
-                plantable.plant?.harvestEstimate = 0.0
+                plantable.plant?.harvestEstimate = 0
                 plantable.addHarvest(plantable.harvestedAmountInTick, plantType, amount)
                 plantable.addHarvest(plantable.harvestedAmountInSimulation, plantType, amount)
                 if (plantable.type == TileType.FIELD) {
@@ -128,7 +128,7 @@ class MachineController {
                     else -> {}
                 }
                 if (planttype != null) {
-                    Logger.logFarmHarvest(machine.id, amount.toInt(), planttype)
+                    Logger.logFarmHarvest(machine.id, amount, planttype)
                 }
             }
 
@@ -214,7 +214,7 @@ class MachineController {
                 .mapNotNull { tileMap.getTileById(it) as? Plantable }
                 .sumOf { p -> p.harvestedAmountInTick.values.sum() }
 
-            Logger.logMachineHarvested(machine.id, sumOfHarvest.toInt(), plantType)
+            Logger.logMachineHarvested(machine.id, sumOfHarvest, plantType)
         } else {
             machine.stuck = true
             Logger.logFarmMachineDidNotReturn(machine.id)
