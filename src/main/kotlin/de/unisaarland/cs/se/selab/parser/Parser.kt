@@ -27,9 +27,9 @@ class Parser {
         farmJsonFilePath: String,
         scenarioJsonFilePath: String
     ): Result<SimulationData> {
-        val mapJsonFile = File(Constants.REPO_PATH_PREFIX + mapJsonFilePath).readText()
-        val farmJsonFile = File(Constants.REPO_PATH_PREFIX + farmJsonFilePath).readText()
-        val scenarioJsonFile = File(Constants.REPO_PATH_PREFIX + scenarioJsonFilePath).readText()
+        val mapJsonFile = File(mapJsonFilePath).readText()
+        val farmJsonFile = File(farmJsonFilePath).readText()
+        val scenarioJsonFile = File(scenarioJsonFilePath).readText()
 
         val tileMap = parseMap(mapJsonFile).getOrElse { e ->
             Logger.logInvalidFile(File(mapJsonFilePath).name)
