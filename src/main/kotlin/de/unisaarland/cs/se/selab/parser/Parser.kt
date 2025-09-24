@@ -135,7 +135,8 @@ class Parser {
                 }
             } else if (tile.type == TileType.FARMSTEAD) {
                 val adjacentTiles = tileMap.getAdjacentTiles(tile)
-                if (adjacentTiles.any { it.ownerId != tile.ownerId }) {
+                if (adjacentTiles.any { (it.type == TileType.FIELD || it.type == TileType.PLANTATION) &&
+                            it.ownerId != tile.ownerId }) {
                     return Result.failure(
                         ValidationException("Farmsteads must not be adjacent to tiles owned by another farm.")
                     )
