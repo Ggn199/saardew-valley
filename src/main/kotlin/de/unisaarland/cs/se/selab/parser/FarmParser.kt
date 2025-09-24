@@ -41,16 +41,12 @@ class FarmParser {
         val farmsJson = JSONObject(jsonString)
         val farmsJsonArray = farmsJson.getJSONArray("farms")
         val farms = mutableListOf<Farm>()
-        val duplicateError = mutableListOf<String>()
         for (idx in 0 until farmsJsonArray.length()) {
             val farmObj = farmsJsonArray.getJSONObject(idx)
             val farmID = farmObj.getInt(Constants.ID)
-            if (farms.any { it.id == farmID }) {
-                duplicateError.add("Duplicate farm ID $farmID")
-            }
             val farmName = farmObj.getString(Constants.NAME)
-            if (farms.any { it.name == farmName }) {
-                return Result.failure(ParsingException("Duplicate farm name $farmName"))
+            if (farms.any { it.id == farmID } || farms.any { it.name == farmName }) {
+                return Result.failure(ParsingException("Duplicate farm name or id"))
             }
             val farmResult = parseFarm(farmObj, tileMap, farmID, farmName)
             if (farmResult.isFailure) {
@@ -199,7 +195,7 @@ class FarmParser {
 
             val machineName = obj.getString(Constants.NAME)
             if (machines.any { it.name == machineName }) {
-                return Result.failure(ParsingException("Duplicate farm name $machineName"))
+                return Result.failure(ParsingException("Duplicate machine name $machineName"))
             }
             val machine = parseMachine(obj, farmsteads, machineId, machineName, tileMap)
                 .getOrElse { ex -> return Result.failure(ex) }
@@ -305,10 +301,15 @@ class FarmParser {
         } else {
             tileMap.getTileIdsInRadius(spObj.getInt("location"), spObj.getInt("radius"))
         }
-        val filteredFields = fields.filter {
-            farmFields.contains(it)
+        val nonbelongingToThisFarm = fields.filter {
+            !farmFields.contains(it)
         }
-        if (filteredFields.isEmpty()) {
+        if (nonbelongingToThisFarm.isNotEmpty()) {
+            return Result.failure(
+                ParsingException("SowingPlan fields $nonbelongingToThisFarm do not belong to the farm")
+            )
+        }
+        if (fields.isEmpty()) {
             return Result.failure(ParsingException("SowingPlan must target at least one FIELD tile"))
         }
         val plant = FieldPlantType.valueOf(spObj.getString("plant"))
@@ -318,7 +319,7 @@ class FarmParser {
         }
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
-        return Result.success(SowingPlan(id, tick, plant, filteredFields))
+        return Result.success(SowingPlan(id, tick, plant, fields))
     }
 
     private fun validateJsonAgainstSchema(
