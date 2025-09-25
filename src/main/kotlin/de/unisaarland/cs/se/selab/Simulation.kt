@@ -35,7 +35,9 @@ class Simulation(
      * Logs the start and end of the simulation, as well as statistics at the end.
      */
     fun run() {
-        Logger.logSimStart(yearTick)
+        if (canTick()) {
+            Logger.logSimStart(yearTick)
+        }
         while (canTick()) {
             tick()
         }
@@ -77,7 +79,9 @@ class Simulation(
      * and closing the logger.
      */
     private fun terminate() {
-        Logger.logSimEnd(currentTick)
+        if (maxTicks != 0) {
+            Logger.logSimEnd(currentTick)
+        }
         Logger.logStatisticsCalculated()
         harvestCalculator.calculateStatistics(farmHandler.farms)
         Logger.close()

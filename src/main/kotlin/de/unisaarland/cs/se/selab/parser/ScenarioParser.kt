@@ -92,7 +92,7 @@ class ScenarioParser {
             }
             val location = getLocationJson(obj)
             if (clouds.any { it.location == location }) {
-                return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
+                return Result.failure(ParsingException("2 clouds on tile id $location"))
             }
             val amount = obj.getInt("amount")
             val duration = getDurationJson(obj)
