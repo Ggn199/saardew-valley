@@ -58,7 +58,7 @@ class FarmHandler(
         if (!activePlansIds.isEmpty()) {
             Logger.logFarmSowingPlans(farm.id, activePlansIds)
         }
-        runSowingPhase(fields, activePlans, machines, farm.farmsteads, currentTick, yearTick)
+        runSowingPhase(activePlans, machines, farm.farmsteads, currentTick, yearTick)
         runHarvestAndCuttingPhase(fields, plantations, machines, farm.farmsteads, currentTick, yearTick)
 
         drainFieldMachines(machines, fields, farm.farmsteads, currentTick, yearTick)
@@ -88,7 +88,6 @@ class FarmHandler(
     }
 
     private fun runSowingPhase(
-        fields: List<Plantable>,
         plans: List<SowingPlan>,
         machines: MutableList<Machine>,
         farmsteads: List<Int>,
@@ -101,7 +100,6 @@ class FarmHandler(
         if (sowingMachines.isEmpty()) return
 
         startSowing(
-            fields.toMutableList(),
             plans.toMutableList(),
             sowingMachines,
             farmsteads.toMutableList(),
@@ -204,7 +202,7 @@ class FarmHandler(
         if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
                 val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
-                plant.harvestEstimate = plant.plantType.initialHarvestEstimate.toInt()
+                plant.harvestEstimate = plant.plantType.initialHarvestEstimate
             }
         }
     }
@@ -285,7 +283,6 @@ class FarmHandler(
     /**
      * Starts the sowing process for a list of active sowing plans.
      *
-     * @param plantables The list of plantables (fields) to sow.
      * @param activeSowingPlans The list of active sowing plans to execute.
      * @param machines The list of available machines for sowing.
      * @param farmsteadIds The list of farmstead IDs associated with the farm.
@@ -293,7 +290,6 @@ class FarmHandler(
      * @param yearTick The current tick within the year (0-23).
      */
     private fun startSowing(
-        plantables: MutableList<Plantable>,
         activeSowingPlans: MutableList<SowingPlan>,
         machines: MutableList<Machine>,
         farmsteadIds: MutableList<Int>,
@@ -302,7 +298,7 @@ class FarmHandler(
     ) {
         for (sowingPlan in activeSowingPlans) {
             val suitablePlantables = getSuitablePlantablesOrdered(
-                plantables,
+                sowingPlan.fields.toMutableList(),
                 sowingPlan.fieldPlantType,
                 sowingPlan.tick,
                 yearTick
@@ -341,7 +337,7 @@ class FarmHandler(
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      */
-    private fun startOperation(
+ /*   private fun startOperation(
         action: ActionType,
         plantables: MutableList<Plantable>,
         machines: MutableList<Machine>,
@@ -361,7 +357,7 @@ class FarmHandler(
             machineController.runMachine(
                 machine,
                 tilemap,
-                mutableListOf(plantable),
+                plantables,
                 action,
                 plant.plantType,
                 farmsteadIds,
@@ -369,6 +365,38 @@ class FarmHandler(
                 yearTick,
                 null
             )
+        }
+    }
+*/
+    private fun startOperation(
+        action: ActionType,
+        plantables: MutableList<Plantable>,
+        machines: MutableList<Machine>,
+        farmsteadIds: MutableList<Int>,
+        currentTick: Int,
+        yearTick: Int
+    ) {
+        // group fields/plantations by crop type
+        val groupedByPlantType = plantables
+            .filter { !it.operatedOnCurrentTick && it.plant != null }
+            .mapNotNull { p -> p.plant?.plantType?.let { type -> type to p } }
+            .groupBy({ it.first }, { it.second })
+
+        for ((plantType, sameTypePlantables) in groupedByPlantType) {
+            val machine = getSuitableMachinesOrdered(action, machines, plantType).firstOrNull()
+            if (machine != null) {
+                machineController.runMachine(
+                    machine,
+                    tilemap,
+                    sameTypePlantables.toMutableList(),
+                    action,
+                    plantType,
+                    farmsteadIds,
+                    currentTick,
+                    yearTick,
+                    null
+                )
+            }
         }
     }
 
@@ -411,18 +439,18 @@ class FarmHandler(
     /**
      * Gets a list of suitable plantables that can be planted with a specific plant type, ordered by ascending ID.
      *
-     * @param plantables The list of plantables to filter.
      * @param plantType The type of plant to be planted.
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      * @return A list of suitable plantables that can be planted with the specified plant type, ordered by ascending ID.
      */
     private fun getSuitablePlantablesOrdered(
-        plantables: MutableList<Plantable>,
+        plantablesIds: MutableList<Int>,
         plantType: PlantType,
         currentTick: Int,
         yearTick: Int
     ): MutableList<Plantable> {
+        val plantables = plantablesIds.mapNotNull { tilemap.getTileById(it) as? Plantable }.toMutableList()
         return sortPlantablesByAscendingId(
             filterPlantablesThatAreOfPlantType(
                 plantType,
