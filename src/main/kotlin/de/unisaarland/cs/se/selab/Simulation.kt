@@ -35,8 +35,8 @@ class Simulation(
      * Logs the start and end of the simulation, as well as statistics at the end.
      */
     fun run() {
+        Logger.logSimStart(yearTick)
         while (canTick()) {
-            Logger.logSimStart(yearTick)
             tick()
         }
         terminate()
