@@ -155,7 +155,7 @@ class FarmParser {
                 )
             }
             if (tiles.indexOf(tileId) != idx) {
-                errors.add("Duplicate farmstead ID $tileId")
+                errors.add("Duplicate $expectedType ID $tileId")
             }
         }
     }
@@ -223,7 +223,7 @@ class FarmParser {
         if (machineValidation != null) {
             return Result.failure(ParsingException(machineValidation.message))
         }
-        val location = machineObj.getInt("location")
+        val location = machineObj.getInt(Constants.LOCATION)
         if (!farmsteads.contains(location)) {
             return Result.failure(ParsingException("Machine location $location is not in farmsteads $farmsteads"))
         }
@@ -296,6 +296,7 @@ class FarmParser {
             return Result.failure(ParsingException(sPValidation.message))
         }
         val fld = "fields"
+        val hasBoth = spObj.has(fld) && (spObj.has("location") || spObj.has("radius"))
         val fields = if (spObj.has(fld)) {
             spObj.getJSONArray(fld).let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
         } else {
@@ -304,7 +305,7 @@ class FarmParser {
         val nonbelongingToThisFarm = fields.filter {
             !farmFields.contains(it)
         }
-        if (nonbelongingToThisFarm.isNotEmpty()) {
+        if (nonbelongingToThisFarm.isNotEmpty() || hasBoth) {
             return Result.failure(
                 ParsingException("SowingPlan fields $nonbelongingToThisFarm do not belong to the farm")
             )

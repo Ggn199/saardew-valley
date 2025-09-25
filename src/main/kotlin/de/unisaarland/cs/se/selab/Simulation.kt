@@ -57,7 +57,7 @@ class Simulation(
     private fun tick() {
         Logger.logTickStartedInYearTick(currentTick, yearTicK)
         // 1. set sunlights and reduce moisture phase
-        environmentHandler.setSunlightForTick(currentTick)
+        environmentHandler.setSunlightForTick(yearTick)
         environmentHandler.reduceSoilMoisture()
 
         // 1.5 Cloud Phase
