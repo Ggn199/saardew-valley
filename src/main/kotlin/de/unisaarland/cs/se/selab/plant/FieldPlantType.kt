@@ -59,16 +59,10 @@ enum class FieldPlantType(
     },
 
     WHEAT(
-        // harvestingWindow = WHEAT_HARVESTING_WINDOW,
         sowingWindow = Constants.WHEAT_SOWING_WINDOW,
         weedingTicks = Constants.WHEAT_WEEDING_TICKS,
         weedingStep = Constants.WHEAT_WEEDING_STEP,
         pollinationRelativeToSowing = Constants.WHEAT_POLLINATION,
-        // minMoisture = WHEAT_MIN_MOISTURE,
-        // maxSunlight = WHEAT_MAX_SUNLIGHT,
-        // initialHarvestEstimate = WHEAT_INITIAL_ESTIMATE,
-        // harvestPenalties = WHEAT_HARVEST_PENALTIES,
-        // animalAttackPenalty = WHEAT_ANIMAL_PENALTY
     ) {
         override val harvestingWindow: List<Int>
             get() = Constants.WHEAT_HARVESTING_WINDOW

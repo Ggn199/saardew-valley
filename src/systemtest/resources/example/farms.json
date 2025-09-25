@@ -3,9 +3,9 @@
     {
       "id": 0,
       "name": "Very Cool Farm",
-      "farmsteads": [5],
-      "fields": [2],
-      "plantations": [1],
+      "farmsteads": [7,8,18],
+      "fields": [4,0,19],
+      "plantations": [1,9],
       "machines": [
         {
           "id": 0,
@@ -13,15 +13,15 @@
           "actions": ["SOWING", "IRRIGATING"],
           "plants": ["PUMPKIN", "WHEAT"],
           "duration": 4,
-          "location": 5
+          "location": 18
         }
       ],
       "sowingPlans": [
         {
           "id": 0,
-          "tick": 2,
+          "tick": 0,
           "plant": "WHEAT",
-          "fields": [2]
+          "fields": [19]
         }
       ]
     }

@@ -33,7 +33,7 @@ class MachineController {
     fun runMachine(
         machine: Machine,
         tileMap: TileMap,
-        plantables: MutableList<Plantable>,
+        plantableIds: MutableList<Int>,
         actiontype: ActionType,
         plantType: PlantType,
         farmsteadIds: List<Int>,
@@ -41,6 +41,8 @@ class MachineController {
         yearTick: Int,
         sowingPlanId: Int?
     ) {
+        val plantables = plantableIds.mapNotNull { tileMap.getTileById(it) as? Plantable }
+            .toMutableList()
         if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
             val plantablesVisited = mutableListOf<Int>()
             moveMachineTo(machine, tileMap.getTileById(plantables.first().id))
@@ -101,7 +103,7 @@ class MachineController {
                 val plant = FieldPlant(plantType as FieldPlantType, 0, yearTick)
                 plantable.plant = plant
                 plantable.state = PlantableState.GROWING
-                plant.harvestEstimate = plantType.initialHarvestEstimate.toInt()
+                plant.harvestEstimate = plantType.initialHarvestEstimate
                 plantable.operatedOnCurrentTick = true
                 if (sowingPlanId != null) {
                     Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
@@ -213,8 +215,9 @@ class MachineController {
             val sumOfHarvest = plantablesVisited
                 .mapNotNull { tileMap.getTileById(it) as? Plantable }
                 .sumOf { p -> p.harvestedAmountInTick.values.sum() }
-
-            Logger.logMachineHarvested(machine.id, sumOfHarvest, plantType)
+            if (sumOfHarvest > 0) {
+                Logger.logMachineHarvested(machine.id, sumOfHarvest, plantType)
+            }
         } else {
             machine.stuck = true
             Logger.logFarmMachineDidNotReturn(machine.id)

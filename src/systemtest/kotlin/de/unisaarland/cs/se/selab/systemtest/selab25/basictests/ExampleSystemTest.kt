@@ -9,12 +9,12 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.utils.LogType
  */
 class ExampleSystemTest : ExampleSystemTestExtension() {
     override val name = "ExampleTest"
-    override val description = "Tests statistics after 0 ticks."
+    override val description = "Tests statistics after 0 ticks. Changed with a bigger map."
 
     // Paths are relative from the `src/systemtest/resources` directory.
     override val farms = "example/farms.json"
-    override val scenario = "example/scenario.json"
-    override val map = "example/map.json"
+    override val scenario = "example/scenario_empty.json"
+    override val map = "example/BigMap22.json"
 
     override val logLevel = "DEBUG"
     override val maxTicks = 1
@@ -27,7 +27,7 @@ class ExampleSystemTest : ExampleSystemTestExtension() {
             assertNextLine("[IMPORTANT] Simulation Statistics: Total amount of $plant harvested: 0 g.")
         }
         assertNextLine(
-            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 1700000 g."
+            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 2900000 g."
         )
     }
 }

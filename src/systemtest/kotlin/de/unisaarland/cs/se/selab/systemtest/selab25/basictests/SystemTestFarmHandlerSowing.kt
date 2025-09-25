@@ -13,7 +13,7 @@ class SystemTestFarmHandlerSowing : ExampleSystemTestExtension() {
 
     // JSONs located under src/systemtest/resources/example/
     override val farms = "example/sowing_test_jsons/sowing_farm.json"
-    override val scenario = "example/scenario.json"
+    override val scenario = "example/scenario_empty.json"
     override val map = "example/sowing_test_jsons/sowing_map.json"
 
     override val logLevel = "IMPORTANT"
@@ -22,10 +22,9 @@ class SystemTestFarmHandlerSowing : ExampleSystemTestExtension() {
 
     override suspend fun run() {
         // Initialization logs
-        assert(
-            skipUntilLogType(LogLevel.INFO, LogType.INITIALIZATION_INFO) ==
-                "[INFO] Initialization Info: sowing_map.json successfully parsed and validated."
-        )
+        skipUntilLogType(LogLevel.INFO, LogType.INITIALIZATION_INFO)
+        assertNextLine("[INFO] Initialization Info: sowing_map.json successfully parsed and validated.")
+
         assertNextLine("[INFO] Initialization Info: sowing_farms.json successfully parsed and validated.")
         assertNextLine("[INFO] Initialization Info: scenario.json successfully parsed and validated.")
 
