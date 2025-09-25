@@ -1,0 +1,23 @@
+{
+  "tiles": [
+    {
+      "id": 20,
+      "coordinates": { "x": 10, "y": 0 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 21,
+      "coordinates": { "x": 1, "y": 5 },
+      "category": "FOREST",
+      "airflow": true,
+      "direction": "315"
+    },
+    {
+      "id": 22,
+      "coordinates": { "x": 3, "y": 5 },
+      "category": "MEADOW",
+      "airflow": false
+    }
+  ]
+}
