@@ -14,6 +14,8 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantationPlant
+import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -24,7 +26,6 @@ import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.kotlin.whenever
 import kotlin.test.assertNotNull
-
 // import org.mockito.kotlin.atLeastOnce
 // import org.mockito.kotlin.verify
 
@@ -51,6 +52,55 @@ class FarmHandlerTesting {
         farmHandler = FarmHandler(tileMap, mutableListOf(testFarm))
 
         Logger.configure(LogLevel.DEBUG, "stdout")
+    }
+    private fun createFieldPlantable(
+        id: Int,
+        coord: Coordinate = Coordinate(0, 0),
+        moistureCapacity: Int = 8000,
+        moisture: Int = moistureCapacity,
+        sunlight: Int? = null,
+        state: PlantableState = PlantableState.GROWING,
+        plant: FieldPlant? = null
+    ): Plantable {
+        val plantable = Plantable(
+            id = id,
+            coordinates = coord,
+            type = TileType.FIELD,
+            ownerId = 1,
+            direction = null,
+            state = state,
+            possiblePlantTypes = listOf(),
+            moistureCapacity = moistureCapacity,
+            plant = plant
+        )
+        plantable.moisture = moisture
+        plantable.sunlight = sunlight
+        return plantable
+    }
+
+    private fun createPlantationPlantable(
+        id: Int,
+        coord: Coordinate = Coordinate(0, 0),
+        moistureCapacity: Int = 8000,
+        moisture: Int = moistureCapacity,
+        sunlight: Int? = null,
+        state: PlantableState = PlantableState.GROWING,
+        plant: PlantationPlant? = null
+    ): Plantable {
+        val plantable = Plantable(
+            id = id,
+            coordinates = coord,
+            type = TileType.PLANTATION,
+            ownerId = 1,
+            direction = null,
+            state = state,
+            possiblePlantTypes = listOf(),
+            moistureCapacity = moistureCapacity,
+            plant = plant
+        )
+        plantable.moisture = moisture
+        plantable.sunlight = sunlight
+        return plantable
     }
 
     @Test
@@ -330,7 +380,7 @@ class FarmHandlerTesting {
     fun testMultipleWheatFieldsHarvestedInOneTick() {
         val wheatField1 = Plantable(
             id = 1,
-            coordinates = Coordinate(2, 2),
+            coordinates = Coordinate(4, 4),
             type = TileType.FIELD,
             ownerId = 1,
             state = PlantableState.GROWING,
@@ -341,7 +391,7 @@ class FarmHandlerTesting {
 
         val wheatField2 = Plantable(
             id = 2,
-            coordinates = Coordinate(4, 2),
+            coordinates = Coordinate(2, 2),
             type = TileType.FIELD,
             ownerId = 1,
             state = PlantableState.GROWING,
@@ -383,5 +433,208 @@ class FarmHandlerTesting {
         assertEquals(PlantableState.FALLOW, wheatField2.state)
         assertNotNull(wheatField1.fallowForTicks)
         assertNotNull(wheatField2.fallowForTicks)
+    }
+
+    @Test
+    fun testMultipleDifferentPlantsHarvestedInSameTick() {
+        val wheatField = Plantable(
+            id = 1,
+            coordinates = Coordinate(2, 2),
+            type = TileType.FIELD,
+            ownerId = 1,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 100
+        ).apply {
+            plant = FieldPlant(FieldPlantType.WHEAT, 0, 10).apply { harvestEstimate = 40 }
+        }
+
+        val oatField = Plantable(
+            id = 2,
+            coordinates = Coordinate(4, 2),
+            type = TileType.FIELD,
+            ownerId = 1,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.OAT),
+            moistureCapacity = 100
+        ).apply {
+            plant = FieldPlant(FieldPlantType.OAT, 0, 10).apply { harvestEstimate = 30 }
+        }
+
+        val tileMap = TileMap(
+            idToTile = mutableMapOf(1 to wheatField, 2 to oatField),
+            coordinateToTile = mutableMapOf(
+                wheatField.coordinates to wheatField,
+                oatField.coordinates to oatField
+            )
+        )
+
+        val wheatHarvester = Machine(
+            id = 1,
+            name = "WheatHarvester",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = 1
+        )
+        val oatHarvester = Machine(
+            id = 2,
+            name = "OatHarvester",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 1,
+            plants = listOf(FieldPlantType.OAT),
+            homeFarmsteadTileId = 1
+        )
+
+        val farm = Farm(
+            id = 1,
+            name = "HarvestFarm",
+            farmsteads = listOf(1),
+            fields = listOf(1, 2),
+            plantations = emptyList(),
+            machines = mutableListOf(wheatHarvester, oatHarvester),
+            sowingPlans = emptyList()
+        )
+
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 19)
+
+        assertEquals(PlantableState.FALLOW, wheatField.state)
+        assertEquals(PlantableState.FALLOW, oatField.state)
+    }
+
+    @Test
+    fun testSowingTakesPrecedenceOverHarvesting() {
+        // Field A: empty, can be sown with WHEAT
+        val fieldToSow = Plantable(
+            id = 1,
+            coordinates = Coordinate(2, 2),
+            type = TileType.FIELD,
+            ownerId = 1,
+            state = PlantableState.EMPTY,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 100
+        )
+
+        // Field B: growing WHEAT, harvestable
+        val fieldToHarvest = Plantable(
+            id = 2,
+            coordinates = Coordinate(4, 2),
+            type = TileType.FIELD,
+            ownerId = 1,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 100
+        ).apply {
+            plant = FieldPlant(FieldPlantType.WHEAT, 0, 10).apply { harvestEstimate = 50 }
+        }
+
+        val tileMap = TileMap(
+            idToTile = mutableMapOf(1 to fieldToSow, 2 to fieldToHarvest),
+            coordinateToTile = mutableMapOf(
+                fieldToSow.coordinates to fieldToSow,
+                fieldToHarvest.coordinates to fieldToHarvest
+            )
+        )
+
+        // One machine that can sow and harvest WHEAT
+        val dualMachine = Machine(
+            id = 1,
+            name = "SeederHarvester",
+            actions = listOf(ActionType.SOWING, ActionType.HARVESTING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = 1
+        )
+
+        val sowingPlan = SowingPlan(1, tick = 5, fieldPlantType = FieldPlantType.WHEAT, fields = listOf(1))
+
+        val farm = Farm(
+            1,
+            "Farm",
+            listOf(1),
+            listOf(1, 2),
+            emptyList(),
+            mutableListOf(dualMachine),
+            listOf(sowingPlan)
+        )
+
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 5, yearTick = 19)
+
+        assertEquals(PlantableState.GROWING, fieldToSow.state)
+        assertEquals(PlantableState.GROWING, fieldToHarvest.state)
+    }
+
+    @Test
+    fun testSowingAndHarvestingWithTwoMachines() {
+        val sowField = Plantable(
+            1,
+            Coordinate(2, 2),
+            TileType.FIELD,
+            1,
+            null,
+            PlantableState.EMPTY,
+            listOf(FieldPlantType.WHEAT),
+            100
+        )
+        val harvField = Plantable(
+            2,
+            Coordinate(4, 2),
+            TileType.FIELD,
+            1,
+            null,
+            PlantableState.GROWING,
+            listOf(FieldPlantType.WHEAT),
+            100
+        ).apply {
+            plant = FieldPlant(FieldPlantType.WHEAT, 0, 10).apply { harvestEstimate = 50 }
+        }
+
+        val tileMap = TileMap(
+            mutableMapOf(1 to sowField, 2 to harvField),
+            mutableMapOf(sowField.coordinates to sowField, harvField.coordinates to harvField)
+        )
+
+        val seeder = Machine(1, "Seeder", listOf(ActionType.SOWING), 1, listOf(FieldPlantType.WHEAT), 1)
+        val harvester = Machine(2, "Harvester", listOf(ActionType.HARVESTING), 1, listOf(FieldPlantType.WHEAT), 1)
+        val plan = SowingPlan(1, 5, FieldPlantType.WHEAT, listOf(1))
+
+        val farm = Farm(
+            1,
+            "Farm",
+            listOf(1),
+            listOf(1, 2),
+            emptyList(),
+            mutableListOf(seeder, harvester),
+            listOf(plan)
+        )
+
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(5, 19)
+
+        assertEquals(PlantableState.GROWING, sowField.state)
+        assertEquals(PlantableState.FALLOW, harvField.state)
+    }
+
+    @Test
+    fun testFieldBecomesEmptyAfterFallowPeriodEnds() {
+        val field = Plantable(
+            1,
+            Coordinate(2, 2),
+            TileType.FIELD,
+            1,
+            null,
+            PlantableState.FALLOW,
+            listOf(FieldPlantType.WHEAT),
+            100
+        ).apply {
+            fallowForTicks = 0
+        }
+
+        val tileMap = TileMap(mutableMapOf(1 to field), mutableMapOf(field.coordinates to field))
+        val farm = Farm(1, "Farm", listOf(1), listOf(1), emptyList(), mutableListOf(), emptyList())
+
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(1, 5)
+
+        assertEquals(PlantableState.EMPTY, field.state)
+        assertNull(field.fallowForTicks)
     }
 }
