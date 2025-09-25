@@ -20,7 +20,7 @@ class ParserTesting {
     }
 */
     @Test
-    fun testParseMapWithInvalidFarm() {
+    fun testParseWithInvalidFarm() {
         val mapJsonPath = "src/systemtest/resources/example/map.json"
         val farmJsonPath1 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_1.json"
         val farmJsonPath2 = "src/systemtest/resources/example/invalid_farm_jsons/invalid_farms_2.json"

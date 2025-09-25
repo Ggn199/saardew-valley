@@ -1,0 +1,68 @@
+{
+  "tiles": [
+    {
+      "id": 5,
+      "coordinates": {
+        "x": 1,
+        "y": 1
+      },
+      "category": "FARMSTEAD",
+      "farm": 0,
+      "shed": true,
+      "airflow": false
+    },
+    {
+      "id": 6,
+      "coordinates": {
+        "x": 1,
+        "y": 3
+      },
+      "category": "FARMSTEAD",
+      "farm": 1,
+      "shed": true,
+      "airflow": false
+    },
+    {
+      "id": 8,
+      "coordinates": {
+        "x": 2,
+        "y": 2
+      },
+      "category": "FIELD",
+      "farm": 1,
+      "capacity": 10000,
+      "possiblePlants": [
+        "WHEAT"
+      ],
+      "airflow": false
+    },
+    {
+      "id": 9,
+      "coordinates": {
+        "x": 4,
+        "y": 6
+      },
+      "category": "FIELD",
+      "farm": 0,
+      "capacity": 10000,
+      "possiblePlants": [
+        "WHEAT"
+      ],
+      "airflow": false
+    },
+    {
+      "id": 10,
+      "coordinates": {
+        "x": 2,
+        "y": 0
+      },
+      "category": "FIELD",
+      "farm": 0,
+      "capacity": 10000,
+      "possiblePlants": [
+        "PUMPKIN"
+      ],
+      "airflow": false
+    }
+  ]
+}
