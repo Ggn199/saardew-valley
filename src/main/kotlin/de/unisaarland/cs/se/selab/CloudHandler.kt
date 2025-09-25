@@ -103,20 +103,26 @@ class CloudHandler(
         val tile = tilemap.idToTile[cloud.location]
 
         if (tile?.type == TileType.FIELD || tile?.type == TileType.PLANTATION) {
-            val plantableTile = tile as Plantable
+            val plantableTile = tile as? Plantable ?: return
+
             if (canRainSoilMoistureBelowCapacity(plantableTile)) {
                 val difference = plantableTile.moistureCapacity - plantableTile.moisture
                 cloud.amount -= difference
                 plantableTile.moisture = plantableTile.moistureCapacity
                 Logger.logRain(cloud.id, cloud.location, difference)
+                return
             }
+
             if (canRainBigDifferenceMoisture(cloud, plantableTile)) {
                 plantableTile.moisture = plantableTile.moistureCapacity
                 Logger.logRain(cloud.id, cloud.location, cloud.amount)
                 Logger.logCloudDestroyed(cloud.id, cloud.location)
                 destroyCloud(cloud)
+                return
             }
+            return
         }
+
         // Rain down all the water for normal tiles
         Logger.logRain(cloud.id, cloud.location, cloud.amount)
         Logger.logCloudDestroyed(cloud.id, cloud.location)
@@ -159,7 +165,6 @@ class CloudHandler(
 
         if (targetTile?.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
-            Logger.logCloudDestroyed(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
     }
@@ -191,8 +196,7 @@ class CloudHandler(
 
     private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
-        val newDuration: Int
-        newDuration = if (cloud1.duration == -1) {
+        val newDuration: Int = if (cloud1.duration == -1) {
             cloud2.duration
         } else if (cloud2.duration == -1) {
             cloud1.duration
@@ -285,3 +289,4 @@ class CloudHandler(
         }
     }
 }
+
