@@ -18,7 +18,8 @@ class EnvironmentHandler(tilemap: TileMap) {
         val sunlight = SunlightValues.sunlightPerTick[yearTick] ?: 0
         for (tile in tileMap.idToTile.values) {
             if (tile.type == TileType.FIELD || tile.type == TileType.PLANTATION) {
-                (tile as Plantable).sunlight = sunlight
+                val plantableTile = tile as? Plantable
+                plantableTile?.sunlight = sunlight
             }
         }
     }
