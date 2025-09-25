@@ -4,8 +4,8 @@ import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 
-const val REDUCE_100 = 1000
-const val REDUCE_70 = 0
+const val REDUCE_100 = 100
+const val REDUCE_70 = 70
 
 /**
  * Handles all environment related tasks, such as sunlight and soil moisture.
