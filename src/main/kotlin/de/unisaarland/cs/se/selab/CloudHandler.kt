@@ -99,7 +99,7 @@ class CloudHandler(
         }
     }
 
-    private fun rain(cloud: Cloud) { // Calling this, we ensure that the cloud has >= 5000L
+    private fun rain(cloud: Cloud) { // cloud.amount >= 5000L
         val tile = tilemap.idToTile[cloud.location]
 
         if (tile?.type == TileType.FIELD || tile?.type == TileType.PLANTATION) {
@@ -107,23 +107,24 @@ class CloudHandler(
 
             if (canRainSoilMoistureBelowCapacity(plantableTile)) {
                 val difference = plantableTile.moistureCapacity - plantableTile.moisture
-                cloud.amount -= difference
-                plantableTile.moisture = plantableTile.moistureCapacity
-                Logger.logRain(cloud.id, cloud.location, difference)
+
+                if (cloud.amount <= difference) {
+                    Logger.logRain(cloud.id, cloud.location, cloud.amount)
+                    plantableTile.moisture += cloud.amount
+                    Logger.logCloudDestroyed(cloud.id, cloud.location)
+                    destroyCloud(cloud)
+                } else {
+                    Logger.logRain(cloud.id, cloud.location, difference)
+                    plantableTile.moisture = plantableTile.moistureCapacity
+                    cloud.amount -= difference
+                }
                 return
             }
 
-            if (canRainBigDifferenceMoisture(cloud, plantableTile)) {
-                plantableTile.moisture = plantableTile.moistureCapacity
-                Logger.logRain(cloud.id, cloud.location, cloud.amount)
-                Logger.logCloudDestroyed(cloud.id, cloud.location)
-                destroyCloud(cloud)
-                return
-            }
             return
         }
 
-        // Rain down all the water for normal tiles
+        // Non-plantable: always rain all and dissipate
         Logger.logRain(cloud.id, cloud.location, cloud.amount)
         Logger.logCloudDestroyed(cloud.id, cloud.location)
         destroyCloud(cloud)
@@ -133,12 +134,12 @@ class CloudHandler(
         return tile.moisture < tile.moistureCapacity
     }
 
+//    private fun canRainBigDifferenceMoisture(cloud: Cloud, tile: Plantable): Boolean {
+    //       return tile.moistureCapacity - tile.moisture > cloud.amount
+    //   }
+
     private fun canRain5000L(cloud: Cloud): Boolean {
         return cloud.amount >= MINIMUM_WATER_FOR_RAIN
-    }
-
-    private fun canRainBigDifferenceMoisture(cloud: Cloud, tile: Plantable): Boolean {
-        return tile.moistureCapacity - tile.moisture > cloud.amount
     }
 
     private fun moveCloudTo(cloud: Cloud, targetTileId: Int) {

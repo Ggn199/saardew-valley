@@ -201,7 +201,7 @@ class CloudHandlerTesting {
 
         whenever(tileMap.getTileIdInDirection(1, Direction.EAST)).thenReturn(2)
 
-        // Make amount < 5000 so it doesn't rain and get destroyed before moving
+        // Make the amount < 5000 so it doesn't rain and get destroyed before moving
         val handler = CloudHandler(tileMap, mutableListOf(Cloud(1, 1, 4000, 2, 10)))
 
         handler.moveClouds()
@@ -243,5 +243,25 @@ class CloudHandlerTesting {
         // No rain: moisture unchanged, cloud still there
         assertEquals(2000, field.moisture)
         assertNotNull(handler.getCloudOnTile(20))
+    }
+
+    @Test
+    fun rain5000_rainsAll_and_dissipates() {
+        val t = Plantable(
+            1, Coordinate(0, 0), TileType.FIELD, 0, null,
+            PlantableState.EMPTY, listOf(), 12000, null
+        )
+        t.moisture = 4000
+        val c = Cloud(1, t.id, 5000, 10, 12)
+        val m = TileMap(
+            mutableMapOf(t.id to t),
+            mutableMapOf(t.coordinates to t)
+        )
+        val h = CloudHandler(m, mutableListOf(c))
+
+        h.moveClouds()
+
+        assertEquals(9000, t.moisture) // 4000+5000
+        assertNull(h.getCloudOnTile(t.id)) // dissipated
     }
 }
