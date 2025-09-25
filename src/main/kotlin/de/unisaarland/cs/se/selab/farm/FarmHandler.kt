@@ -48,7 +48,7 @@ class FarmHandler(
 
     private fun startFarming(farm: Farm, currentTick: Int, yearTick: Int) {
         val (fields, plantations) = gatherPlantables(farm)
-        val machines = farm.machines.toMutableList()
+        val machines = farm.machines.sortedBy { it.id }.toMutableList()
 
         resetFarmState(fields, plantations, machines, farm, currentTick, yearTick)
 
@@ -58,18 +58,33 @@ class FarmHandler(
         if (!activePlansIds.isEmpty()) {
             Logger.logFarmSowingPlans(farm.id, activePlansIds)
         }
-        runSowingPhase(activePlans, machines, farm.farmsteads, currentTick, yearTick)
+        runSowingPhase(fields, activePlans, machines, farm.farmsteads, currentTick, yearTick)
         runHarvestAndCuttingPhase(fields, plantations, machines, farm.farmsteads, currentTick, yearTick)
 
-        drainFieldMachines(machines, fields, farm.farmsteads, currentTick, yearTick)
-        drainPlantationMachines(machines, plantations, farm.farmsteads, currentTick, yearTick)
+        val plantables = (fields.sortedBy { it.id } + plantations.sortedBy { it.id }).toMutableList()
+        drainMachines(
+            machines,
+            plantables,
+            farm.farmsteads,
+            currentTick,
+            yearTick,
+            listOf(ActionType.IRRIGATING, ActionType.WEEDING)
+        )
+        drainMachines(
+            machines,
+            plantables,
+            farm.farmsteads,
+            currentTick,
+            yearTick,
+            listOf(ActionType.IRRIGATING, ActionType.MOWING)
+        )
     }
 
 // ---------- Small helpers (single-purpose) ----------------------------------
 
     private fun gatherPlantables(farm: Farm): Pair<List<Plantable>, List<Plantable>> {
-        val fields = farm.fields.mapNotNull { tilemap.getTileById(it) as? Plantable }
-        val plantations = farm.plantations.mapNotNull { tilemap.getTileById(it) as? Plantable }
+        val fields = farm.fields.mapNotNull { tilemap.getTileById(it) as? Plantable }.toMutableList()
+        val plantations = farm.plantations.mapNotNull { tilemap.getTileById(it) as? Plantable }.toMutableList()
         return fields to plantations
     }
 
@@ -88,6 +103,7 @@ class FarmHandler(
     }
 
     private fun runSowingPhase(
+        fields: List<Plantable>,
         plans: List<SowingPlan>,
         machines: MutableList<Machine>,
         farmsteads: List<Int>,
@@ -100,6 +116,7 @@ class FarmHandler(
         if (sowingMachines.isEmpty()) return
 
         startSowing(
+            fields.toMutableList(),
             plans.toMutableList(),
             sowingMachines,
             farmsteads.toMutableList(),
@@ -142,48 +159,92 @@ class FarmHandler(
         )
     }
 
-    private fun drainFieldMachines(
+    private fun drainMachines(
         machines: MutableList<Machine>,
-        fields: List<Plantable>,
+        plantables: MutableList<Plantable>,
         farmsteads: List<Int>,
         currentTick: Int,
-        yearTick: Int
+        yearTick: Int,
+        listOfActions: List<ActionType>
     ) {
-        if (machines.isEmpty()) return
-        while (machines.any { it.isAvailable() } && fields.any { !it.operatedOnCurrentTick && it.plant != null }) {
-            val action = findBestActionThatRemainingMachinesCanDoForFields(machines) ?: break
-            startOperation(action, fields.toMutableList(), machines, farmsteads.toMutableList(), currentTick, yearTick)
+        for (machine in machines) {
+            for (actionType in listOfActions) {
+                handleMachineAction(machine, actionType, plantables, farmsteads, currentTick, yearTick)
+            }
         }
     }
 
-    private fun drainPlantationMachines(
-        machines: MutableList<Machine>,
-        plantations: List<Plantable>,
+    private fun handleMachineAction(
+        machine: Machine,
+        actionType: ActionType,
+        plantables: List<Plantable>,
         farmsteads: List<Int>,
         currentTick: Int,
         yearTick: Int
     ) {
-        if (machines.isEmpty()) return
-        while (
-            machines.any { m -> m.isAvailable() } &&
-            plantations.any { p -> !p.operatedOnCurrentTick && p.plant != null }
-        ) {
-            val action = findBestActionThatRemainingMachinesCanDoForPlantations(machines) ?: break
-            val plantationsNeedingIt = filterPlantablesThatRequire(
-                action,
-                plantations.toMutableList(),
+        val requiringPlantables = requiringPlantablesFor(
+            machine = machine,
+            actionType = actionType,
+            plantables = plantables,
+            currentTick = currentTick,
+            yearTick = yearTick
+        )
+
+        if (requiringPlantables.isEmpty()) return
+
+        val requiringPlantablesIds = requiringPlantables.map { it.id }
+        val eligible = eligiblePlantableIdsWithType(machine, requiringPlantablesIds)
+
+        for (plantType in eligible.map { it.second }) {
+            machineController.runMachine(
+                machine,
+                tilemap,
+                requiringPlantablesIds.toMutableList(),
+                actionType,
+                plantType,
+                farmsteads,
                 currentTick,
-                yearTick
+                yearTick,
+                null
             )
-            if (plantationsNeedingIt.isEmpty()) break
-            startOperation(
-                action,
-                plantationsNeedingIt,
-                machines,
-                farmsteads.toMutableList(),
-                currentTick,
-                yearTick
-            )
+        }
+    }
+
+    private fun requiringPlantablesFor(
+        machine: Machine,
+        actionType: ActionType,
+        plantables: List<Plantable>,
+        currentTick: Int,
+        yearTick: Int
+    ): List<Plantable> {
+        // Same pipeline/order: require -> !operatedOnCurrentTick -> type in machine.plants -> sort by id
+        return filterPlantablesThatRequire(
+            actionType,
+            plantables.toMutableList(),
+            currentTick,
+            yearTick
+        )
+            .asSequence()
+            .filter { !it.operatedOnCurrentTick }
+            .filter { it.plant?.plantType in machine.plants }
+            .sortedBy { it.id }
+            .toList()
+    }
+
+    private fun eligiblePlantableIdsWithType(
+        machine: Machine,
+        ids: List<Int>
+    ): List<Pair<Int, PlantType>> {
+        return ids.mapNotNull { id ->
+            val plantable = tilemap.getTileById(id) as? Plantable
+            val plant = plantable?.plant
+            val type = plant?.plantType
+
+            if (plantable == null) return@mapNotNull null
+            if (plantable.operatedOnCurrentTick) return@mapNotNull null
+            if (type == null || type !in machine.plants) return@mapNotNull null
+
+            id to type
         }
     }
 
@@ -283,6 +344,7 @@ class FarmHandler(
     /**
      * Starts the sowing process for a list of active sowing plans.
      *
+     * @param plantables The list of plantables (fields) to sow.
      * @param activeSowingPlans The list of active sowing plans to execute.
      * @param machines The list of available machines for sowing.
      * @param farmsteadIds The list of farmstead IDs associated with the farm.
@@ -290,6 +352,7 @@ class FarmHandler(
      * @param yearTick The current tick within the year (0-23).
      */
     private fun startSowing(
+        plantables: MutableList<Plantable>,
         activeSowingPlans: MutableList<SowingPlan>,
         machines: MutableList<Machine>,
         farmsteadIds: MutableList<Int>,
@@ -297,8 +360,9 @@ class FarmHandler(
         yearTick: Int
     ) {
         for (sowingPlan in activeSowingPlans) {
+            val fieldsOfThisPlan = plantables.filter { it.id in sowingPlan.fields }.toMutableList()
             val suitablePlantables = getSuitablePlantablesOrdered(
-                sowingPlan.fields.toMutableList(),
+                fieldsOfThisPlan,
                 sowingPlan.fieldPlantType,
                 sowingPlan.tick,
                 yearTick
@@ -316,7 +380,7 @@ class FarmHandler(
             machineController.runMachine(
                 machine,
                 tilemap,
-                suitablePlantables,
+                suitablePlantables.map { it.id }.toMutableList(),
                 ActionType.SOWING,
                 sowingPlan.fieldPlantType,
                 farmsteadIds,
@@ -337,7 +401,7 @@ class FarmHandler(
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      */
- /*   private fun startOperation(
+    private fun startOperation(
         action: ActionType,
         plantables: MutableList<Plantable>,
         machines: MutableList<Machine>,
@@ -345,7 +409,9 @@ class FarmHandler(
         currentTick: Int,
         yearTick: Int
     ) {
-        for (plantable in plantables) {
+        val plantableIds = plantables.map { it.id }
+        for (plantableId in plantableIds) {
+            val plantable = tilemap.getTileById(plantableId) as? Plantable ?: continue
             val plant = plantable.plant
             val machine =
                 if (!plantable.operatedOnCurrentTick && plant != null) {
@@ -357,7 +423,7 @@ class FarmHandler(
             machineController.runMachine(
                 machine,
                 tilemap,
-                plantables,
+                plantableIds.toMutableList(),
                 action,
                 plant.plantType,
                 farmsteadIds,
@@ -367,45 +433,13 @@ class FarmHandler(
             )
         }
     }
-*/
-    private fun startOperation(
-        action: ActionType,
-        plantables: MutableList<Plantable>,
-        machines: MutableList<Machine>,
-        farmsteadIds: MutableList<Int>,
-        currentTick: Int,
-        yearTick: Int
-    ) {
-        // group fields/plantations by crop type
-        val groupedByPlantType = plantables
-            .filter { !it.operatedOnCurrentTick && it.plant != null }
-            .mapNotNull { p -> p.plant?.plantType?.let { type -> type to p } }
-            .groupBy({ it.first }, { it.second })
 
-        for ((plantType, sameTypePlantables) in groupedByPlantType) {
-            val machine = getSuitableMachinesOrdered(action, machines, plantType).firstOrNull()
-            if (machine != null) {
-                machineController.runMachine(
-                    machine,
-                    tilemap,
-                    sameTypePlantables.toMutableList(),
-                    action,
-                    plantType,
-                    farmsteadIds,
-                    currentTick,
-                    yearTick,
-                    null
-                )
-            }
-        }
-    }
-
-    /**
+    /*
      * Finds the best action that the remaining available machines can perform on fields.
      *
      * @param machines The list of machines to check.
      * @return The best action type that can be performed, or null if no suitable action is found.
-     */
+
     private fun findBestActionThatRemainingMachinesCanDoForFields(machines: MutableList<Machine>): ActionType? {
         val availableMachinesOrdered = machines.filter { it.isAvailable() }.sortedBy { it.id }
         for (machine in availableMachinesOrdered) {
@@ -417,13 +451,13 @@ class FarmHandler(
         }
         return null
     }
-
-    /**
+    */
+    /*
      * Finds the best action that the remaining available machines can perform on plantations.
      *
      * @param machines The list of machines to check.
      * @return The best action type that can be performed, or null if no suitable action is found.
-     */
+
     private fun findBestActionThatRemainingMachinesCanDoForPlantations(machines: MutableList<Machine>): ActionType? {
         val availableMachinesOrdered = machines.filter { it.isAvailable() }.sortedBy { it.id }
         for (machine in availableMachinesOrdered) {
@@ -435,22 +469,22 @@ class FarmHandler(
         }
         return null
     }
-
+    */
     /**
      * Gets a list of suitable plantables that can be planted with a specific plant type, ordered by ascending ID.
      *
+     * @param plantables The list of plantables to filter.
      * @param plantType The type of plant to be planted.
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      * @return A list of suitable plantables that can be planted with the specified plant type, ordered by ascending ID.
      */
     private fun getSuitablePlantablesOrdered(
-        plantablesIds: MutableList<Int>,
+        plantables: MutableList<Plantable>,
         plantType: PlantType,
         currentTick: Int,
         yearTick: Int
     ): MutableList<Plantable> {
-        val plantables = plantablesIds.mapNotNull { tilemap.getTileById(it) as? Plantable }.toMutableList()
         return sortPlantablesByAscendingId(
             filterPlantablesThatAreOfPlantType(
                 plantType,
@@ -477,9 +511,13 @@ class FarmHandler(
         currentTick: Int,
         yearTick: Int
     ): MutableList<Plantable> {
-        return plantables.filter { p ->
-            p.getRequiredActions(currentTick, yearTick).contains(actionType)
-        }.toMutableList()
+        val filteredOnes = plantables.toMutableList()
+        for (plantable in plantables) {
+            if (actionType in plantable.getRequiredActions(currentTick, yearTick)) {
+                filteredOnes.add(plantable)
+            }
+        }
+        return filteredOnes
     }
 
     /** Filters plantables that can accommodate a specific plant type.
@@ -501,7 +539,10 @@ class FarmHandler(
      * @return A list of plantables sorted by their ascending ID.
      */
     private fun sortPlantablesByAscendingId(plantables: MutableList<Plantable>): MutableList<Plantable> {
-        return plantables.sortedBy { it.id }.toMutableList()
+        return plantables
+            .distinctBy { it.id }
+            .sortedBy { it.id }
+            .toMutableList()
     }
 
     /** Gets a list of suitable machines that can perform a specific action on
@@ -561,6 +602,10 @@ class FarmHandler(
      * @return A list of machines sorted by their duration and ascending ID.
      */
     private fun sortMachinesByDurationAndAscendingId(machines: MutableList<Machine>): MutableList<Machine> {
-        return machines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList()
+        return machines
+            .distinctBy { it.id }
+            .sortedBy { it.id }
+            .sortedBy { it.duration }
+            .toMutableList()
     }
 }

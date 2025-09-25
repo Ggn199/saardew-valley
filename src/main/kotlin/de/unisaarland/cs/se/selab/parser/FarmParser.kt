@@ -162,7 +162,7 @@ class FarmParser {
 
     private fun checkOwner(tile: Tile, ownerId: Int): Result<Unit> {
         if (tile.ownerId != ownerId) {
-            return Result.failure(ValidationException("Tile ID $tile is not owned by farm ID $ownerId"))
+            return Result.failure(ValidationException("Tile with ID ${tile.id} is not owned by farm ID $ownerId"))
         }
         return Result.success(Unit)
     }

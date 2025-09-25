@@ -1,4 +1,19 @@
 {
-  "clouds": [],
-  "incidents": []
+  "clouds": [
+  ],
+  "incidents": [
+    {
+      "id" : 0,
+      "type": "ANIMAL_ATTACK",
+      "tick": 2,
+      "location": 10,
+      "radius": 0
+    },
+    {
+      "id" : 3,
+      "type": "CITY_EXPANSION",
+      "tick": 1,
+      "location": 8
+    }
+  ]
 }

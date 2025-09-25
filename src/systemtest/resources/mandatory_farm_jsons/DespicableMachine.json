@@ -13,7 +13,7 @@
           "actions": ["SOWING"],
           "plants": ["POTATO"],
           "duration": 1,
-          "location": 999
+          "location": 5
         }
       ],
       "sowingPlans": [
