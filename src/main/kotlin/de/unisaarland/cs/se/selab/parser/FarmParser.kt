@@ -11,13 +11,16 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.SowingPlan
+import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.collections.filter
 
 /**
  * Parses a JSON string into a list of farms.
@@ -296,32 +299,55 @@ class FarmParser {
             return Result.failure(ParsingException(sPValidation.message))
         }
         val fld = "fields"
-        val hasBoth = spObj.has(fld) && (spObj.has("location") || spObj.has("radius"))
-        val fields = if (spObj.has(fld)) {
-            spObj.getJSONArray(fld).let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        } else {
-            tileMap.getTileIdsInRadius(spObj.getInt("location"), spObj.getInt("radius"))
+        val hasBoth = spObj.has(fld) && (spObj.has(Constants.LOCATION) || spObj.has(Constants.RADIUS))
+        val hasNone = !spObj.has(fld) && (!spObj.has(Constants.LOCATION) || !spObj.has(Constants.RADIUS))
+        if (hasBoth || hasNone) {
+            return Result.failure(ParsingException("Location is specified incorrectly"))
         }
-        val nonbelongingToThisFarm = fields.filter {
-            !farmFields.contains(it)
-        }
-        if (nonbelongingToThisFarm.isNotEmpty() || hasBoth) {
-            return Result.failure(
-                ParsingException("SowingPlan fields $nonbelongingToThisFarm do not belong to the farm")
-            )
-        }
-        if (fields.isEmpty()) {
+        val fieldsValFil = getValFields(spObj, tileMap)
+        if (fieldsValFil.isEmpty()) {
             return Result.failure(ParsingException("SowingPlan must target at least one FIELD tile"))
         }
-        val validFields = fields.filter { farmFields.contains(it) }
         val plant = FieldPlantType.valueOf(spObj.getString("plant"))
-        val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
-        if (sowingMachines.isEmpty()) {
-            return Result.failure(ParsingException("No machine available for sowing plant $plant"))
+        val sowingMachinesAvailable = checkMachinesSowing(machines, plant)
+        val fieldTiles = farmFields.mapNotNull { tileMap.getTileById(it) }
+        val farmCanSowPlant = checkPlantSowing(fieldTiles, plant)
+        if (!sowingMachinesAvailable || !farmCanSowPlant) {
+            return Result.failure(ParsingException("Farm cannot sow plant $plant"))
         }
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
-        return Result.success(SowingPlan(id, tick, plant, validFields))
+        return Result.success(SowingPlan(id, tick, plant, fieldsValFil))
+    }
+
+    private fun getValFields(spObj: JSONObject, tileMap: TileMap): List<Int> {
+        val fieldsValFil =
+            if (spObj.has(Constants.FIELD)) {
+                val fields = spObj.getJSONArray(Constants.FIELD).let {
+                        arr ->
+                    (0 until arr.length()).map { arr.getInt(it) }
+                }
+                if (fields.any { tileMap.getTileById(it)?.type != TileType.FIELD }) {
+                    emptyList()
+                } else {
+                    fields
+                }
+            } else {
+                val fields =
+                    tileMap.getTileIdsInRadius(spObj.getInt(Constants.LOCATION), spObj.getInt(Constants.RADIUS))
+                fields.filter { tileMap.getTileById(it)?.type == TileType.FIELD }
+            }
+        return fieldsValFil
+    }
+
+    private fun checkMachinesSowing(machines: List<Machine>, plant: PlantType): Boolean {
+        val machinesChecked = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
+        return machinesChecked.isNotEmpty()
+    }
+
+    private fun checkPlantSowing(fieldTiles: List<Tile>, plant: FieldPlantType): Boolean {
+        val validFields = fieldTiles.filter { (it as Plantable).possiblePlantTypes.contains(plant) }
+        return validFields.isNotEmpty()
     }
 
     private fun validateJsonAgainstSchema(

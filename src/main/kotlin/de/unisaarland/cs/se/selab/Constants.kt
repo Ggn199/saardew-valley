@@ -268,6 +268,8 @@ object Constants {
     const val INVALID_LOCATION_ERROR = "Incident id: %d has invalid location %d"
     const val UNKNOWN_PARSING_ERROR = "Unknown parsing error"
     const val LOCATION = "location"
+    const val RADIUS = "radius"
+    const val FIELD = "fields"
 
     // helpers for penalty
     const val SUNLIGHT_PENALTY_HELPER = 25
