@@ -77,7 +77,7 @@ class Plantable(
             TileType.FIELD -> {
                 addFieldWeedingIfDue(actionsNeeded, currentTick)
                 addFieldHarvestIfDue(actionsNeeded, yearTick)
-                addFieldSowingIfDue(actionsNeeded, yearTick, currentTick)
+                addFieldSowingIfDue(actionsNeeded, yearTick)
             }
             TileType.PLANTATION -> {
                 addPlantationMowingIfDue(actionsNeeded, yearTick)
@@ -154,15 +154,15 @@ class Plantable(
 
     private fun addFieldSowingIfDue(
         actionsNeeded: MutableList<ActionType>,
-        yearTick: Int,
-        currentTick: Int
+        yearTick: Int
     ) {
         if (state != PlantableState.EMPTY) return
-        val p = plant ?: return
-        val fieldPlant = p as? FieldPlant ?: return
-        val sowingWindowWithLate = extendWithLateWindowWithTwoTicks(fieldPlant.plantType.sowingWindow)
-        if (yearTick in sowingWindowWithLate && fieldPlant.sowedAtTick != currentTick) {
-            actionsNeeded.add(ActionType.SOWING)
+        for (p in possiblePlantTypes) {
+            val fieldPlantType = p as? FieldPlantType ?: return
+            val sowingWindowWithLate = extendWithLateWindowWithTwoTicks(fieldPlantType.sowingWindow)
+            if (yearTick in sowingWindowWithLate) {
+                actionsNeeded.add(ActionType.SOWING)
+            }
         }
     }
 
