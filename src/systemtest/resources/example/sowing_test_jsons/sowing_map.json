@@ -1,0 +1,21 @@
+{
+  "tiles": [
+    {
+      "id": 1,
+      "coordinates": [0, 0],
+      "category": "FARMSTEAD",
+      "farm": 1,
+      "shed": true,
+      "airflow": false
+    },
+    {
+      "id": 2,
+      "coordinates": [2, 0],
+      "category": "FIELD",
+      "farm": 1,
+      "capacity": 500,
+      "possiblePlants": ["POTATO"],
+      "airflow": false
+    }
+  ]
+}
