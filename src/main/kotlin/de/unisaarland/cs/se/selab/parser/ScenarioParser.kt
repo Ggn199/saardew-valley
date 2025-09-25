@@ -82,16 +82,18 @@ class ScenarioParser {
         val clouds = mutableListOf<Cloud>()
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
-            val cloudId = obj.getInt("id")
-            if (clouds.any { it.id == cloudId }) {
-                return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
-            }
             val cloudValidation = validateJson(obj.toString(), cloudSchemaPath)
             if (cloudValidation != null) {
                 return Result.failure(ParsingException(cloudValidation.message))
             }
-
+            val cloudId = obj.getInt("id")
+            if (clouds.any { it.id == cloudId }) {
+                return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
+            }
             val location = getLocationJson(obj)
+            if (clouds.any { it.location == location }) {
+                return Result.failure(ParsingException("Duplicate cloud id $cloudId"))
+            }
             val amount = obj.getInt("amount")
             val duration = getDurationJson(obj)
             if (cloudId > Cloud.maxCloudId) Cloud.maxCloudId = cloudId
