@@ -1,6 +1,10 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCanHaveFieldsNotOwnedByFarm
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCantHaveFieldsNotOwnedByFarm
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
@@ -20,7 +24,11 @@ object SystemTestRegistration {
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())
         testSuite.registerTest(SystemTestForParsingMaxTickZero())
+        testSuite.registerTest(OneFarmOneSowingOnly())
         testSuite.registerTest(SystemTestFarmHandlerSowing())
+        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
     }
 
     /**
@@ -32,6 +40,12 @@ object SystemTestRegistration {
     fun registerSystemTestsMutantValidation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())
+        testSuite.registerTest(SystemTestForParsingMaxTickZero())
+        testSuite.registerTest(OneFarmOneSowingOnly())
+        testSuite.registerTest(SystemTestFarmHandlerSowing())
+        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
     }
 
     /**
@@ -41,5 +55,11 @@ object SystemTestRegistration {
     fun registerSystemTestsMutantSimulation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())
+        testSuite.registerTest(SystemTestForParsingMaxTickZero())
+        testSuite.registerTest(OneFarmOneSowingOnly())
+        testSuite.registerTest(SystemTestFarmHandlerSowing())
+        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
     }
 }

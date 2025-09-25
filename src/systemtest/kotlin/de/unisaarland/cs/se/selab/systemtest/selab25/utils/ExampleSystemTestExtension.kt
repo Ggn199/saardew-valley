@@ -11,7 +11,7 @@ abstract class ExampleSystemTestExtension : SystemTestSELab25() {
     /**
      * Skips until the given [startString] is found
      */
-    private suspend fun skipUntilString(startString: String): String {
+    suspend fun skipUntilString(startString: String): String {
         val line: String = getNextLine()
             ?: throw SystemTestAssertionError("End of log reached when there should be more.")
         return if (line.startsWith(startString)) {

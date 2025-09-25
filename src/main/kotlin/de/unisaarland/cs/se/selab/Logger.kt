@@ -242,10 +242,11 @@ object Logger {
      */
 
     fun logFarmSowingPlans(farmID: Int, sowingPlanIDs: List<Int>) {
+        val sortedIds = sowingPlanIDs.sorted()
         log(
             LogLevel.DEBUG,
             "[DEBUG] Farm: Farm $farmID has the" +
-                " following active sowing plans it intends to pursue in this tick: $sowingPlanIDs."
+                " following active sowing plans it intends to pursue in this tick: ${sortedIds.joinToString(",")}."
         )
     }
 
@@ -351,10 +352,11 @@ object Logger {
      */
 
     fun logIncident(incidentID: Int, incidentType: String, tileIDs: List<Int>) {
+        val sortedIds = tileIDs.sorted()
         log(
             LogLevel.IMPORTANT,
             "[IMPORTANT] Incident: Incident $incidentID of type" +
-                " $incidentType happened and affected tiles $tileIDs."
+                " $incidentType happened and affected tiles ${sortedIds.joinToString(",")}."
         )
     }
 

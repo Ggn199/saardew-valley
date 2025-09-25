@@ -13,7 +13,7 @@ class SystemTestFarmHandlerSowing : ExampleSystemTestExtension() {
 
     // JSONs located under src/systemtest/resources/example/
     override val farms = "example/sowing_test_jsons/sowing_farm.json"
-    override val scenario = "example/scenario.json"
+    override val scenario = "example/scenario_empty.json"
     override val map = "example/sowing_test_jsons/sowing_map.json"
 
     override val logLevel = "IMPORTANT"
