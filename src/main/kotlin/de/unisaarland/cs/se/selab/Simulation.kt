@@ -35,8 +35,8 @@ class Simulation(
      * Logs the start and end of the simulation, as well as statistics at the end.
      */
     fun run() {
-        Logger.logSimStart(yearTick)
         while (canTick()) {
+            Logger.logSimStart(yearTick)
             tick()
         }
         terminate()
@@ -61,7 +61,7 @@ class Simulation(
         // 1.5 Cloud Phase
         cloudHandler.moveClouds()
         // 2. Farm Phase
-        // farmHandler.startFarmPhase(currentTick, yearTick)
+        farmHandler.startFarmPhase(currentTick, yearTick)
 
         // 3. Incident Phase
         incidentHandler.handleIncidents(currentTick)

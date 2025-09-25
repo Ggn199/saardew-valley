@@ -145,7 +145,7 @@ private fun checkRequired(m: Map<String, String>): List<String> {
 
 private fun checkMaxTicks(m: Map<String, String>): List<String> {
     val v = m[MAX_TICKS]?.toIntOrNull()
-    return if (v == null || v !in 1..UPPER_BOUND) listOf("max_ticks is invalid.") else emptyList()
+    return if (v == null || v !in 0..UPPER_BOUND) listOf("max_ticks is invalid.") else emptyList()
 }
 
 private fun checkStartYearTick(m: Map<String, String>): List<String> {
