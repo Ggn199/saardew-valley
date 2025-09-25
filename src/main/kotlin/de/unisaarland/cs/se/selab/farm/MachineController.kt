@@ -45,7 +45,8 @@ class MachineController {
             .toMutableList()
         if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
             val plantablesVisited = mutableListOf<Int>()
-            moveMachineTo(machine, tileMap.getTileById(plantables.first().id))
+            val plantableId = plantables.first().id
+            moveMachineTo(machine, tileMap.getTileById(plantableId))
             plantablesVisited.add(plantables.first().id)
             doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
             plantables.removeAt(0)
@@ -59,6 +60,8 @@ class MachineController {
                     plantablesVisited.add(nextTile.id)
                     doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
                     plantables.removeAt(0)
+                } else {
+                    returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
                 }
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
@@ -97,6 +100,7 @@ class MachineController {
         yearTick: Int,
         sowingPlanId: Int?
     ) {
+        if (plantable.operatedOnCurrentTick) return // quick fix but we should talk about this
         Logger.logFarmAction(machine.id, action, plantable.id, machine.duration)
         when (action) {
             ActionType.SOWING -> {
@@ -198,6 +202,9 @@ class MachineController {
         tileMap: TileMap,
         plantType: PlantType
     ) {
+        if (machine.locatedTileId == machine.homeFarmsteadTileId) {
+            return
+        }
         val targetId: Int? =
             if (tileMap.canReach(machine.locatedTileId, machine.homeFarmsteadTileId, machine.isCarryingHarvest)) {
                 machine.homeFarmsteadTileId

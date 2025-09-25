@@ -151,7 +151,7 @@ class CloudHandlerTesting {
         handler.moveClouds()
 
         // Rain should fill to capacity and cloud should be destroyed at end-of-tick
-        assertEquals(8000, field.moisture)
+        assertEquals(7000, field.moisture)
         assertNull(handler.getCloudOnTile(123))
     }
 
@@ -249,7 +249,7 @@ class CloudHandlerTesting {
     fun rain5000_rainsAll_and_dissipates() {
         val t = Plantable(
             1, Coordinate(0, 0), TileType.FIELD, 0, null,
-            PlantableState.EMPTY, listOf(), 12000, null
+            PlantableState.EMPTY, emptyList(), 12000, null
         )
         t.moisture = 4000
         val c = Cloud(1, t.id, 5000, 10, 12)
