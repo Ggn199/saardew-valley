@@ -69,7 +69,25 @@ class HarvestCalculator(private var tilemap: TileMap) {
                     checkAndApplyPollinationEffects(plantAble)
                     checkAndApplyAnimalEffects(plantAble)
                 }
+                printMissedActions(currentTick, yearTick, plantAble)
             }
+        }
+    }
+
+    private fun printMissedActions(currentTick: Int, yearTick: Int, plantable: Plantable) {
+        val missedActions = plantable.getRequiredActions(currentTick, yearTick)
+        if (missedActions.isNotEmpty()) {
+            val sortedMissedActions = missedActions.sortedBy { action ->
+                when (action) {
+                    ActionType.WEEDING -> Constants.ZERO
+                    ActionType.CUTTING -> Constants.ONE
+                    ActionType.MOWING -> Constants.TWO
+                    ActionType.IRRIGATING -> Constants.THREE
+                    ActionType.HARVESTING -> Constants.FOUR
+                    else -> Int.MAX_VALUE
+                }
+            }
+            Logger.logActionNotPerformed(plantable.id, sortedMissedActions)
         }
     }
 

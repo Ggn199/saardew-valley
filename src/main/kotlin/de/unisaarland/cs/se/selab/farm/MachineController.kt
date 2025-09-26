@@ -22,7 +22,7 @@ class MachineController {
      *
      * @param machine The machine to be run.
      * @param tileMap The tile map of the farm.
-     * @param plantables The list of plantables to act upon.
+     * @param plantableIds The list of plantables to act upon.
      * @param actiontype The type of action to perform (e.g., sowing, harvesting).
      * @param plantType The type of plant involved in the action.
      * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
@@ -55,14 +55,13 @@ class MachineController {
                     machine.locatedTileId,
                     plantables.mapNotNull { tileMap.getTileById(it.id) }
                 )
-                if (nextTile != null) {
-                    moveMachineTo(machine, nextTile)
-                    plantablesVisited.add(nextTile.id)
-                    doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
-                    plantables.removeAt(0)
-                } else {
-                    returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
+                if (((nextTile ?: error("null assertion message")) as Plantable).plant?.plantType !in machine.plants) {
+                    break
                 }
+                moveMachineTo(machine, nextTile)
+                plantablesVisited.add(nextTile.id)
+                doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
+                plantables.removeAt(0)
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
         } else {
@@ -78,6 +77,93 @@ class MachineController {
      */
     fun moveMachineTo(machine: Machine, tile: Tile?) {
         machine.locatedTileId = tile?.id ?: machine.locatedTileId
+    }
+
+    // --- tiny helpers ------------------------------------------------------------
+    private fun Machine.logAction(action: ActionType, plantable: Plantable) =
+        Logger.logFarmAction(id, action, plantable.id, duration)
+
+    private fun markOperated(plantable: Plantable) {
+        plantable.operatedOnCurrentTick = true
+    }
+
+    // Field-only
+    private fun doWeeding(machine: Machine, plantable: Plantable, currentTick: Int) {
+        val plant = plantable.plant as? FieldPlant ?: return
+        plant.lastWeededAt = currentTick
+        markOperated(plantable)
+        machine.logAction(ActionType.WEEDING, plantable)
+    }
+
+    // Plantation-only
+    private fun doCutting(machine: Machine, plantable: Plantable, currentTick: Int) {
+        val plant = plantable.plant as? PlantationPlant ?: return
+        plant.alreadyCut = true
+        plant.cutAtTick = currentTick
+        markOperated(plantable)
+        machine.logAction(ActionType.CUTTING, plantable)
+    }
+
+    // Plantation-only
+    private fun doMowing(machine: Machine, plantable: Plantable) {
+        val plant = plantable.plant as? PlantationPlant ?: return
+        plant.needToBeMowedAfter = 1
+        markOperated(plantable)
+        machine.logAction(ActionType.MOWING, plantable)
+    }
+
+    private fun doIrrigating(machine: Machine, plantable: Plantable) {
+        plantable.moisture = plantable.moistureCapacity
+        markOperated(plantable)
+        machine.logAction(ActionType.IRRIGATING, plantable)
+    }
+
+    private fun doSowing(
+        machine: Machine,
+        plantType: PlantType,
+        plantable: Plantable,
+        yearTick: Int,
+        sowingPlanId: Int?
+    ) {
+        val fieldType = plantType as? FieldPlantType ?: return
+        val plant = FieldPlant(fieldType, sowedAtTick = yearTick, lastWeededAt = null)
+        plant.harvestEstimate = plantType.initialHarvestEstimate
+        plantable.plant = plant
+        plantable.state = PlantableState.GROWING
+        markOperated(plantable)
+        machine.logAction(ActionType.SOWING, plantable)
+        if (sowingPlanId != null) {
+            Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
+        }
+    }
+
+    private fun doHarvesting(
+        machine: Machine,
+        plantable: Plantable,
+        yearTick: Int,
+    ) {
+        val plant = plantable.plant ?: return
+        if (plant.harvestEstimate == 0) return
+
+        val amount = plant.harvestEstimate
+        val harvestedType = plant.plantType
+        plant.harvestEstimate = 0
+
+        // record both per-tick and per-simulation
+        plantable.addHarvest(plantable.harvestedAmountInTick, harvestedType, amount)
+        plantable.addHarvest(plantable.harvestedAmountInSimulation, harvestedType, amount)
+
+        if (plantable.type == TileType.FIELD) {
+            plantable.plant = null
+            plantable.state = PlantableState.FALLOW
+            plantable.fallowForTicks = Constants.FALLOW_DURATION
+        }
+        plantable.harvestedAtYearTick = yearTick
+        machine.isCarryingHarvest = true
+
+        markOperated(plantable)
+        machine.logAction(ActionType.HARVESTING, plantable)
+        Logger.logFarmHarvest(machine.id, amount, harvestedType)
     }
 
     /**
@@ -100,68 +186,17 @@ class MachineController {
         yearTick: Int,
         sowingPlanId: Int?
     ) {
-        if (plantable.operatedOnCurrentTick) return // quick fix but we should talk about this
-        Logger.logFarmAction(machine.id, action, plantable.id, machine.duration)
+        if (plantable.operatedOnCurrentTick) return
+
         when (action) {
-            ActionType.SOWING -> {
-                val plant = FieldPlant(plantType as FieldPlantType, 0, yearTick)
-                plantable.plant = plant
-                plantable.state = PlantableState.GROWING
-                plant.harvestEstimate = plantType.initialHarvestEstimate
-                plantable.operatedOnCurrentTick = true
-                if (sowingPlanId != null) {
-                    Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
-                }
-            }
-
-            ActionType.HARVESTING -> {
-                val amount = plantable.plant?.harvestEstimate ?: 0
-                val planttype = plantable.plant?.plantType
-                plantable.plant?.harvestEstimate = 0
-                plantable.addHarvest(plantable.harvestedAmountInTick, plantType, amount)
-                plantable.addHarvest(plantable.harvestedAmountInSimulation, plantType, amount)
-                if (plantable.type == TileType.FIELD) {
-                    plantable.plant = null
-                }
-                plantable.operatedOnCurrentTick = true
-                plantable.fallowForTicks = Constants.FALLOW_DURATION
-                plantable.harvestedAtYearTick = yearTick
-                machine.isCarryingHarvest = true
-                when (plantable.type) {
-                    TileType.FIELD -> plantable.state = PlantableState.FALLOW
-                    // TileType.PLANTATION -> plantable.state = PlantableState.EMPTY
-                    // I did not add this for now because plantations will grow continuously
-                    else -> {}
-                }
-                if (planttype != null) {
-                    Logger.logFarmHarvest(machine.id, amount, planttype)
-                }
-            }
-
-            ActionType.CUTTING -> {
-                val plant = (plantable.plant ?: error("assertion message")) as PlantationPlant
-                plant.alreadyCut = true
-                plant.cutAtTick = currentTick
-                plantable.operatedOnCurrentTick = true
-            }
-
-            ActionType.IRRIGATING -> {
-                plantable.moisture = plantable.moistureCapacity
-                plantable.operatedOnCurrentTick = true
-            }
-
-            ActionType.WEEDING -> {
-                val plant = (plantable.plant ?: error("null assertion message")) as FieldPlant
-                plant.lastWeededAt = currentTick
-                plantable.operatedOnCurrentTick = true
-            }
-
-            ActionType.MOWING -> {
-                val plant = (plantable.plant ?: error("null assertion message")) as PlantationPlant
-                plant.needToBeMowedAfter = 1
-                plantable.operatedOnCurrentTick = true
-            }
+            ActionType.SOWING -> doSowing(machine, plantType, plantable, yearTick, sowingPlanId)
+            ActionType.HARVESTING -> doHarvesting(machine, plantable, yearTick)
+            ActionType.CUTTING -> doCutting(machine, plantable, currentTick)
+            ActionType.IRRIGATING -> doIrrigating(machine, plantable)
+            ActionType.WEEDING -> doWeeding(machine, plantable, currentTick)
+            ActionType.MOWING -> doMowing(machine, plantable)
         }
+
         machine.dayCounter += machine.duration
         machine.used = true
     }

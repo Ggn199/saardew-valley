@@ -1,10 +1,10 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneHarvestingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldLogZero
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldNotLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCanHaveFieldsNotOwnedByFarm
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCantHaveFieldsNotOwnedByFarm
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
@@ -32,7 +32,7 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(ReducingMoistureShouldNotLogZero())
+        testSuite.registerTest(OneFarmOneHarvestingOnly())
     }
 
     /**
@@ -51,7 +51,7 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(ReducingMoistureShouldNotLogZero())
+        testSuite.registerTest(OneFarmOneHarvestingOnly())
     }
 
     /**
@@ -68,6 +68,6 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(ReducingMoistureShouldNotLogZero())
+        testSuite.registerTest(OneFarmOneHarvestingOnly())
     }
 }

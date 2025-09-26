@@ -280,4 +280,10 @@ object Constants {
 
     const val MAX_YEAR_TICKS = 24
     const val MIN_YEAR_TICKS = 1
+
+    const val ZERO = 0
+    const val ONE = 1
+    const val TWO = 2
+    const val THREE = 3
+    const val FOUR = 4
 }
