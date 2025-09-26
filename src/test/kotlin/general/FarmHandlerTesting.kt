@@ -27,7 +27,8 @@ import org.mockito.kotlin.whenever
 import kotlin.test.assertNotNull
 // import org.mockito.kotlin.atLeastOnce
 // import org.mockito.kotlin.verify
-
+// import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+// import de.unisaarland.cs.se.selab.plant.PlantationPlant
 class FarmHandlerTesting {
 
     private lateinit var tileMap: TileMap
@@ -49,8 +50,6 @@ class FarmHandlerTesting {
             )
         )
 
-        whenever(tileMap.canReach(10, 11, false)).thenReturn(true)
-
         testFarm = Farm(
             id = 1,
             name = "Mock Farm",
@@ -66,8 +65,7 @@ class FarmHandlerTesting {
         Logger.configure(LogLevel.DEBUG, "stdout")
     }
 
-    /*
-    private fun createFieldPlantable(
+ /*   private fun createFieldPlantable(
         id: Int,
         coord: Coordinate = Coordinate(0, 0),
         moistureCapacity: Int = 8000,
@@ -116,8 +114,7 @@ class FarmHandlerTesting {
         plantable.sunlight = sunlight
         return plantable
     }
-    */
-
+*/
     @Test
     fun testFarmHandlerInitialization() {
         assertEquals(1, farmHandler.farms.size)
@@ -463,17 +460,17 @@ class FarmHandlerTesting {
     }
 
     @Test
-    fun testMultipleWheatFieldsHarvestedInOneTick() { // looping
+    fun testMultipleWheatFieldsHarvestedInOneTick() {
         val wheatField1 = Plantable(
             id = 1,
-            coordinates = Coordinate(4, 4),
+            coordinates = Coordinate(4, 2),
             type = TileType.FIELD,
             ownerId = 1,
             state = PlantableState.GROWING,
             possiblePlantTypes = listOf(FieldPlantType.WHEAT),
             moistureCapacity = 100
         )
-        wheatField1.plant = FieldPlant(FieldPlantType.WHEAT, 0, 10).apply { harvestEstimate = 40 }
+        wheatField1.plant = FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 40 }
 
         val wheatField2 = Plantable(
             id = 2,
@@ -484,7 +481,7 @@ class FarmHandlerTesting {
             possiblePlantTypes = listOf(FieldPlantType.WHEAT),
             moistureCapacity = 100
         )
-        wheatField2.plant = FieldPlant(FieldPlantType.WHEAT, 0, 10).apply { harvestEstimate = 30 }
+        wheatField2.plant = FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 30 }
 
         val tileMap = TileMap(
             idToTile = mutableMapOf(1 to wheatField1, 2 to wheatField2),
@@ -512,12 +509,13 @@ class FarmHandlerTesting {
             machines = mutableListOf(harvester),
             sowingPlans = emptyList()
         )
-        assertEquals(true, true) // Temporary assertion to ensure the test runs without errors
-        // FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 19)
-        // assertEquals(PlantableState.FALLOW, wheatField1.state)
-        // assertEquals(PlantableState.FALLOW, wheatField2.state)
-        // assertNotNull(wheatField1.fallowForTicks)
-        // assertNotNull(wheatField2.fallowForTicks)
+
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 11)
+
+        assertEquals(PlantableState.FALLOW, wheatField1.state)
+        assertEquals(PlantableState.FALLOW, wheatField2.state)
+        assertNotNull(wheatField1.fallowForTicks)
+        assertNotNull(wheatField2.fallowForTicks)
     }
 
     @Test

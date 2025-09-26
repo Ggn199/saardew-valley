@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+// import kotlin.test.junit5.JUnit5Asserter.fail
 
 class CloudHandlerTesting {
 
@@ -264,4 +265,44 @@ class CloudHandlerTesting {
         assertEquals(9000, t.moisture) // 4000+5000
         assertNull(h.getCloudOnTile(t.id)) // dissipated
     }
+
+  /*  @Test
+    fun `moving cloud merges into existing cloud on target tile`() {
+        // Octagonal tiles use even,even coordinates.
+        // Cloud #1 starts at (0,0) with EAST airflow -> moves to (2,0).
+        // Cloud #2 is already sitting on (2,0), with NO airflow (stays put).
+        val src = plantableField(id = 1, coord = Coordinate(0, 0), dir = Direction.EAST)
+        val tgt = plainTile(id = 3, type = TileType.ROAD, coord = Coordinate(2, 0), dir = null)
+
+        // Provide a second octagonal neighbor (not strictly necessary for this test, but fine to keep map realistic)
+        val dummy = plantableField(id = 2, coord = Coordinate(4, 0), dir = Direction.WEST)
+
+        val idToTile = mutableMapOf(1 to src, 2 to dummy, 3 to tgt)
+        val coordToTile = mutableMapOf(
+            src.coordinates to src,
+            dummy.coordinates to dummy,
+            tgt.coordinates to tgt
+        )
+        val tileMap = TileMap(idToTile, coordToTile)
+
+        // Cloud #2 is already on target tile 3 (no airflow -> won’t move).
+        val c2 = Cloud(id = 2, location = 3, amount = 7000, duration = 3, tileTraversalsLeft = 10)
+        // Cloud #1 will move from 1 -> 3 (EAST) and must merge with #2.
+        val c1 = Cloud(id = 1, location = 1, amount = 6000, duration = 5, tileTraversalsLeft = 10)
+
+        val handler = CloudHandler(tileMap, mutableListOf(c1, c2))
+
+        // Act: clouds move in ascending id; #1 moves first and lands on tile 3 where #2 sits.
+        handler.moveClouds()
+
+        // Assert: exactly one cloud remains, located on tile 3, with merged properties.
+        assertEquals(1, handler.cloudNumber(), "Exactly one cloud must remain after merging.")
+
+        val merged = handler.getCloudOnTile(3) ?: fail("Merged cloud must be located on tile 3.")
+        assertEquals(6000 + 7000, merged.amount, "Merged cloud must have combined water amount.")
+        // New cloud id = max(all ever existing ids) + 1 -> 3 in this setup per spec.
+        assertEquals(3, merged.id, "Merged cloud id must be max-ever-id + 1.")
+        // Duration must be the min of both per spec.
+        assertEquals(3, merged.duration, "Merged cloud duration must be min(durations).")
+    }*/
 }

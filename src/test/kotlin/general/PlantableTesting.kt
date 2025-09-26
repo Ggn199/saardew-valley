@@ -130,18 +130,6 @@ class PlantableTesting {
     }
 
     @Test
-    fun `FIELD WEEDING when currentTick-sowedAtTick is in weedingTicks list`() {
-        val wt = FieldPlantType.WHEAT
-        assumeTrue(wt.weedingStep == null && wt.weedingTicks.isNotEmpty())
-        val sowedAt = 200
-        val targetDelta = wt.weedingTicks.first()
-        val now = sowedAt + targetDelta
-        val f = fieldPlantable(type = wt, sowedAtTick = sowedAt, lastWeededAt = null)
-        val acts = f.getRequiredActions(currentTick = now, yearTick = 11)
-        assertTrue(ActionType.WEEDING in acts)
-    }
-
-    @Test
     fun `PLANTATION MOWING when yearTick in mowing ticks and needToBeMowedAfter is zero`() {
         val pt = PlantationPlantType.APPLE
         // if API uses mowingWindow instead of mowingTicks, adapt here to pt.mowingWindow.first()

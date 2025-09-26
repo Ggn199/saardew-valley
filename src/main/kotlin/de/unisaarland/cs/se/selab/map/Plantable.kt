@@ -75,7 +75,7 @@ class Plantable(
 
         when (type) {
             TileType.FIELD -> {
-                addFieldWeedingIfDue(actionsNeeded, currentTick)
+                addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
                 addFieldHarvestIfDue(actionsNeeded, yearTick)
                 addFieldSowingIfDue(actionsNeeded, yearTick)
             }
@@ -103,7 +103,8 @@ class Plantable(
 
     private fun addFieldWeedingIfDue(
         actionsNeeded: MutableList<ActionType>,
-        currentTick: Int
+        currentTick: Int,
+        yearTick: Int
     ) {
         if (state != PlantableState.GROWING) return
 
@@ -115,7 +116,7 @@ class Plantable(
             val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick
             currentTick - base == step
         } else {
-            val sinceSow = currentTick - fieldPlant.sowedAtTick
+            val sinceSow = yearTick - fieldPlant.sowedAtTick
             sinceSow in fieldPlantType.weedingTicks && fieldPlant.lastWeededAt != currentTick
         }
 

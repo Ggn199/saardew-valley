@@ -2,7 +2,7 @@
   "tiles": [
     {
       "id": 1,
-      "coordinates": [0, 0],
+      "coordinates": [1, 1],
       "category": "FARMSTEAD",
       "farm": 1,
       "shed": true,

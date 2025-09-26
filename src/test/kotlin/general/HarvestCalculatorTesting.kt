@@ -91,7 +91,7 @@ class HarvestCalculatorTesting {
     private fun createFieldPlant(
         plantType: FieldPlantType = FieldPlantType.POTATO,
         sowedAtTick: Int = 10,
-        harvestEstimate: Int = plantType.initialHarvestEstimate.toInt()
+        harvestEstimate: Int = plantType.initialHarvestEstimate
     ): FieldPlant {
         val plant = FieldPlant(plantType, null, sowedAtTick)
         plant.harvestEstimate = harvestEstimate
@@ -333,5 +333,29 @@ class HarvestCalculatorTesting {
 
         // Should process both farms successfully
         harvestCalculator.calculateStatistics(listOf(farm1, farm2))
+    }
+
+    @Test
+    fun wheatMissedWeedingReducesHarvest() {
+        // Sow wheat at tick 19 (October)
+        val wheat = createFieldPlant(
+            plantType = FieldPlantType.WHEAT,
+            sowedAtTick = 19,
+            harvestEstimate = 100
+        )
+        val field = createFieldPlantable(id = 1, plant = wheat)
+        val farm = createFarm(fields = listOf(field.id))
+
+        val map = TileMap(
+            mutableMapOf(field.id to field),
+            mutableMapOf(field.coordinates to field)
+        )
+        val calc = HarvestCalculator(map)
+
+        // Tick 22: 3 ticks after sowing → weeding required
+        calc.updateHarvestEstimates(currentTick = 10, yearTick = 22, farms = listOf(farm))
+
+        // Expect 10% penalty → 1,350,000
+        assertEquals(90, wheat.harvestEstimate)
     }
 }

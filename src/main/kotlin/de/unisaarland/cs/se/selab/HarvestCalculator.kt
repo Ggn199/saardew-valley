@@ -44,7 +44,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 val plantAble = (tilemap.getTileById(tileId) ?: error("Tile does not exist")) as Plantable
                 val plant = plantAble.plant
                 if (plantAble.plant == null) continue
-                if (plant?.plantType is FieldPlantType) {
+                if (plant?.plantType !is FieldPlantType) {
                     checkAndApplySunlightEffects(plantAble)
                     checkAndApplyMoistureEffects(plantAble)
                     // Action penalties: CUTTING -> MOWING -> HARVESTING

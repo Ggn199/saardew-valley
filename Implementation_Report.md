@@ -5,12 +5,12 @@
 The following table summarizes the actual contributions of each group member, including deviations from the planned responsibilities.
 The "implemented components" column should only include major contributions to the respective components (i.e., no bugfixes or small additions to existing components).
 
-| Member   | Implemented Components                                                                         | Testing Contributions                                                                        | Additional Work |
-|----------|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|----------------|
-| Viet Anh | Scenario Parser,CloudHandler, TileMap,                                                         | Harvest Caculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler |  |
-| Gagan    | Creating data classes,managed contants class,  Incidents                                       | FarmHandler, CloudHandler, EnvironmentHandler , HarvestCalculator                            |  |
-| Ozy      | FarmHandler, MachineController, HarvestCalculator, main, Logger, EnvironmentHandler, Simulation | CloudHandler,EnvironmentHandler, FarmHandler, Parser, TileMap, Plantable                     |  |
-| Titus    | mainParser, MapParser, FarmParser, ScenarioParser                                              | FarmHandler                                                                                  |  |
+| Member   | Implemented Components                                                            | Testing Contributions                                                                        | Additional Work |
+|----------|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|----------------|
+| Viet Anh | Scenario Parser,CloudHandler, TileMap,                                            | Harvest Caculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler |  |
+| Gagan    | Creating data classes, Incidents, IncidentsHandler                                | FarmHandler, CloudHandler, EnvironmentHandler, Harvest Calculator ,FarmParser                |  |
+| Ozy      | FarmHandler, MachineController, HarvestCalculator, main, Logger, EnvironmentHandler | CloudHandler,EnvironmentHandler                                                              |  |
+| Titus    | mainParser, MapParser, FarmParser, ScenarioParser                                 | FarmHandler                                                                                  |  |
 
 ---
 
@@ -18,8 +18,7 @@ The "implemented components" column should only include major contributions to t
 
 - [Describe adjustment here, e.g., which tasks took more time or were reassigned]
 
-- As we have lost 2 members from our group, we had to reassign some tasks and take on additional responsibilities.
-- Testing responsibilities did not go as planned, but we still tried our best to test each other's code, instead of ours.
+---
 
 ## Detailed Timeline
 
@@ -33,18 +32,20 @@ For each student, this section should provide a detailed day-by-day timeline of 
 - **Until now :**: Testing for HarvestCalculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler
 ### Gagan
 
-- **Day 1,2 :**: Data Classes, Incidents
-- **Day 3 :**: Incidents , testing for FarmHandler
-- **Day 4,5 :**: Testing for FarmHandler, FarmParser , CloudHandler
-- **Until now :**: Testing for FarmHandler, CloudHandler, HarvestCalculator
+- **Day 1,2 :**: Creating data classes
+- **Day 3,4 :**: All Incidents, Testing for FarmParser ,FarmHandler  
+- **Day 5 :**: Testing for FarmHandler, CloudHandler
+- **Until now :** Testing for HarvestCalculator, FarmHandler, CloudHandler
+### Titus
 
+- **Day 1,2 :**: mainParser, MapParser, FarmParser, ScenarioParser
+- **Day 3 :**: FarmHandler
+- **Day 4,5 :**: MachineController
+- **Day 6 :**: HarvestCalculator
+- **Until now :**: Testing for main, Logger, EnvironmentHandler
 
 ### Ozy
-- **Day 1,2 :**: Simulation, Main, Logger
-- **Day 3 :**: FarmHandler, Unit Testing, Inregration Testing,
-- **Day 4-5 :**: FarmHandler, MachineController, HarvestCalculator, Unit Testing, Inregration Testing, System Testing
-- **Until now :**: Testing for HarvestCalculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler
-
+---
 
 ## Usage of Generative AI
 
