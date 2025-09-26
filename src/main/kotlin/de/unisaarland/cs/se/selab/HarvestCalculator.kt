@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
+import de.unisaarland.cs.se.selab.plant.Plant
 import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
@@ -32,46 +33,92 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param farms The list of farms to update harvest estimates for.
      */
     fun updateHarvestEstimates(currentTick: Int, yearTick: Int, farms: List<Farm>) {
-        for (farm in farms) {
-            // Merge the list of fields and plantations into a single list of plantable tile ids.
-            // Sort the tiles in order of increasing tile id.
-            val plantableTileIds = (farm.fields + farm.plantations).sorted()
-            for (tileId in plantableTileIds) {
-                if (tilemap.getTileById(tileId)?.type == TileType.VILLAGE) {
-                    continue
-                }
+        farms.asSequence()
+            .flatMap { (it.fields + it.plantations).asSequence() }
+            .sorted()
+            .forEach { tileId ->
+                val tile = tilemap.getTileById(tileId) ?: return@forEach
+                if (tile.type == TileType.VILLAGE) return@forEach
 
-                val plantAble = (tilemap.getTileById(tileId) ?: error("Tile does not exist")) as Plantable
-                val plant = plantAble.plant
-                if (plantAble.plant == null) continue
-                if (plant?.plantType !is FieldPlantType) {
-                    checkAndApplySunlightEffects(plantAble)
-                    checkAndApplyMoistureEffects(plantAble)
-                    // Action penalties: CUTTING -> MOWING -> HARVESTING
-                    checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantAble)
-                    checkAndApplyMissedMowingEffects(currentTick, yearTick, plantAble)
-                    checkAndApplyLateHarvestingEffects(plantAble)
+                val plantable = tile as? Plantable ?: return@forEach
+                val plant = plantable.plant ?: return@forEach
 
-                    checkAndApplyPollinationEffects(plantAble)
-                    checkAndApplyAnimalEffects(plantAble)
+                if (plant.plantType is FieldPlantType) {
+                    processFieldPlantable(plantable, plant, currentTick, yearTick)
                 } else {
-                    // Late SOWING applied first
-                    checkAndApplyLateSowingEffects(plantAble)
-
-                    checkAndApplySunlightEffects(plantAble)
-                    checkAndApplyMoistureEffects(plantAble)
-
-                    // Missed WEEDING
-                    checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantAble)
-
-                    // Late/missed HARVESTING
-                    checkAndApplyLateHarvestingEffects(plantAble)
-
-                    checkAndApplyPollinationEffects(plantAble)
-                    checkAndApplyAnimalEffects(plantAble)
+                    processPlantationPlantable(plantable, plant, currentTick, yearTick)
                 }
-                // printHarvestEstimatesChanged(plantAble)
-                printMissedActions(currentTick, yearTick, plantAble)
+
+                printMissedActions(currentTick, yearTick, plantable)
+            }
+    }
+
+    private fun processFieldPlantable(
+        plantable: Plantable,
+        plant: Plant,
+        currentTick: Int,
+        yearTick: Int
+    ) {
+        val before = plant.harvestEstimate
+
+        // Late SOWING first
+        checkAndApplyLateSowingEffects(plantable)
+
+        // Common effects
+        checkAndApplySunlightEffects(plantable)
+        checkAndApplyMoistureEffects(plantable)
+
+        // Field-specific missed action
+        checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantable)
+
+        // Late/missed harvesting
+        checkAndApplyLateHarvestingEffects(plantable)
+
+        // Other shared effects
+        checkAndApplyPollinationEffects(plantable)
+        checkAndApplyAnimalEffects(plantable)
+
+        val after = plant.harvestEstimate
+        printHarvestEstimatesChanged(plantable, before, after)
+    }
+
+    private fun processPlantationPlantable(
+        plantable: Plantable,
+        plant: Plant,
+        currentTick: Int,
+        yearTick: Int
+    ) {
+        val before = plant.harvestEstimate
+
+        // Common effects
+        checkAndApplySunlightEffects(plantable)
+        checkAndApplyMoistureEffects(plantable)
+
+        // Action penalties: CUTTING -> MOWING -> HARVESTING
+        checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantable)
+        checkAndApplyMissedMowingEffects(currentTick, yearTick, plantable)
+        checkAndApplyLateHarvestingEffects(plantable)
+
+        // Other shared effects
+        checkAndApplyPollinationEffects(plantable)
+        checkAndApplyAnimalEffects(plantable)
+
+        val after = plant.harvestEstimate
+        printHarvestEstimatesChanged(plantable, before, after)
+    }
+
+    private fun printHarvestEstimatesChanged(
+        plantable: Plantable,
+        currentEstimate: Int,
+        estimateAfterEffects: Int
+    ) {
+        if (currentEstimate != estimateAfterEffects) {
+            plantable.plant?.let { plant ->
+                Logger.logHarvestEstimateChanged(
+                    plantable.id,
+                    estimateAfterEffects,
+                    plant.plantType
+                )
             }
         }
     }
@@ -253,7 +300,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
             plant.harvestEstimate = (plant.harvestEstimate * effect).let { floor(it).toInt() }
-            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
 
@@ -265,7 +311,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val plant = plantable.plant ?: return
         for (effect in plant.animalEffects) {
             plant.harvestEstimate = (plant.harvestEstimate * effect).let { floor(it).toInt() }
-            Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
 
