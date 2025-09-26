@@ -5,11 +5,12 @@
 The following table summarizes the actual contributions of each group member, including deviations from the planned responsibilities.
 The "implemented components" column should only include major contributions to the respective components (i.e., no bugfixes or small additions to existing components).
 
-| Member     | Implemented Components                                        | Testing Contributions                                                                        | Additional Work |
-|------------|---------------------------------------------------------------|----------------------------------------------------------------------------------------------|-----------------|
-| Viet Anh   | Scenario Parser,CloudHandler, TileMap,                        | Harvest Caculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler | [Describe additional work here] |
-| Gagan      |                                                               | [Describe testing contributions here]                                                        | [Describe additional work here] |
-| Ozy        | FarmHandler, MachineController, HarvestCalculator,main,Logger | [Describe testing contributions here]                                                        | [Describe additional work here] |
+| Member   | Implemented Components                                                              | Testing Contributions                                                                        | Additional Work |
+|----------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|----------------|
+| Viet Anh | Scenario Parser,CloudHandler, TileMap,                                              | Harvest Caculator, Incidents, Incidents Handler, FarmParser,CloudHandler, EnvironmentHandler |  |
+| Gagan    | Creating data classes, Incidents, IncidentsHandler,                                 | FarmHandler, CloudHandler, EnvironmentHandler                                                |  |
+| Ozy      | FarmHandler, MachineController, HarvestCalculator, main, Logger, EnvironmentHandler | CloudHandler,EnvironmentHandler                                                              |  |
+| Titus    | mainParser, MapParser, FarmParser, ScenarioParser                                   | FarmHandler                                                                                  |  |
 
 ---
 
@@ -41,18 +42,21 @@ For each student, this section should provide a detailed day-by-day timeline of 
 
 Choose the correct option that applies to each individual student (if you diverted from your initial statement in the implementation plan, make sure to explicitely state it here):
 
-**Alice:**
-*Option 1:*
-We did not use generative AI in the implementation phase (neither for code-completion, rewriting code, nor testing).
+**Anh:**
+We used Github Copilot to help us with code snippets and explanations for certain programming concepts. We also used it to generate documentation and comments for our code. We ensured that all generated content was reviewed and modified as necessary to fit our project's requirements.
 
-*Option 2:*
-(insert tool names properly; if applicable add links or add version numbers of the used tools)
-Alice used the following tools in the implementation phase:
-Tool-1 for code completion and tool Tool-2 for ... . In addition, she used Tool-3 for ...
+**Gagan:**
+We used Github Copilot to help us with code snippets and explanations for certain programming concepts. We also used it to generate documentation and comments for our code. We ensured that all generated content was reviewed and modified as necessary to fit our project's requirements.
 
-**Bob:**
-...
 
-In case of option 2, add additional sentences in which you provide more details on which tools you used for which specific tasks and to which extent.
+
+**Ozy:**
+We used Github Copilot to help us with code snippets and explanations for certain programming concepts. We also used it to generate documentation and comments for our code. We ensured that all generated content was reviewed and modified as necessary to fit our project's requirements.
+
+
+**Titus:**
+We used Github Copilot to help us with code snippets and explanations for certain programming concepts. We also used it to generate documentation and comments for our code. We ensured that all generated content was reviewed and modified as necessary to fit our project's requirements.
+
+
 
 We are aware of the potential dangers of using these tools and take full responsibility for any code, documents and other content produced during the group phase.
