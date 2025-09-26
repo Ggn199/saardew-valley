@@ -13,26 +13,30 @@ class AnimalAttackIncident(
     val tileIdsInRadius: List<Int>
 ) : Incident {
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
-        val affected = mutableListOf<Int>()
-
-        tileIdsInRadius.forEach { tileId ->
-            val plantable = map.getTileById(tileId) as? Plantable ?: return@forEach
-            val plant = plantable.plant ?: return@forEach
-
-            // Append the animal-attack penalty for this plant type
-            val penalty = plant.plantType.animalAttackPenalty
-            plant.animalEffects.add(penalty)
-
-            // changing needsToBeMowedAfter for PlantationPlants to 2
-            if (plantable.type == TileType.PLANTATION) {
-                (plant as? PlantationPlant)?.let { it.needToBeMowedAfter = 2 }
-            }
-            affected.add(plantable.id)
-        }
-
-        if (affected.isNotEmpty()) {
-            Logger.logIncident(id, "ANIMAL_ATTACK", affected.distinct())
+ override fun execute(map: TileMap) {
+    val affected = mutableListOf<Int>()
+    for (tileId in tileIdsInRadius) {
+        val tile = map.getTileById(tileId) ?: continue
+        val affectedTiles = map.getAdjacentTiles(tile)
+        val plantableTiles = affectedTiles.filterIsInstance<Plantable>()
+        for (plantable in plantableTiles) {
+            handlePlantable(plantable, affected)
         }
     }
+    if (affected.isNotEmpty()) {
+        Logger.logIncident(id, "ANIMAL_ATTACK", affected.distinct())
+    }
 }
+
+private fun handlePlantable(plantable: Plantable, affected: MutableList<Int>) {
+    val plant = plantable.plant ?: return
+    val penalty = plant.plantType.animalAttackPenalty
+    plant.animalEffects.add(penalty)
+
+    if (plantable.type == TileType.PLANTATION) {
+        (plant as? PlantationPlant)?.let { it.needToBeMowedAfter = 2 }
+    }
+    affected.add(plantable.id)
+    }
+}
+
