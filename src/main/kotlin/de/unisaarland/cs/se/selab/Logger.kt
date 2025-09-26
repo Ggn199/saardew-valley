@@ -118,9 +118,6 @@ object Logger {
      */
 
     fun logInfoSoilMoisture(amountField: Int, amountPlantation: Int) {
-        if (amountField == 0 && amountPlantation == 0) {
-            return
-        }
         log(
             LogLevel.INFO,
             "[INFO] Soil Moisture: The soil moisture is below threshold" +
