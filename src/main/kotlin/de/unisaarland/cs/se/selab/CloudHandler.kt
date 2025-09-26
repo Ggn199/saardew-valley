@@ -55,10 +55,10 @@ class CloudHandler(
     }
 
     private fun handleStationaryCloud(cloud: Cloud) {
-        if (canRain5000L(cloud)) {
+        if (canRain5000L(cloud) && clouds.contains(cloud)) {
             rain(cloud)
         }
-        if (cloud.duration == 1) {
+        if (cloud.duration == 1 && clouds.contains(cloud)) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
@@ -66,7 +66,7 @@ class CloudHandler(
 
     private fun moveCloudUntilStopped(cloud: Cloud) {
         while (canMoveCloud(cloud)) {
-            if (canRain5000L(cloud)) {
+            if (canRain5000L(cloud) && clouds.contains(cloud)) {
                 rain(cloud)
             }
 
@@ -93,7 +93,7 @@ class CloudHandler(
             rain(cloud)
         }
 
-        if (cloud.duration == 1) {
+        if (cloud.duration == 1 && clouds.contains(cloud)) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
@@ -155,6 +155,7 @@ class CloudHandler(
                 Logger.logCloudMoveSunlight(oldTile.id, sunlight)
             }
         }
+        cloud.tileTraversalsLeft -= 1
         // Find if there is a cloud on the target tile
         val mergingCloud = shouldMerge(cloud)
         if (mergingCloud != null) {
@@ -162,7 +163,6 @@ class CloudHandler(
             return
         }
         cloud.location = targetTileId
-        cloud.tileTraversalsLeft -= 1
 
         if (targetTile?.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
@@ -288,5 +288,13 @@ class CloudHandler(
         if (currentMax > Cloud.maxCloudId) {
             Cloud.maxCloudId = currentMax
         }
+    }
+
+    /**
+     * Returns the number of clouds currently managed by the handler.
+     * @return The count of clouds.
+     */
+    fun cloudNumber(): Int {
+        return clouds.size
     }
 }
