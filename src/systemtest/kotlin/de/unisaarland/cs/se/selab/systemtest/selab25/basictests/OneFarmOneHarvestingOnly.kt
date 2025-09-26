@@ -30,5 +30,13 @@ class OneFarmOneHarvestingOnly : ExampleSystemTestExtension() {
         assertNextLine("[IMPORTANT] Farm Machine: Machine 0 is finished and returns to the shed at 18.")
         assertNextLine("[IMPORTANT] Farm Machine: Machine 0 unloads 1700000 g of APPLE harvest in the shed.")
         assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
+        // above is 100 percent correct
+        assertNextLine("[IMPORTANT] Simulation Info: Simulation ended at tick 1.")
+        assertNextLine("[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
+        assertNextLine("[IMPORTANT] Simulation Statistics: Farm 0 collected 1700000 g of harvest.")
+
+        listOf("POTATO", "WHEAT", "OAT", "PUMPKIN", "APPLE", "GRAPE", "ALMOND", "CHERRY").forEach { plant ->
+            assertNextLine("[IMPORTANT] Simulation Statistics: Total amount of $plant harvested: 1700000 g.")
+        }
     }
 }
