@@ -252,7 +252,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
-            plant.harvestEstimate *= effect.let { floor(it).toInt() }
+            plant.harvestEstimate = (plant.harvestEstimate * effect).let { floor(it).toInt() }
             Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
@@ -264,7 +264,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyAnimalEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.animalEffects) {
-            plant.harvestEstimate *= effect.let { floor(it).toInt() }
+            plant.harvestEstimate = (plant.harvestEstimate * effect).let { floor(it).toInt() }
             Logger.logHarvestEstimateChanged(plantable.id, plant.harvestEstimate, plant.plantType)
         }
     }
