@@ -55,9 +55,8 @@ class FarmHandler(
         // Use your existing function (signature assumed: (List<SowingPlan>, Int, Int) -> List<SowingPlan>)
         val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick, yearTick)
         val activePlansIds = activePlans.map { it.id }
-        if (!activePlansIds.isEmpty()) {
-            Logger.logFarmSowingPlans(farm.id, activePlansIds)
-        }
+
+        Logger.logFarmSowingPlans(farm.id, activePlansIds)
         runSowingPhase(fields, activePlans, machines, farm.farmsteads, currentTick, yearTick)
         runHarvestAndCuttingPhase(fields, plantations, machines, farm.farmsteads, currentTick, yearTick)
 

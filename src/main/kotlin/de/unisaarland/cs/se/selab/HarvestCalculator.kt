@@ -40,6 +40,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
                 if (tilemap.getTileById(tileId)?.type == TileType.VILLAGE) {
                     continue
                 }
+
                 val plantAble = (tilemap.getTileById(tileId) ?: error("Tile does not exist")) as Plantable
                 val plant = plantAble.plant
                 if (plantAble.plant == null) continue
@@ -69,10 +70,15 @@ class HarvestCalculator(private var tilemap: TileMap) {
                     checkAndApplyPollinationEffects(plantAble)
                     checkAndApplyAnimalEffects(plantAble)
                 }
+                // printHarvestEstimatesChanged(plantAble)
                 printMissedActions(currentTick, yearTick, plantAble)
             }
         }
     }
+
+    // private fun printHarvestEstimatesChanged(plantable: Plantable) {
+    //    if (plantable.plant == null && plantable.harvestedAmountInTick != 0) return
+    // }
 
     private fun printMissedActions(currentTick: Int, yearTick: Int, plantable: Plantable) {
         val missedActions = plantable.getRequiredActions(currentTick, yearTick)

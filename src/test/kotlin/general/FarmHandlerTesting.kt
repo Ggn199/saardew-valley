@@ -239,7 +239,7 @@ class FarmHandlerTesting {
     }
 
     @Test
-    fun testSowingPlanExecutesAndSowsWheat() {
+    fun testSowingPlanExecutesAndSowsWheat1() {
         // Arrange: clear previous farms
         farmHandler.farms.clear()
 

@@ -13,10 +13,10 @@ import de.unisaarland.cs.se.selab.map.TileMap
 class Simulation(
     simData: SimulationData,
     private val maxTicks: Int,
-    private val yearTick: Int
+    startingYearTick: Int
 ) {
     private var currentTick = 0
-    private var yearTicK = yearTick
+    private var yearTick = startingYearTick
     private val tilemap: TileMap = simData.tileMap
 
     private val cloudHandler: CloudHandler = simData.cloudHandler
@@ -55,7 +55,7 @@ class Simulation(
      * Logs the start of each tick.
      */
     private fun tick() {
-        Logger.logTickStartedInYearTick(currentTick, yearTicK)
+        Logger.logTickStartedInYearTick(currentTick, yearTick)
         // 1. set sunlights and reduce moisture phase
         environmentHandler.setSunlightForTick(yearTick)
         environmentHandler.reduceSoilMoisture()
@@ -71,10 +71,10 @@ class Simulation(
         // 4. Harvest Calculation Phase
         harvestCalculator.updateHarvestEstimates(currentTick, yearTick, farmHandler.farms)
         currentTick++
-        if (yearTicK == Constants.MAX_YEAR_TICKS) {
-            yearTicK = 1
+        if (yearTick == Constants.MAX_YEAR_TICKS) {
+            yearTick = 1
         } else {
-            yearTicK++
+            yearTick++
         }
     }
 
