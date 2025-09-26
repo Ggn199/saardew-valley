@@ -71,7 +71,11 @@ class Simulation(
         // 4. Harvest Calculation Phase
         harvestCalculator.updateHarvestEstimates(currentTick, yearTick, farmHandler.farms)
         currentTick++
-        yearTicK++
+        if (yearTicK == Constants.MAX_YEAR_TICKS) {
+            yearTicK = 1
+        } else {
+            yearTicK++
+        }
     }
 
     /** Terminates the simulation.

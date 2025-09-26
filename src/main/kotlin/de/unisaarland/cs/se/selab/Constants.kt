@@ -277,4 +277,7 @@ object Constants {
 
     // fallow duration
     const val FALLOW_DURATION = 4
+
+    const val MAX_YEAR_TICKS = 24
+    const val MIN_YEAR_TICKS = 1
 }

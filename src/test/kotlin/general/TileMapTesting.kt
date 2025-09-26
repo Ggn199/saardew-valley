@@ -5,6 +5,8 @@ import de.unisaarland.cs.se.selab.map.Direction
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.parser.MapParser
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -367,9 +369,18 @@ class TileMapTesting {
     }
 
     @Test
-    fun `getTileIdByCoordinate returns null for coordinate not in map`() {
-        val t = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
-        val m = TileMap(mutableMapOf(1 to t), mutableMapOf(t.coordinates to t))
-        assertNull(m.getTileIdByCoordinate(Coordinate(100, 100)))
+    fun `testing getTileIdsInRadius on BigMap22`() {
+        val mapJsonPath = "src/systemtest/resources/example/BigMap22.json"
+        val mapJsonFile = File(mapJsonPath).readText()
+        val parser = MapParser()
+        val tileMap = parser.parseMap(mapJsonFile).getOrElse { e -> throw e }
+
+        val radiusZero = tileMap.getTileIdsInRadius(1, 0)
+        val radiusOne = tileMap.getTileIdsInRadius(1, 1)
+        val radiusTwo = tileMap.getTileIdsInRadius(1, 2)
+
+        assertEquals(setOf(1), radiusZero.toSet())
+        assertEquals(setOf(1, 0, 10, 14, 9, 8, 5, 12, 11), radiusOne.toSet())
+        assertEquals(setOf(1, 0, 10, 14, 9, 8, 5, 12, 11, 18, 19, 2, 6, 3, 7, 4, 22), radiusTwo.toSet())
     }
 }

@@ -41,7 +41,6 @@ class EnvironmentHandler(tilemap: TileMap) {
 
             if (p.type == TileType.FIELD) amountField++ else amountPlantation++
         }
-
         Logger.logInfoSoilMoisture(amountField, amountPlantation)
     }
 

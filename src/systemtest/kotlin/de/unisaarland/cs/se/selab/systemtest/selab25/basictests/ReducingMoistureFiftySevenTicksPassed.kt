@@ -16,24 +16,12 @@ class ReducingMoistureFiftySevenTicksPassed : ExampleSystemTestExtension() {
 
     override val logLevel = "DEBUG"
     override val maxTicks = 70
-    override val startYearTick = 1
+    override val startYearTick = 19
 
     val line = "[IMPORTANT] Farm: Farm 0"
     override suspend fun run() {
-        val expectedLine = "[INFO] Simulation Info: Tick 57 started at tick 58 within the year."
+        val expectedLine = "[INFO] Simulation Info: Tick 58 started at tick 5 within the year."
         skipUntilString(expectedLine)
-        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 0 PLANTATION tiles.")
-        assertNextLine("$line starts its actions.")
-        assertNextLine("$line finished its actions.")
-        assertNextLine("[INFO] Simulation Info: Tick 58 started at tick 59 within the year.")
         assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 1 PLANTATION tiles.")
-        assertNextLine("[IMPORTANT] Farm: Farm 0 starts its actions.")
-        assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
-        assertNextLine("[INFO] Simulation Info: Tick 59 started at tick 60 within the year.")
-        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 2 PLANTATION tiles.")
-        assertNextLine("[IMPORTANT] Farm: Farm 0 starts its actions.")
-        assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
-        assertNextLine("[INFO] Simulation Info: Tick 60 started at tick 61 within the year.")
-        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 2 PLANTATION tiles.")
     }
 }

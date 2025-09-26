@@ -4,8 +4,6 @@ import de.unisaarland.cs.se.selab.parser.Parser
 
 const val FALSE = false
 const val STDOUT = "stdout"
-const val MIN_YEAR_TICKS = 1
-const val MAX_YEAR_TICKS = 24
 const val UPPER_BOUND = 1000
 
 const val MAP = "--map"
@@ -150,7 +148,13 @@ private fun checkMaxTicks(m: Map<String, String>): List<String> {
 
 private fun checkStartYearTick(m: Map<String, String>): List<String> {
     val v = m[START_YEAR_TICK]?.toIntOrNull() ?: 1
-    return if (v !in MIN_YEAR_TICKS..MAX_YEAR_TICKS) listOf("start_year_tick is invalid.") else emptyList()
+    return if (v !in Constants.MIN_YEAR_TICKS..Constants.MAX_YEAR_TICKS) {
+        listOf(
+            "start_year_tick is invalid."
+        )
+    } else {
+        emptyList()
+    }
 }
 
 private fun checkLogLevel(m: Map<String, String>): List<String> {
