@@ -11,6 +11,7 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.SowingPlan
+import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
@@ -299,33 +300,43 @@ class FarmParser {
         if (sPValidation != null) {
             return Result.failure(ParsingException(sPValidation.message))
         }
-        val fld = "fields"
-        val hasBoth = spObj.has(fld) && (spObj.has("location") || spObj.has("radius"))
-        val fields = if (spObj.has(fld)) {
-            spObj.getJSONArray(fld).let { arr -> (0 until arr.length()).map { arr.getInt(it) } }
-        } else {
-            tileMap.getTileIdsInRadius(spObj.getInt("location"), spObj.getInt("radius"))
+        val hasBoth = spObj.has(Constants.FIELDS) && (spObj.has("location") || spObj.has("radius"))
+        val fieldsValFil =
+            if (spObj.has(Constants.FIELDS)) {
+                val fields = spObj.getJSONArray(Constants.FIELDS).let {
+                        arr ->
+                    (0 until arr.length()).map { arr.getInt(it) }
+                }
+                if (fields.any { tileMap.getTileById(it)?.type != TileType.FIELD }) {
+                    emptyList()
+                } else {
+                    fields
+                }
+            } else {
+                val fields =
+                    tileMap.getTileIdsInRadius(spObj.getInt(Constants.LOCATION), spObj.getInt(Constants.RADIUS))
+                fields.filter { tileMap.getTileById(it)?.type == TileType.FIELD }
+            }
+        val belongingToThisFarm = fieldsValFil.filter {
+            farmFields.contains(it)
         }
-        val nonbelongingToThisFarm = fields.filter {
-            !farmFields.contains(it)
-        }
-        if (nonbelongingToThisFarm.isNotEmpty() || hasBoth) {
+        if (belongingToThisFarm.isEmpty() || hasBoth) {
             return Result.failure(
-                ParsingException("SowingPlan fields $nonbelongingToThisFarm do not belong to the farm")
+                ParsingException("SowingPlan fields $fieldsValFil do not belong to the farm")
             )
         }
-        if (fields.isEmpty()) {
-            return Result.failure(ParsingException("SowingPlan must target at least one FIELD tile"))
-        }
-        val validFields = fields.filter { farmFields.contains(it) }
         val plant = FieldPlantType.valueOf(spObj.getString("plant"))
+        val validFieldsForPlant = belongingToThisFarm
+            .mapNotNull { tileMap.getTileById(it) as? Plantable }
+            .filter { it.possiblePlantTypes.contains(plant) }
+            .map { it.id }
         val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
-        if (sowingMachines.isEmpty()) {
-            return Result.failure(ParsingException("No machine available for sowing plant $plant"))
+        if (sowingMachines.isEmpty() || validFieldsForPlant.isEmpty()) {
+            return Result.failure(ParsingException("Farm can't sow $plant"))
         }
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
-        return Result.success(SowingPlan(id, tick, plant, validFields))
+        return Result.success(SowingPlan(id, tick, plant, validFieldsForPlant))
     }
 
     private fun validateJsonAgainstSchema(

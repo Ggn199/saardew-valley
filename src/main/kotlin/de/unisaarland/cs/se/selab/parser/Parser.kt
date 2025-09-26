@@ -8,6 +8,7 @@ import de.unisaarland.cs.se.selab.incidents.CityExpansionIncident
 import de.unisaarland.cs.se.selab.incidents.CloudCreationIncident
 import de.unisaarland.cs.se.selab.incidents.DroughtIncident
 import de.unisaarland.cs.se.selab.incidents.Incident
+import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import java.io.File
@@ -72,7 +73,13 @@ class Parser {
      */
     private fun parseFarm(tileMap: TileMap, farmJsonFile: String): Result<MutableList<Farm>> {
         val farmParser = FarmParser()
-        return farmParser.parseFarms(farmJsonFile, tileMap)
+        val farms = farmParser.parseFarms(farmJsonFile, tileMap).getOrElse { e ->
+            return Result.failure(e)
+        }
+        crossValidateFarms(tileMap, farms).onFailure { e ->
+            return Result.failure(e)
+        }
+        return Result.success(farms)
     }
 
     /**
@@ -101,6 +108,50 @@ class Parser {
     fun crossValidateMap(tileMap: TileMap): Result<Boolean> {
         crossValidationOnTiles(tileMap).onFailure { return Result.failure(it) }
         return Result.success(true)
+    }
+
+    /**
+     * Validates farmsteads ownership and their references to farms.
+     */
+    fun crossValidateFarms(tileMap: TileMap, farms: List<Farm>): Result<Boolean> {
+        val farmsteads = tileMap.idToTile.values.filter { it.type == TileType.FARMSTEAD }
+        checkOwner(farmsteads, farms).onFailure { return Result.failure(it) }
+        val fields = tileMap.idToTile.values.filter { it.type == TileType.FIELD }
+        checkOwner(fields, farms).onFailure { return Result.failure(it) }
+        val plantations = tileMap.idToTile.values.filter { it.type == TileType.PLANTATION }
+        checkOwner(plantations, farms).onFailure { return Result.failure(it) }
+        return Result.success(true)
+    }
+
+    private fun checkOwner(ownedTiles: List<Tile>, farms: List<Farm>): Result<Unit> {
+        for (tile in ownedTiles) {
+            ValidationException("Tile ${tile.id} does not exist in the map.")
+            val ownerId = tile.ownerId ?: return Result.failure(
+                ValidationException("Tile ${tile.id} of type ${tile.type} has no owner.")
+            )
+            val farm = farms.firstOrNull() { it.id == ownerId }
+            if (farm == null) {
+                return Result.failure(ValidationException("Tile ${tile.id} has invalid owner ID $ownerId."))
+            } else {
+                val ownedTilesFarm = when (tile.type) {
+                    TileType.FARMSTEAD -> {
+                        farm.farmsteads
+                    }
+                    TileType.FIELD -> {
+                        farm.fields
+                    }
+                    else -> {
+                        farm.plantations
+                    }
+                }
+                if (ownedTilesFarm.none { it == tile.id }) {
+                    return Result.failure(
+                        ValidationException("${tile.type} tile ${tile.id} not listed in owner's ${tile.type} tiles")
+                    )
+                }
+            }
+        }
+        return Result.success(Unit)
     }
 
     /**

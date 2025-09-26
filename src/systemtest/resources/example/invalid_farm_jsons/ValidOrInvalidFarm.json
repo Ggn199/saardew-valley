@@ -1,25 +1,6 @@
 {
   "farms": [
     {
-      "id": 1,
-      "name": "Weird Farm2",
-      "farmsteads": [6],
-      "fields": [8],
-      "plantations": [],
-      "machines": [
-        {
-          "id": 0,
-          "name": "Tractor",
-          "actions": ["SOWING"],
-          "plants": ["WHEAT"],
-          "duration": 4,
-          "location": 0
-        }
-      ],
-      "sowingPlans": [
-      ]
-    },
-    {
       "id": 0,
       "name": "Weird Farm",
       "farmsteads": [5],
@@ -42,6 +23,25 @@
           "plant": "PUMPKIN",
           "fields": [9]
         }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Weird Farm2",
+      "farmsteads": [6],
+      "fields": [8],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Tractor",
+          "actions": ["SOWING"],
+          "plants": ["WHEAT"],
+          "duration": 4,
+          "location": 0
+        }
+      ],
+      "sowingPlans": [
       ]
     }
   ]
