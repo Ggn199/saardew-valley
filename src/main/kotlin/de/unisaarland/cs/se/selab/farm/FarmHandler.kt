@@ -337,7 +337,7 @@ class FarmHandler(
                 spThatIsDoableInYearTick.add(sp)
             }
         }
-        return spThatIsDoableInYearTick.filter { it.tick == currentTick }.sortedBy { it.id }.toMutableList()
+        return spThatIsDoableInYearTick.filter { it.tick <= currentTick }.sortedBy { it.id }.toMutableList()
     }
 
     /**
