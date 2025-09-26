@@ -37,7 +37,7 @@
       "airflow": true,
       "direction": "180",
       "farm": 1,
-      "capacity": 6000,
+      "capacity": 800,
       "plant": "APPLE"
     }
   ]
