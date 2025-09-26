@@ -29,5 +29,6 @@ class SystemTestForParsing : ExampleSystemTestExtension() {
         assertNextLine("[INFO] Initialization Info: $farmConfig successfully parsed and validated.")
         assertNextLine("[INFO] Initialization Info: $scenarioConfig successfully parsed and validated.")
         assertNextLine("[INFO] Simulation Info: Simulation started at tick $startYearTick within the year.")
+        assertNextLine("[INFO] Simulation Info: Tick 0 started at tick $startYearTick within the year.")
     }
 }

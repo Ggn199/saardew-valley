@@ -176,12 +176,23 @@ object Logger {
      * @param tileID The ID of the tile on which the new cloud is located.
      */
 
-    fun logCloudUnion(pair: Pair<Int, Int>, newCloudID: Int, newAmount: Int, newDuration: Int, tileID: Int) {
+    fun logCloudUnion(
+        pair: Pair<Int, Int>,
+        newCloudID: Int,
+        newAmount: Int,
+        newDuration: Int,
+        tileID: Int
+    ) {
+        val (first, second) = if (pair.first <= pair.second) {
+            pair
+        } else {
+            Pair(pair.second, pair.first)
+        }
+
         log(
             LogLevel.IMPORTANT,
-            "[IMPORTANT] Cloud Union: Clouds ${pair.first} and" +
-                " ${pair.second} united to cloud $newCloudID with" +
-                " $newAmount L water and duration $newDuration on tile $tileID."
+            "[IMPORTANT] Cloud Union: Clouds $first and $second united to cloud " +
+                "$newCloudID with $newAmount L water and duration $newDuration on tile $tileID."
         )
     }
 
@@ -367,7 +378,11 @@ object Logger {
      */
 
     fun logActionNotPerformed(tileID: Int, actions: List<ActionType>) {
-        log(LogLevel.DEBUG, "[DEBUG] Harvest Estimate: Required actions on tile $tileID were not performed: $actions.")
+        log(
+            LogLevel.DEBUG,
+            "[DEBUG] Harvest Estimate: Required actions on tile $tileID were" +
+                " not performed: ${actions.joinToString(",")}."
+        )
     }
 
     /**
