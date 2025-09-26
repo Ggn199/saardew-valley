@@ -15,7 +15,7 @@ class CloudMergeTest : ExampleSystemTestExtension() {
     override val map = "example/cloud_phase_json/map2_cloud.json"
 
     override val logLevel = "DEBUG"
-    override val maxTicks = 1
+    override val maxTicks = 3
     override val startYearTick = 16
 
     override suspend fun run() {

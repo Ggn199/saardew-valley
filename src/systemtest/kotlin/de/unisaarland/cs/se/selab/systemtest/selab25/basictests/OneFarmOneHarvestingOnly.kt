@@ -21,10 +21,22 @@ class OneFarmOneHarvestingOnly : ExampleSystemTestExtension() {
     override suspend fun run() {
         skipUntilString("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 0 PLANTATION tiles.")
         assertNextLine("[IMPORTANT] Farm: Farm 0 starts its actions.")
+        assertNextLine(
+            "[DEBUG] Farm: Farm 0 has the following active sowing" +
+                " plans it intends to pursue in this tick: ."
+        )
         assertNextLine("[IMPORTANT] Farm Action: Machine 0 performs HARVESTING on tile 1 for 4 days.")
         assertNextLine("[IMPORTANT] Farm Harvest: Machine 0 has collected 1700000 g of APPLE harvest.")
         assertNextLine("[IMPORTANT] Farm Machine: Machine 0 is finished and returns to the shed at 18.")
         assertNextLine("[IMPORTANT] Farm Machine: Machine 0 unloads 1700000 g of APPLE harvest in the shed.")
         assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
+        // above is 100 percent correct
+        assertNextLine("[IMPORTANT] Simulation Info: Simulation ended at tick 1.")
+        assertNextLine("[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
+        assertNextLine("[IMPORTANT] Simulation Statistics: Farm 0 collected 1700000 g of harvest.")
+
+        listOf("POTATO", "WHEAT", "OAT", "PUMPKIN", "APPLE", "GRAPE", "ALMOND", "CHERRY").forEach { plant ->
+            assertNextLine("[IMPORTANT] Simulation Statistics: Total amount of $plant harvested: 1700000 g.")
+        }
     }
 }
