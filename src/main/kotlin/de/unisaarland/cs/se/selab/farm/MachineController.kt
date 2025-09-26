@@ -51,11 +51,11 @@ class MachineController {
             doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
             plantables.removeAt(0)
             while (canContinue(machine) && plantables.isNotEmpty()) {
-                val nextTile = tileMap.getNextTileInRange(
-                    machine.locatedTileId,
-                    plantables.mapNotNull { tileMap.getTileById(it.id) }
-                )
-                if (((nextTile ?: error("null assertion message")) as Plantable).plant?.plantType !in machine.plants) {
+                val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
+
+                val target = nextTile as Plantable
+
+                if (actiontype == ActionType.HARVESTING && target.plant?.plantType !in machine.plants) {
                     break
                 }
                 moveMachineTo(machine, nextTile)
