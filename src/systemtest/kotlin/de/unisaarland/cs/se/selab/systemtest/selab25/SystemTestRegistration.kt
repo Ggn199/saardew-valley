@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudPhaseTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneHarvestingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
@@ -33,6 +34,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneFarmOneHarvestingOnly())
+        testSuite.registerTest(CloudPhaseTest())
     }
 
     /**
@@ -52,6 +54,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneFarmOneHarvestingOnly())
+        testSuite.registerTest(CloudPhaseTest())
     }
 
     /**
@@ -69,5 +72,6 @@ object SystemTestRegistration {
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneFarmOneHarvestingOnly())
+        testSuite.registerTest(CloudPhaseTest())
     }
 }
