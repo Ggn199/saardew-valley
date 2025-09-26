@@ -1,0 +1,4 @@
+{
+  "clouds": [],
+  "incidents": [{ "id": 1, "type": "ANIMAL_ATTACK", "tick": 1, "location": 5, "radius": 2 }]
+}
