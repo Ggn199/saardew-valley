@@ -127,7 +127,7 @@ class Plantable(
         actionsNeeded: MutableList<ActionType>,
         yearTick: Int
     ) {
-        val p = plant ?: return // local snapshot, early-exit if null
+        val p = plant ?: return
 
         val fieldPlant = p as? FieldPlant ?: return
         if (state != PlantableState.GROWING) return
