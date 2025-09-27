@@ -181,6 +181,9 @@ class FarmHandler(
         currentTick: Int,
         yearTick: Int
     ) {
+        if (actionType !in machine.actions) return
+        if (!machine.isAvailable()) return
+
         val requiringPlantables = requiringPlantablesFor(
             machine = machine,
             actionType = actionType,
@@ -411,18 +414,21 @@ class FarmHandler(
         val plantableIds = plantables.map { it.id }
         for (plantableId in plantableIds) {
             val plantable = tilemap.getTileById(plantableId) as? Plantable ?: continue
-            val plant = plantable.plant
-            val machine =
-                if (!plantable.operatedOnCurrentTick && plant != null) {
-                    getSuitableMachinesOrdered(action, machines, plant.plantType).firstOrNull()
-                } else { null }
+            val plant = plantable.plant ?: continue
+            if (plantable.operatedOnCurrentTick) continue
 
-            if (machine == null || plant == null) continue
+            val machine = getSuitableMachinesOrdered(action, machines, plant.plantType).firstOrNull()
+                ?: continue
+
+            val compatibleIds = plantables
+                .filter { it.plant?.plantType == plant.plantType }
+                .map { it.id }
+                .toMutableList()
 
             machineController.runMachine(
                 machine,
                 tilemap,
-                plantableIds.toMutableList(),
+                compatibleIds,
                 action,
                 plant.plantType,
                 farmsteadIds,

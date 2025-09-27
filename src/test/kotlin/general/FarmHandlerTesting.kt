@@ -474,7 +474,7 @@ class FarmHandlerTesting {
 
         val wheatField2 = Plantable(
             id = 2,
-            coordinates = Coordinate(8, 2),
+            coordinates = Coordinate(6, 2),
             type = TileType.FIELD,
             ownerId = 1,
             state = PlantableState.GROWING,
@@ -513,9 +513,9 @@ class FarmHandlerTesting {
         FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 11)
 
         assertEquals(PlantableState.FALLOW, wheatField1.state)
-        assertEquals(PlantableState.GROWING, wheatField2.state)
+        assertEquals(PlantableState.FALLOW, wheatField2.state)
         assertNotNull(wheatField1.fallowForTicks)
-        assertNull(wheatField2.fallowForTicks)
+        assertNotNull(wheatField2.fallowForTicks)
     }
 
     @Test

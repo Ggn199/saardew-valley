@@ -107,7 +107,6 @@ class TileMap(
             if (currentId in searchSet) {
                 result.add(searchList.first { it.id == currentId })
             }
-
             val currentTile = idToTile[currentId] ?: continue
             val adjacentTiles = getAdjacentTiles(currentTile)
 
@@ -118,7 +117,6 @@ class TileMap(
                 }
             }
         }
-
         return result.minByOrNull { it.id }
     }
 
