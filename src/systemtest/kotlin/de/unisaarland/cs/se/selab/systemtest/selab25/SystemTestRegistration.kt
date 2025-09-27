@@ -14,6 +14,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCanHaveFieldsNotOwnedByFarm
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCloudIncident
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
@@ -45,6 +46,7 @@ object SystemTestRegistration {
         testSuite.registerTest(OneCloudMovement())
         testSuite.registerTest(OneCloudMovementOther())
         testSuite.registerTest(CloudUnionBasic())
+        testSuite.registerTest(SpamCloudIncident())
     }
 
     /**
@@ -55,6 +57,7 @@ object SystemTestRegistration {
      */
     fun registerSystemTestsMutantValidation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
+        testSuite.registerTest(SpamCloudIncident())
     }
 
     /**
