@@ -264,6 +264,7 @@ class FarmHandler(
     ) {
         if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
+                if (plantation.state == PlantableState.DEAD) continue
                 val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
                 plant.harvestEstimate = plant.plantType.initialHarvestEstimate
             }
