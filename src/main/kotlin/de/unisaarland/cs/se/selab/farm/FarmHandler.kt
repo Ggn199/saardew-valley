@@ -411,8 +411,16 @@ class FarmHandler(
         currentTick: Int,
         yearTick: Int
     ) {
-        val plantableIds = plantables.map { it.id }
-        for (plantableId in plantableIds) {
+        val requiring = filterPlantablesThatRequire(
+            action,
+            plantables,
+            currentTick,
+            yearTick
+        )
+
+        val requiringIds = requiring.map { it.id }
+
+        for (plantableId in requiringIds) {
             val plantable = tilemap.getTileById(plantableId) as? Plantable
             val plant = plantable?.plant
             val machine = plant?.let {

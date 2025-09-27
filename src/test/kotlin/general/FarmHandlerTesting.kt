@@ -453,7 +453,7 @@ class FarmHandlerTesting {
         )
 
         FarmHandler(tileMap, mutableListOf(farm))
-            .startFarmPhase(currentTick = 10, yearTick = 19)
+            .startFarmPhase(currentTick = 10, yearTick = 11)
 
         assertEquals(PlantableState.FALLOW, field.state)
         assertNotNull(field.fallowForTicks)
@@ -579,7 +579,7 @@ class FarmHandlerTesting {
             sowingPlans = emptyList()
         )
 
-        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 19)
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 15)
 
         assertEquals(PlantableState.FALLOW, wheatField.state)
         assertEquals(PlantableState.FALLOW, oatField.state)
@@ -656,7 +656,7 @@ class FarmHandlerTesting {
             1,
             null,
             PlantableState.EMPTY,
-            listOf(FieldPlantType.WHEAT),
+            listOf(FieldPlantType.PUMPKIN),
             100
         )
         val harvField = Plantable(
@@ -677,9 +677,9 @@ class FarmHandlerTesting {
             mutableMapOf(sowField.coordinates to sowField, harvField.coordinates to harvField)
         )
 
-        val seeder = Machine(1, "Seeder", listOf(ActionType.SOWING), 1, listOf(FieldPlantType.WHEAT), 1)
+        val seeder = Machine(1, "Seeder", listOf(ActionType.SOWING), 1, listOf(FieldPlantType.PUMPKIN), 1)
         val harvester = Machine(2, "Harvester", listOf(ActionType.HARVESTING), 1, listOf(FieldPlantType.WHEAT), 1)
-        val plan = SowingPlan(1, 5, FieldPlantType.WHEAT, listOf(1))
+        val plan = SowingPlan(1, 5, FieldPlantType.PUMPKIN, listOf(1))
 
         val farm = Farm(
             1,
@@ -691,7 +691,7 @@ class FarmHandlerTesting {
             listOf(plan)
         )
 
-        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(5, 19)
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(5, 12)
 
         assertEquals(PlantableState.GROWING, sowField.state)
         assertEquals(PlantableState.FALLOW, harvField.state)

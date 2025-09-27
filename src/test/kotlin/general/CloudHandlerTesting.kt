@@ -1,6 +1,7 @@
 package general
 
 import de.unisaarland.cs.se.selab.Cloud
+import de.unisaarland.cs.se.selab.Cloud.Companion.maxCloudId
 import de.unisaarland.cs.se.selab.CloudHandler
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Direction
@@ -266,43 +267,57 @@ class CloudHandlerTesting {
         assertNull(h.getCloudOnTile(t.id)) // dissipated
     }
 
-  /*  @Test
-    fun `moving cloud merges into existing cloud on target tile`() {
-        // Octagonal tiles use even,even coordinates.
-        // Cloud #1 starts at (0,0) with EAST airflow -> moves to (2,0).
-        // Cloud #2 is already sitting on (2,0), with NO airflow (stays put).
-        val src = plantableField(id = 1, coord = Coordinate(0, 0), dir = Direction.EAST)
-        val tgt = plainTile(id = 3, type = TileType.ROAD, coord = Coordinate(2, 0), dir = null)
-
-        // Provide a second octagonal neighbor (not strictly necessary for this test, but fine to keep map realistic)
-        val dummy = plantableField(id = 2, coord = Coordinate(4, 0), dir = Direction.WEST)
-
-        val idToTile = mutableMapOf(1 to src, 2 to dummy, 3 to tgt)
-        val coordToTile = mutableMapOf(
-            src.coordinates to src,
-            dummy.coordinates to dummy,
-            tgt.coordinates to tgt
+    @Test
+    fun `cloud with enough water rains but should continue moving`() {
+        // FIELD at id=1 with EAST airflow -> leads to MEADOW at id=2
+        val field = plantableField(
+            id = 1,
+            coord = Coordinate(0, 0),
+            dir = Direction.EAST,
+            moisture = 4000,
+            sunlight = 70
         )
-        val tileMap = TileMap(idToTile, coordToTile)
+        val meadow = plainTile(
+            id = 2,
+            type = TileType.MEADOW,
+            coord = Coordinate(2, 0),
+            dir = null
+        )
+        val field1 = plantableField(
+            id = 3,
+            coord = Coordinate(4, 0),
+            dir = Direction.WEST,
+            moisture = 4000,
+            sunlight = 70
+        )
 
-        // Cloud #2 is already on target tile 3 (no airflow -> won’t move).
-        val c2 = Cloud(id = 2, location = 3, amount = 7000, duration = 3, tileTraversalsLeft = 10)
-        // Cloud #1 will move from 1 -> 3 (EAST) and must merge with #2.
-        val c1 = Cloud(id = 1, location = 1, amount = 6000, duration = 5, tileTraversalsLeft = 10)
+        backing[1] = field
+        backing[3] = meadow
+        backing[2] = field1
 
-        val handler = CloudHandler(tileMap, mutableListOf(c1, c2))
+        // Mock map: from tile 1 EAST leads to tile 2
+        whenever(tileMap.getTileIdInDirection(1, Direction.EAST)).thenReturn(2)
+        whenever(tileMap.getTileIdInDirection(3, Direction.WEST)).thenReturn(2)
+        // Cloud starts at tile 1 with 6000 water (≥ 5000 → should rain)
+        val cloud = Cloud(
+            id = 1,
+            location = 1,
+            amount = 10000,
+            duration = 2,
+            tileTraversalsLeft = 10
+        ).apply { maxCloudId = 2 }
+        val cloud2 = Cloud(id = 2, location = 3, amount = 16000, duration = 2, tileTraversalsLeft = 10)
+        val handler = CloudHandler(tileMap, mutableListOf(cloud, cloud2))
 
-        // Act: clouds move in ascending id; #1 moves first and lands on tile 3 where #2 sits.
+        // Act
         handler.moveClouds()
 
-        // Assert: exactly one cloud remains, located on tile 3, with merged properties.
-        assertEquals(1, handler.cloudNumber(), "Exactly one cloud must remain after merging.")
+        // Assert moisture increased
+        assertEquals(8000, field.moisture, "Field should be watered up to capacity")
 
-        val merged = handler.getCloudOnTile(3) ?: fail("Merged cloud must be located on tile 3.")
-        assertEquals(6000 + 7000, merged.amount, "Merged cloud must have combined water amount.")
-        // New cloud id = max(all ever existing ids) + 1 -> 3 in this setup per spec.
-        assertEquals(3, merged.id, "Merged cloud id must be max-ever-id + 1.")
-        // Duration must be the min of both per spec.
-        assertEquals(3, merged.duration, "Merged cloud duration must be min(durations).")
-    }*/
+        // Assert cloud moved to tile 2
+        assertNull(handler.getCloudOnTile(2), "Cloud should continue moving after raining")
+        assertNull(handler.getCloudOnTile(1), "Cloud should not remain on the original tile after raining")
+        assertNull(handler.getCloudOnTile(3), "Cloud should not remain on the original tile after raining")
+    }
 }

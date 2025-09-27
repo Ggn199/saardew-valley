@@ -116,12 +116,57 @@ class FarmHandlerTesting2 {
 
         // Act
         FarmHandler(tileMap, mutableListOf(farm))
-            .startFarmPhase(currentTick = 10, yearTick = 19)
+            .startFarmPhase(currentTick = 10, yearTick = 11)
 
         // Assert
         assertEquals(PlantableState.FALLOW, wheat1.state)
         assertEquals(PlantableState.FALLOW, wheat2.state)
         assertNotNull(wheat1.fallowForTicks)
         assertNotNull(wheat2.fallowForTicks)
+    }
+
+    @Test
+    fun testWheatNotHarvestedAtTick21() {
+        // Arrange: wheat field that is growing
+        val wheatField = createFieldPlantable(
+            id = 1,
+            coord = Coordinate(2, 2),
+            state = PlantableState.GROWING,
+            plant = FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 50 }
+        )
+
+        val tileMap = TileMap(
+            idToTile = mutableMapOf(1 to wheatField),
+            coordinateToTile = mutableMapOf(wheatField.coordinates to wheatField)
+        )
+
+        // Machine that can harvest wheat
+        val harvester = Machine(
+            id = 1,
+            name = "Harvester",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = 1
+        )
+
+        val farm = Farm(
+            id = 1,
+            name = "TestFarm",
+            farmsteads = listOf(1),
+            fields = listOf(1),
+            plantations = emptyList(),
+            machines = mutableListOf(harvester),
+            sowingPlans = emptyList()
+        )
+
+        // Act: run farm phase at yearTick = 21 (not in wheat harvest window)
+        FarmHandler(tileMap, mutableListOf(farm))
+            .startFarmPhase(currentTick = 100, yearTick = 21)
+
+        // Assert: wheat should not be harvested
+        assertEquals(PlantableState.GROWING, wheatField.state, "Field should remain growing")
+        assertNotNull(wheatField.plant, "Plant should still be present")
+        assertEquals(50, wheatField.plant?.harvestEstimate, "Harvest estimate should remain unchanged")
     }
 }
