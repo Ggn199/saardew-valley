@@ -25,8 +25,8 @@
     { "id": 15, "coordinates": { "x": 4,  "y": 4 },  "category": "VILLAGE" },
     { "id": 16, "coordinates": { "x": 5,  "y": 5 },  "category": "VILLAGE" },
     { "id": 17, "coordinates": { "x": 5,  "y": 3 },  "category": "MEADOW",     "airflow": false },
-    { "id": 18, "coordinates": { "x": 3,  "y": 3 },  "category": "FARMSTEAD",  "airflow": false, "farm": 0, "shed": true },
-    { "id": 19, "coordinates": { "x": 4,  "y": 2 },  "category": "FIELD",      "airflow": false, "farm": 0, "capacity": 7000, "possiblePlants": ["OAT","WHEAT"] },
+    { "id": 18, "coordinates": { "x": 3,  "y": 3 },  "category": "FARMSTEAD",  "airflow": false, "farm": 1, "shed": true },
+    { "id": 19, "coordinates": { "x": 4,  "y": 2 },  "category": "FIELD",      "airflow": false, "farm": 1, "capacity": 7000, "possiblePlants": ["OAT","WHEAT"] },
 
     { "id": 20, "coordinates": { "x": 0,  "y": 4 },  "category": "ROAD",       "airflow": false },
     { "id": 21, "coordinates": { "x": -4, "y": 0 },  "category": "FOREST",     "airflow": false },

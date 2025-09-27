@@ -185,7 +185,7 @@ object Logger {
     ) {
         log(
             LogLevel.IMPORTANT,
-            "[IMPORTANT] Cloud Union: Clouds ${pair.first} and ${pair.second} united to cloud " +
+            "[IMPORTANT] Cloud Union: Clouds ${pair.second} and ${pair.first} united to cloud " +
                 "$newCloudID with $newAmount L water and duration $newDuration on tile $tileID."
         )
     }

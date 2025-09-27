@@ -52,12 +52,18 @@ class FarmHandler(
 
         resetFarmState(fields, plantations, machines, farm, currentTick, yearTick)
 
-        // Use your existing function (signature assumed: (List<SowingPlan>, Int, Int) -> List<SowingPlan>)
-        val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick, yearTick)
+        val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick)
         val activePlansIds = activePlans.map { it.id }
-
         Logger.logFarmSowingPlans(farm.id, activePlansIds)
-        runSowingPhase(fields, activePlans, machines, farm.farmsteads, currentTick, yearTick)
+
+        val spThatIsDoableInYearTick = mutableListOf<SowingPlan>()
+        for (sp in activePlans) {
+            if (yearTick in sp.fieldPlantType.sowingWindow) {
+                spThatIsDoableInYearTick.add(sp)
+            }
+        }
+
+        runSowingPhase(fields, spThatIsDoableInYearTick, machines, farm.farmsteads, currentTick, yearTick)
         runHarvestAndCuttingPhase(fields, plantations, machines, farm.farmsteads, currentTick, yearTick)
 
         val plantables = (fields.sortedBy { it.id } + plantations.sortedBy { it.id }).toMutableList()
@@ -327,21 +333,14 @@ class FarmHandler(
      *
      * @param sowingPlans The list of sowing plans to filter and order.
      * @param currentTick The current tick in the game.
-     * @param yearTick The current tick within the year (0-23).
      * @return A list of active sowing plans that can be executed in the current tick, ordered by their ID.
      */
     private fun filterAndOrderActivePlans(
         sowingPlans: MutableList<SowingPlan>,
         currentTick: Int,
-        yearTick: Int
     ): MutableList<SowingPlan> {
-        val spThatIsDoableInYearTick = mutableListOf<SowingPlan>()
-        for (sp in sowingPlans) {
-            if (yearTick in sp.fieldPlantType.sowingWindow) {
-                spThatIsDoableInYearTick.add(sp)
-            }
-        }
-        return spThatIsDoableInYearTick.filter { it.tick <= currentTick }.sortedBy { it.id }.toMutableList()
+        val plansNotCompletedYet = sowingPlans.filter { !it.completed }
+        return plansNotCompletedYet.filter { it.tick <= currentTick }.sortedBy { it.id }.toMutableList()
     }
 
     /**
@@ -363,6 +362,9 @@ class FarmHandler(
         yearTick: Int
     ) {
         for (sowingPlan in activeSowingPlans) {
+            if (sowingPlan.completed) {
+                continue
+            }
             val fieldsOfThisPlan = plantables.filter { it.id in sowingPlan.fields }.toMutableList()
             val suitablePlantables = getSuitablePlantablesOrdered(
                 fieldsOfThisPlan,
@@ -389,7 +391,7 @@ class FarmHandler(
                 farmsteadIds,
                 currentTick,
                 yearTick,
-                sowingPlan.id
+                sowingPlan
             )
         }
     }

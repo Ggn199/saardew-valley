@@ -11,7 +11,7 @@
           "id": 0,
           "name": "Tractor",
           "actions": ["SOWING", "IRRIGATING"],
-          "plants": ["PUMPKIN", "WHEAT"],
+          "plants": ["PUMPKIN", "WHEAT", "APPLE"],
           "duration": 4,
           "location": 18
         }
@@ -22,6 +22,12 @@
           "tick": 0,
           "plant": "WHEAT",
           "fields": [19]
+        },
+        {
+          "id": 1,
+          "tick": 0,
+          "plant": "PUMPKIN",
+          "fields": [0,4]
         }
       ]
     }

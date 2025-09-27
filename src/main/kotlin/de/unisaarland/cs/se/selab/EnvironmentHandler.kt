@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab
 import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
@@ -24,7 +25,7 @@ class EnvironmentHandler(tilemap: TileMap) {
         }
     }
 
-    /** The tilemap representing the farm area. */
+    /** Reduces the soil moisture of all FIELD and PLANTATION tiles by a certain amount. */
     fun reduceSoilMoisture() {
         var amountField = 0
         var amountPlantation = 0
@@ -33,7 +34,7 @@ class EnvironmentHandler(tilemap: TileMap) {
             val p = tile as? Plantable ?: return@forEach
             if (p.type != TileType.FIELD && p.type != TileType.PLANTATION) return@forEach
 
-            val reduction = if (p.plant == null) REDUCE_70 else REDUCE_100
+            val reduction = whatToReduce(p)
             adjustMoistureBy(p, -reduction)
 
             val belowMin = p.plant?.let { p.moisture < it.plantType.minMoisture } == true
@@ -44,7 +45,14 @@ class EnvironmentHandler(tilemap: TileMap) {
         Logger.logInfoSoilMoisture(amountField, amountPlantation)
     }
 
-    /** The tilemap representing the farm area. */
+    /** Decides what amount should be reduced */
+    private fun whatToReduce(tile: Tile): Int {
+        val p = tile as? Plantable ?: return 0
+        if (p.type != TileType.FIELD && p.type != TileType.PLANTATION) return 0
+
+        return if (p.plant == null || p.state == PlantableState.DEAD) REDUCE_70 else REDUCE_100
+    }
+
     private fun adjustMoistureBy(tile: Tile, amount: Int) {
         (tile as Plantable).moisture = (tile.moisture + amount).coerceAtLeast(0)
     }

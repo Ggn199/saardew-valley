@@ -28,7 +28,7 @@ class MachineController {
      * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
      * @param currentTick The current tick in the simulation.
      * @param yearTick The current tick within the year.
-     * @param sowingPlanId The ID of the sowing plan, if applicable.
+     * @param sowingPlan The sowing plan, if applicable.
      */
     fun runMachine(
         machine: Machine,
@@ -39,7 +39,7 @@ class MachineController {
         farmsteadIds: List<Int>,
         currentTick: Int,
         yearTick: Int,
-        sowingPlanId: Int?
+        sowingPlan: SowingPlan?
     ) {
         val plantables = plantableIds.mapNotNull { tileMap.getTileById(it) as? Plantable }
             .toMutableList()
@@ -48,7 +48,7 @@ class MachineController {
             val plantableId = plantables.first().id
             moveMachineTo(machine, tileMap.getTileById(plantableId))
             plantablesVisited.add(plantables.first().id)
-            doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
+            doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
             plantables.removeAt(0)
             while (canContinue(machine) && plantables.isNotEmpty()) {
                 val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
@@ -60,7 +60,7 @@ class MachineController {
                 }
                 moveMachineTo(machine, nextTile)
                 plantablesVisited.add(nextTile.id)
-                doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlanId)
+                doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
                 plantables.removeAt(0)
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
@@ -123,7 +123,7 @@ class MachineController {
         plantType: PlantType,
         plantable: Plantable,
         yearTick: Int,
-        sowingPlanId: Int?
+        sowingPlan: SowingPlan?
     ) {
         val fieldType = plantType as? FieldPlantType ?: return
         val plant = FieldPlant(fieldType, sowedAtTick = yearTick, lastWeededAt = null)
@@ -132,8 +132,9 @@ class MachineController {
         plantable.state = PlantableState.GROWING
         markOperated(plantable)
         machine.logAction(ActionType.SOWING, plantable)
-        if (sowingPlanId != null) {
-            Logger.logFarmSowing(machine.id, plantType, sowingPlanId)
+        sowingPlan?.completed = true
+        if (sowingPlan != null) {
+            Logger.logFarmSowing(machine.id, plantType, sowingPlan.id)
         }
     }
 
@@ -175,7 +176,7 @@ class MachineController {
      * @param plantable The plantable on which the action is performed.
      * @param currentTick The current tick in the simulation.
      * @param yearTick The current tick within the year.
-     * @param sowingPlanId The ID of the sowing plan, if applicable.
+     * @param sowingPlan The sowing plan, if applicable.
      */
     fun doAction(
         machine: Machine,
@@ -184,12 +185,12 @@ class MachineController {
         plantable: Plantable,
         currentTick: Int,
         yearTick: Int,
-        sowingPlanId: Int?
+        sowingPlan: SowingPlan?
     ) {
         if (plantable.operatedOnCurrentTick) return
 
         when (action) {
-            ActionType.SOWING -> doSowing(machine, plantType, plantable, yearTick, sowingPlanId)
+            ActionType.SOWING -> doSowing(machine, plantType, plantable, yearTick, sowingPlan)
             ActionType.HARVESTING -> doHarvesting(machine, plantable, yearTick)
             ActionType.CUTTING -> doCutting(machine, plantable, currentTick)
             ActionType.IRRIGATING -> doIrrigating(machine, plantable)

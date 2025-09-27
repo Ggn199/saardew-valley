@@ -104,7 +104,7 @@ class MachineControllerTesting {
             plantable = f,
             currentTick = 20,
             yearTick = 9,
-            sowingPlanId = null
+            sowingPlan = null
         )
 
         // estimate set to 0, amounts accumulated, state & flags updated
@@ -201,7 +201,7 @@ class MachineControllerTesting {
             farmsteadIds = emptyList(),
             currentTick = 50,
             yearTick = 9,
-            sowingPlanId = null
+            sowingPlan = null
         )
 
         // After harvesting both, list should be empty and machine should have tried to return.
@@ -229,7 +229,7 @@ class MachineControllerTesting {
             farmsteadIds = listOf(home.id),
             currentTick = 10,
             yearTick = 7,
-            sowingPlanId = 123
+            sowingPlan = null
         )
 
         assertEquals(home.id, m.locatedTileId)
