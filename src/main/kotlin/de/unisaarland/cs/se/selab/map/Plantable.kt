@@ -113,10 +113,11 @@ class Plantable(
 
         val step = fieldPlantType.weedingStep
         val dueWeeding = if (step != null) {
-            val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick
+            val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick // (see note below about units)
             currentTick - base == step
         } else {
-            val sinceSow = yearTick - fieldPlant.sowedAtTick
+            val ticksInYear = Constants.MAX_YEAR_TICKS
+            val sinceSow = (yearTick - fieldPlant.sowedAtTick + ticksInYear) % ticksInYear
             sinceSow in fieldPlantType.weedingTicks && fieldPlant.lastWeededAt != currentTick
         }
 
