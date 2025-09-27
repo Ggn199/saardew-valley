@@ -24,7 +24,7 @@
       "coordinates": { "x": 4, "y": 4 },
       "category": "FIELD",
       "airflow": true,
-      "direction": "180",
+      "direction": "0",
       "farm": 1,
       "capacity": 6000,
       "possiblePlants": ["WHEAT"]

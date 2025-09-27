@@ -69,22 +69,14 @@ class CloudHandler(
             if (canRain5000L(cloud) && clouds.contains(cloud)) {
                 rain(cloud)
             }
-
             if (!clouds.contains(cloud)) {
                 break
             }
-
             val tile = tilemap.idToTile[cloud.location]
             val direction = tile?.direction ?: return
-            val targetTileId = tilemap.getTileIdInDirection(
-                cloud.location,
-                direction
-            ) ?: return
+            val targetTileId = tilemap.getTileIdInDirection(cloud.location, direction) ?: return
             moveCloudTo(cloud, targetTileId)
-
-            if (!clouds.contains(cloud)) {
-                break
-            }
+            if (!clouds.contains(cloud)) { break }
         }
     }
 
