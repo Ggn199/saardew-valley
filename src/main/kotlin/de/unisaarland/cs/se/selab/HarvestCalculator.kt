@@ -301,9 +301,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
+        var effects = 1.0
         for (effect in plant.pollinatedEffects) {
-            plant.harvestEstimate = (plant.harvestEstimate * effect).let { floor(it).toInt() }
+            effects += effect
         }
+        plant.harvestEstimate = (plant.harvestEstimate * effects).let { floor(it).toInt() }
     }
 
     /** Checks and applies animal effects on the harvest estimate.
