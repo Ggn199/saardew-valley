@@ -33,7 +33,7 @@ class EnvironmentHandler(tilemap: TileMap) {
             val p = tile as? Plantable ?: return@forEach
             if (p.type != TileType.FIELD && p.type != TileType.PLANTATION) return@forEach
 
-            val reduction = if (p.plant != null) REDUCE_100 else REDUCE_70
+            val reduction = if (p.plant == null) REDUCE_70 else REDUCE_100
             adjustMoistureBy(p, -reduction)
 
             val belowMin = p.plant?.let { p.moisture < it.plantType.minMoisture } == true

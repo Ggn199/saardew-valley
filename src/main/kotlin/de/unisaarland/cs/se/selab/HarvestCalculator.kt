@@ -254,6 +254,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val moisture = plantable.moisture
         if (moisture <= 0) {
             plant.harvestEstimate = 0
+            if (plantable.type == TileType.FIELD) {
+                plantable.plant = null
+            }
             return
         }
         if (moisture < minMoist) {
