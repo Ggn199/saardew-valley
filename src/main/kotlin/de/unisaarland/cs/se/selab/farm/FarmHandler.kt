@@ -513,7 +513,7 @@ class FarmHandler(
         currentTick: Int,
         yearTick: Int
     ): MutableList<Plantable> {
-        val filteredOnes = plantables.toMutableList()
+        val filteredOnes = mutableListOf<Plantable>()
         for (plantable in plantables) {
             if (actionType in plantable.getRequiredActions(currentTick, yearTick)) {
                 filteredOnes.add(plantable)
