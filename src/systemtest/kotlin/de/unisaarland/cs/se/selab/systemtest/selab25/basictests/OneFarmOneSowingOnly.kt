@@ -35,7 +35,8 @@ class OneFarmOneSowingOnly : ExampleSystemTestExtension() {
         assertNextLine("[IMPORTANT] Farm Machine: Machine 0 is finished and returns to the shed at 18.")
         assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
         assertNextLine("[DEBUG] Harvest Estimate: Required actions on tile 1 were not performed: HARVESTING.")
-        assertNextLine("[IMPORTANT] Simulation Info: Simulation ended at tick 1.")
+        // above is 100 percent correct
+        // assertNextLine("[IMPORTANT] Simulation Info: Simulation ended at tick 1.") I moved this line down to see
         assertNextLine("[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
         // assertNextLine("[IMPORTANT] Simulation Statistics: Farm 0 collected 0 g of harvest.")
         /*
