@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
+import de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants.OneCloudMovementRainBefore5K
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudPhaseTest
@@ -11,7 +12,8 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCanHaveFieldsNotOwnedByFarm
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SowingPlansCantHaveFieldsNotOwnedByFarm
+import de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants.SowingPlansCantHaveFieldsNotOwnedByFarm
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudUnionBasic
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
@@ -43,6 +45,7 @@ object SystemTestRegistration {
         testSuite.registerTest(CloudMergeTest2())
         testSuite.registerTest(OneCloudMovement())
         testSuite.registerTest(OneCloudMovementOther())
+        testSuite.registerTest(CloudUnionBasic())
     }
 
     /**
@@ -52,21 +55,7 @@ object SystemTestRegistration {
      * Everything after 'Simulation start' works correctly
      */
     fun registerSystemTestsMutantValidation(testSuite: SELab25TestSuite) {
-        testSuite.registerTest(SystemTestForParsing())
-        testSuite.registerTest(ExampleSystemTest())
-        testSuite.registerTest(SystemTestForParsingMaxTickZero())
-        testSuite.registerTest(OneFarmOneSowingOnly())
-        testSuite.registerTest(SystemTestFarmHandlerSowing())
-        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
-        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
-        testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(OneFarmOneHarvestingOnly())
-        testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(CloudMergeTest())
-        testSuite.registerTest(CloudMergeTest2())
-        testSuite.registerTest(OneCloudMovement())
-        testSuite.registerTest(OneCloudMovementOther())
     }
 
     /**
@@ -74,20 +63,7 @@ object SystemTestRegistration {
      * from the 'Simulation start' log onwards
      */
     fun registerSystemTestsMutantSimulation(testSuite: SELab25TestSuite) {
-        testSuite.registerTest(SystemTestForParsing())
-        testSuite.registerTest(ExampleSystemTest())
-        testSuite.registerTest(SystemTestForParsingMaxTickZero())
-        testSuite.registerTest(OneFarmOneSowingOnly())
-        testSuite.registerTest(SystemTestFarmHandlerSowing())
-        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
-        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
-        testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(OneFarmOneHarvestingOnly())
-        testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(CloudMergeTest())
-        testSuite.registerTest(CloudMergeTest2())
-        testSuite.registerTest(OneCloudMovement())
-        testSuite.registerTest(OneCloudMovementOther())
+        testSuite.registerTest(OneCloudMovementRainBefore5K())
     }
 }

@@ -1,0 +1,53 @@
+{
+  "tiles": [
+    { "id": 1, "coordinates": { "x": 1, "y": 1 }, "category": "FARMSTEAD", "airflow": false, "farm": 1, "shed": true },
+
+    { "id": 10, "coordinates": { "x": 0, "y": 2 }, "category": "ROAD", "airflow": true, "direction": "180" },
+    { "id": 11, "coordinates": { "x": 0, "y": 4 }, "category": "ROAD", "airflow": true, "direction": "180" },
+    { "id": 12, "coordinates": { "x": 0, "y": 6 }, "category": "ROAD", "airflow": false },
+
+    { "id": 20, "coordinates": { "x": 10, "y": 0 }, "category": "ROAD", "airflow": true, "direction": "225" },
+    { "id": 21, "coordinates": { "x": 9, "y": 1 }, "category": "ROAD", "airflow": true, "direction": "225" },
+    { "id": 22, "coordinates": { "x": 8, "y": 2 }, "category": "ROAD", "airflow": true, "direction": "180" },
+    { "id": 23, "coordinates": { "x": 8, "y": 4 }, "category": "ROAD", "airflow": true, "direction": "225" },
+    { "id": 24, "coordinates": { "x": 7, "y": 5 }, "category": "ROAD", "airflow": true, "direction": "315" },
+    { "id": 25, "coordinates": { "x": 6, "y": 4 }, "category": "ROAD", "airflow": true, "direction": "270" },
+    { "id": 27, "coordinates": { "x": 4, "y": 2 }, "category": "ROAD", "airflow": true, "direction": "45" },
+    { "id": 28, "coordinates": { "x": 5, "y": 1 }, "category": "ROAD", "airflow": true, "direction": "45" },
+    { "id": 29, "coordinates": { "x": 6, "y": 0 }, "category": "ROAD", "airflow": true, "direction": "90" },
+    { "id": 30, "coordinates": { "x": 8, "y": 0 }, "category": "ROAD", "airflow": true, "direction": "90" },
+
+    { "id": 40, "coordinates": { "x": 10, "y": 10 }, "category": "ROAD", "airflow": true, "direction": "45" },
+    { "id": 41, "coordinates": { "x": 11, "y": 9 }, "category": "VILLAGE" },
+    {
+      "id": 26,
+      "coordinates": { "x": 4, "y": 4 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 6000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 45,
+      "coordinates": { "x": 12, "y": 12 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 6000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 46,
+      "coordinates": { "x": 14, "y": 12 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 800,
+      "plant": "APPLE"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Very Cool Farm",
       "farmsteads": [1],
-      "fields": [45],
+      "fields": [45, 26],
       "plantations": [46],
       "machines": [
         {
