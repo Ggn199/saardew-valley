@@ -275,4 +275,6 @@ object Constants {
     const val TWO = 2
     const val THREE = 3
     const val FOUR = 4
+
+    const val HUNDRED = 100
 }

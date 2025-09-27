@@ -203,7 +203,6 @@ class Plantable(
         yearTick: Int
     ) {
         if (state != PlantableState.GROWING) return
-
         when (val pt = (plant?.plantType ?: error("null assertion message 1")) as PlantationPlantType) {
             PlantationPlantType.APPLE,
             PlantationPlantType.CHERRY,

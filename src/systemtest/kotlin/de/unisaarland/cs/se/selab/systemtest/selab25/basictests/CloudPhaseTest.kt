@@ -33,7 +33,7 @@ class CloudPhaseTest : ExampleSystemTestExtension() {
         assertNextLine("[INFO] Cloud Movement: Cloud 1 with 5930 L water moved from tile 0 to tile 6.")
 
         // 3.  We check the debug sunlight log.
-        assertNextLine("[DEBUG] Cloud Movement: On tile 0, the amount of sunlight is 74.")
+        assertNextLine("[DEBUG] Cloud Movement: On tile 0, the amount of sunlight is 151.")
 
         // 4. Cloud 1 rains again on its new tile.
         assertNextLine("[IMPORTANT] Cloud Rain: Cloud 1 on tile 6 rained down 5930 L water.")

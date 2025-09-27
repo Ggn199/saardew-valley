@@ -3,8 +3,8 @@
     {
       "id": 0,
       "name": "Very Cool Farm",
-      "farmsteads": [7,8,18],
-      "fields": [0,19],
+      "farmsteads": [7,8],
+      "fields": [0,4],
       "plantations": [1,9],
       "machines": [
         {
@@ -13,7 +13,7 @@
           "actions": ["SOWING", "IRRIGATING"],
           "plants": ["WHEAT"],
           "duration": 4,
-          "location": 18
+          "location": 7
         }
       ],
       "sowingPlans": [
@@ -21,8 +21,27 @@
           "id": 0,
           "tick": 0,
           "plant": "WHEAT",
-          "fields": [19]
+          "fields": [19,4]
         }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Not Cool Farm",
+      "farmsteads": [18],
+      "fields": [19],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 1,
+          "name": "Tractor_",
+          "actions": ["SOWING", "IRRIGATING"],
+          "plants": ["WHEAT"],
+          "duration": 4,
+          "location": 18
+        }
+      ],
+      "sowingPlans": [
       ]
     }
   ]

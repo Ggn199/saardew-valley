@@ -18,4 +18,6 @@ data class SowingPlan(
     val tick: Int,
     val fieldPlantType: FieldPlantType,
     val fields: List<Int>
-)
+) {
+    var completed = false
+}

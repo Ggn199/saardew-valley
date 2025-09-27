@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
+package de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.LogLevel
@@ -12,7 +12,7 @@ class SowingPlansCanHaveFieldsNotOwnedByFarm : ExampleSystemTestExtension() {
     override val description = "If passed it means that sowing plans can also " +
         "contain fields that are not owned by its owner farm."
 
-    override val farms = "example/systemtest_sowing_plan_configs/farms_sowingplan.json"
+    override val farms = "src/systemtest/resources/example/systemtest_sowing_plan_configs/farm_sowingplan_invalid.json"
     override val scenario = "example/systemtest_sowing_plan_configs/scenario_empty.json"
     override val map = "example/systemtest_sowing_plan_configs/BigMap22.json"
 
