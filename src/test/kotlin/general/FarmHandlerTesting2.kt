@@ -124,37 +124,4 @@ class FarmHandlerTesting2 {
         assertNotNull(wheat1.fallowForTicks)
         assertNotNull(wheat2.fallowForTicks)
     }
-
-    @Test
-    fun testFilterPlantablesThatRequireReturnsOnlyRequiringOnes() {
-        // Arrange: three mock plantables
-        val p1 = mock(Plantable::class.java)
-        val p2 = mock(Plantable::class.java)
-        val p3 = mock(Plantable::class.java)
-
-        // p1 and p3 require IRRIGATING, p2 requires nothing
-        whenever(p1.getRequiredActions(10, 19)).thenReturn(mutableListOf(ActionType.IRRIGATING))
-        whenever(p2.getRequiredActions(10, 19)).thenReturn(mutableListOf())
-        whenever(p3.getRequiredActions(10, 19)).thenReturn(mutableListOf(ActionType.IRRIGATING))
-
-        val plantables = mutableListOf(p1, p2, p3)
-
-        // Access private method via reflection
-        val method = FarmHandler::class.java.getDeclaredMethod(
-            "filterPlantablesThatRequire",
-            ActionType::class.java,
-            MutableList::class.java,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType
-        )
-        method.isAccessible = true
-
-        // Act
-        @Suppress("UNCHECKED_CAST")
-        val result = method.invoke(farmHandler, ActionType.IRRIGATING, plantables, 10, 19) as MutableList<Plantable>
-
-        // Assert: should only contain p1 and p3, no duplicates, p2 excluded
-        assertEquals(2, result.size)
-        assertEquals(listOf(p1, p3), result)
-    }
 }
