@@ -1,6 +1,5 @@
 package general
 
-
 import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.map.Coordinate
@@ -10,7 +9,6 @@ import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import org.junit.jupiter.api.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WheatActionsTesting {
