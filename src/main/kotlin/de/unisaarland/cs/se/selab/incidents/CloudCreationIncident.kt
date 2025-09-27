@@ -60,7 +60,7 @@ class CloudCreationIncident(
         val mergedDuration = mergeDuration(existing.duration, duration)
 
         val movingIdCloud = Cloud.maxCloudId + 1
-        val newId = Cloud.maxCloudId + 1
+        val newId = Cloud.maxCloudId + 2
 
         // Replace the existing cloud instance (id is val, so we create a new one)
         cloudHandler.removeCloud(existing)
