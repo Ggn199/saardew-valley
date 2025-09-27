@@ -203,6 +203,7 @@ class Plantable(
         actionsNeeded: MutableList<ActionType>,
         yearTick: Int
     ) {
+        if (plant?.harvestEstimate == 0) return
         if (state != PlantableState.GROWING) return
         when (val pt = (plant?.plantType ?: error("null assertion message 1")) as PlantationPlantType) {
             PlantationPlantType.APPLE,

@@ -42,14 +42,12 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
                 val plantable = tile as? Plantable ?: return@forEach
                 val plant = plantable.plant ?: return@forEach
-
+                printMissedActions(currentTick, yearTick, plantable)
                 if (plant.plantType is FieldPlantType) {
                     processFieldPlantable(plantable, plant, currentTick, yearTick)
                 } else {
                     processPlantationPlantable(plantable, plant, currentTick, yearTick)
                 }
-
-                printMissedActions(currentTick, yearTick, plantable)
             }
     }
 
