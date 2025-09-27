@@ -16,7 +16,6 @@ class BeeHappyIncident(
     override fun execute(map: TileMap) {
         // get all the Meadow tiles in tileIdsInRadius
         val meadowTiles = tileIdsInRadius.mapNotNull { map.getTileById(it) }
-            .filter { it.type == TileType.MEADOW }
         // Collect all plantable tiles (FIELD or PLANTATION) within radius 2 of each meadow
         val plantableTilesInRadius2 = meadowTiles
             .flatMap { meadow ->
