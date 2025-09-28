@@ -10,7 +10,7 @@ class ReducingMoistureShouldLogZero : ExampleSystemTestExtension() {
     override val description = "Tests if reducing moisture logs should be logged as 0."
 
     // Paths are relative from the `src/systemtest/resources` directory.
-    override val map = "example/reducing_moisture_config/BigMap22.json"
+    override val map = "example/reducing_moisture_config/BigMap22_highcap.json"
     override val farms = "example/reducing_moisture_config/farms.json"
     override val scenario = "example/reducing_moisture_config/scenario_empty.json"
 
