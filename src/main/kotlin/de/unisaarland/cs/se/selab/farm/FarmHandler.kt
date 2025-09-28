@@ -345,6 +345,10 @@ class FarmHandler(
      */
     private fun resetAllMachines(machines: MutableList<Machine>, farm: Farm) {
         for (machine in machines) {
+            if (machine.brokenTicksLeft == -1) {
+                // Permanently broken
+                continue
+            }
             if (!machine.stuck) {
                 machine.dayCounter = 0
                 machine.used = false
