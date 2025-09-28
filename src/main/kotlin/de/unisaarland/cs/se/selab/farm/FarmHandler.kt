@@ -50,7 +50,7 @@ class FarmHandler(
         val (fields, plantations) = gatherPlantables(farm)
         val machines = farm.machines.sortedBy { it.id }.toMutableList()
 
-        resetFarmState(fields, plantations, machines, farm, currentTick, yearTick)
+        resetFarmState(fields, plantations, machines, farm, yearTick)
 
         val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick)
         val activePlansIds = activePlans.map { it.id }
@@ -98,11 +98,10 @@ class FarmHandler(
         plantations: List<Plantable>,
         machines: MutableList<Machine>,
         farm: Farm,
-        currentTick: Int,
         yearTick: Int
     ) {
         // Order mirrors your previous code
-        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick, currentTick)
+        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick)
         resetAllPlantables((plantations + fields).toMutableList())
         resetAllMachines(machines, farm)
     }
@@ -281,14 +280,12 @@ class FarmHandler(
      *
      * @param plantations The list of plantations to reset.
      * @param yearTick The current tick within the year (0-23).
-     * @param currentTick The current tick in the game.
      */
     private fun resetHarvestEstimateOfPlantations(
         plantations: MutableList<Plantable>,
         yearTick: Int,
-        currentTick: Int
     ) {
-        if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
+        if (yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
                 if (plantation.state == PlantableState.DEAD) continue
                 val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
@@ -348,6 +345,10 @@ class FarmHandler(
      */
     private fun resetAllMachines(machines: MutableList<Machine>, farm: Farm) {
         for (machine in machines) {
+            if (machine.brokenTicksLeft == -1) {
+                // Permanently broken
+                continue
+            }
             if (!machine.stuck) {
                 machine.dayCounter = 0
                 machine.used = false
@@ -557,7 +558,7 @@ class FarmHandler(
         yearTick: Int
     ): MutableList<Plantable> {
         val filteredOnes = mutableListOf<Plantable>()
-        for (plantable in plantables) {
+        for (plantable in plantables.filter { !it.operatedOnCurrentTick }) {
             if (actionType in plantable.getRequiredActions(currentTick, yearTick)) {
                 filteredOnes.add(plantable)
             }

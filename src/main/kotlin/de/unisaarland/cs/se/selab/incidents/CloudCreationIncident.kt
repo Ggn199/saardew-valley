@@ -114,7 +114,7 @@ class CloudCreationIncident(
 
             for (u in unionsToLog) {
                 Logger.logCloudUnion(
-                    pair = Pair(u.fromId, u.movingId),
+                    pair = Pair(u.movingId, u.fromId),
                     newCloudID = u.newId,
                     newAmount = u.amount,
                     newDuration = u.duration,
