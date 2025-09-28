@@ -30,6 +30,7 @@ class MachineController {
      * @param yearTick The current tick within the year.
      * @param sowingPlan The sowing plan, if applicable.
      */
+
     fun runMachine(
         machine: Machine,
         tileMap: TileMap,
@@ -51,20 +52,26 @@ class MachineController {
             doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
             plantables.removeAt(0)
             while (canContinue(machine) && plantables.isNotEmpty()) {
-                val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
+                // val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
 
-                val target = nextTile as Plantable
+                val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
+                val nextTile = plantables
+                    .asSequence()
+                    .filter { it.id in inRadius }
+                    .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
+                    .minByOrNull { it.id }
+                    ?: break
 
-                if (actiontype == ActionType.HARVESTING && target.plant?.plantType !in machine.plants) {
-                    break
-                }
+                //  if (actiontype == ActionType.HARVESTING && target.plant?.plantType !in machine.plants) {
+                //    break
+                // }
                 moveMachineTo(machine, nextTile)
                 plantablesVisited.add(nextTile.id)
                 // doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
                 // plantables.removeAt(0)
 
-                doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
-                val idx = plantables.indexOfFirst { it.id == target.id }
+                doAction(machine, actiontype, plantType, nextTile, currentTick, yearTick, sowingPlan)
+                val idx = plantables.indexOfFirst { it.id == nextTile.id }
                 if (idx >= 0) plantables.removeAt(idx)
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)

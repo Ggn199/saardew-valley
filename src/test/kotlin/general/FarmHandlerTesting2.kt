@@ -7,6 +7,7 @@ import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
@@ -17,6 +18,7 @@ import org.mockito.kotlin.whenever
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class FarmHandlerTesting2 {
 
@@ -75,24 +77,26 @@ class FarmHandlerTesting2 {
         // Arrange
         val wheat1 = createFieldPlantable(
             2,
-            Coordinate(4, 2),
+            Coordinate(6, 0),
             PlantableState.GROWING,
             FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 40 }
         )
-        val bridge = createFieldPlantable(3, Coordinate(6, 2), PlantableState.EMPTY)
+        val village = Tile(3, Coordinate(4, 0), type = TileType.VILLAGE, shed = false, ownerId = null, direction = null)
         val wheat2 = createFieldPlantable(
             1,
-            Coordinate(2, 2),
+            Coordinate(2, 0),
             PlantableState.GROWING,
             FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 30 }
         )
+        val shed = Tile(id = 4, coordinates = Coordinate(2, 2), ownerId = 1, type = TileType.FARMSTEAD, shed = true)
 
         val tileMap = TileMap(
-            idToTile = mutableMapOf(2 to wheat1, 3 to bridge, 1 to wheat2),
+            idToTile = mutableMapOf(2 to wheat1, 3 to village, 1 to wheat2, 4 to shed),
             coordinateToTile = mutableMapOf(
                 wheat1.coordinates to wheat1,
-                bridge.coordinates to bridge,
-                wheat2.coordinates to wheat2
+                village.coordinates to village,
+                wheat2.coordinates to wheat2,
+                shed.coordinates to shed
             )
         )
 
@@ -100,15 +104,18 @@ class FarmHandlerTesting2 {
             id = 1,
             name = "Harvester",
             actions = listOf(ActionType.HARVESTING),
-            duration = 2,
+            duration = 1,
             plants = listOf(FieldPlantType.WHEAT),
-            homeFarmsteadTileId = 1
+            homeFarmsteadTileId = 4,
+            locatedTileId = 4,
+            isCarryingHarvest = false
         )
+
         val farm = Farm(
             id = 1,
             name = "HarvestFarm",
-            farmsteads = listOf(1),
-            fields = listOf(2, 3, 1),
+            farmsteads = listOf(4),
+            fields = listOf(2, 1),
             plantations = emptyList(),
             machines = mutableListOf(harvester),
             sowingPlans = emptyList()
@@ -119,10 +126,11 @@ class FarmHandlerTesting2 {
             .startFarmPhase(currentTick = 10, yearTick = 11)
 
         // Assert
-        assertEquals(PlantableState.FALLOW, wheat1.state)
+        assertEquals(PlantableState.GROWING, wheat1.state)
         assertEquals(PlantableState.FALLOW, wheat2.state)
-        assertNotNull(wheat1.fallowForTicks)
+        assertNull(wheat1.fallowForTicks)
         assertNotNull(wheat2.fallowForTicks)
+        // assertEquals(4, harvester.locatedTileId)
     }
 
     @Test
