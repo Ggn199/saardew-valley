@@ -60,8 +60,12 @@ class MachineController {
                 }
                 moveMachineTo(machine, nextTile)
                 plantablesVisited.add(nextTile.id)
-                doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
-                plantables.removeAt(0)
+                // doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
+                //  plantables.removeAt(0)
+
+                doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
+                val idx = plantables.indexOfFirst { it.id == target.id }
+                if (idx >= 0) plantables.removeAt(idx)
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
         } else {

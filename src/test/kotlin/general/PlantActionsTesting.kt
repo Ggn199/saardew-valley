@@ -5,6 +5,7 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.FarmHandler
 import de.unisaarland.cs.se.selab.farm.Machine
+import de.unisaarland.cs.se.selab.farm.MachineController
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -138,5 +139,63 @@ class PlantActionsTesting {
         } else {
             kotlin.test.fail("Expected PlantationPlant")
         }
+    }
+
+    @Test
+    fun harvestingMovesThenActsOnTarget_notFirstRemaining() {
+        val a = fieldWithWheat(1, Constants.OCTOBER_FIRST_HALF)
+        val bPlant = FieldPlant(FieldPlantType.WHEAT, Constants.OCTOBER_FIRST_HALF, 19)
+        val b = Plantable(
+            id = 3,
+            coordinates = Coordinate(6, 0),
+            type = TileType.FIELD,
+            ownerId = 1,
+            direction = null,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 8000,
+            plant = bPlant
+        )
+        val cPlant = FieldPlant(FieldPlantType.WHEAT, Constants.OCTOBER_FIRST_HALF, 19)
+        val c = Plantable(
+            id = 2,
+            coordinates = Coordinate(2, 0),
+            type = TileType.FIELD,
+            ownerId = 1,
+            direction = null,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 8000,
+            plant = cPlant
+        )
+        (a.plant as FieldPlant).harvestEstimate = 100
+        bPlant.harvestEstimate = 100
+        cPlant.harvestEstimate = 100
+        val map = TileMap(
+            mutableMapOf(a.id to a, b.id to b, c.id to c),
+            mutableMapOf(a.coordinates to a, b.coordinates to b, c.coordinates to c)
+        )
+        val m = Machine(
+            id = 7,
+            name = "Harvester",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = a.id
+        ).also { it.locatedTileId = a.id }
+        MachineController().runMachine(
+            machine = m,
+            tileMap = map,
+            plantableIds = mutableListOf(a.id, b.id, c.id),
+            actiontype = ActionType.HARVESTING,
+            plantType = FieldPlantType.WHEAT,
+            farmsteadIds = listOf(a.id),
+            currentTick = 50,
+            yearTick = Constants.JUNE_FIRST_HALF,
+            sowingPlan = null
+        )
+        assertEquals(a.state, PlantableState.FALLOW)
+        assertEquals(c.state, PlantableState.FALLOW)
+        assertEquals(b.state, PlantableState.GROWING)
     }
 }
