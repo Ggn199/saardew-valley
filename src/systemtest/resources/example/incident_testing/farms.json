@@ -10,10 +10,10 @@
         {
           "id": 0,
           "name": "Tractor",
-          "actions": ["HARVESTING", "IRRIGATING"],
+          "actions": ["HARVESTING", "SOWING"],
           "plants": ["APPLE", "WHEAT"],
           "duration": 4,
-          "location": 18
+          "location": 8
         }
       ],
       "sowingPlans": [
