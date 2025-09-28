@@ -56,6 +56,40 @@ class Plantable(
     }
 
     /**
+     * Determines the list of missed actions for the plantable tile based on its current state,
+     * type, and timing within the simulation.
+     *
+     * @param currentTick the current tick in the simulation
+     * @param yearTick the current tick within the year
+     * @return list of missed actions that should have been performed on the tile
+     */
+    fun getMissedActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
+        if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
+        if (state == PlantableState.DEAD) return mutableListOf()
+        if (state == PlantableState.FALLOW) return mutableListOf()
+
+        val actionsNeeded = mutableListOf<ActionType>()
+
+        addIrrigatingIfNeeded(actionsNeeded)
+
+        when (type) {
+            TileType.FIELD -> {
+                addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
+                addFieldHarvestIfDue(actionsNeeded, yearTick)
+                addFieldSowingIfDue(actionsNeeded, yearTick)
+            }
+            TileType.PLANTATION -> {
+                addPlantationMowingIfDue(actionsNeeded, yearTick)
+                addPlantationCuttingIfDue(actionsNeeded, yearTick, currentTick)
+                addPlantationHarvestIfDue(actionsNeeded, yearTick)
+            }
+            else -> { /* already filtered */ }
+        }
+
+        return actionsNeeded
+    }
+
+    /**
      * Determines the list of required actions for the plantable tile based on its current state,
      * type, and timing within the simulation.
      *

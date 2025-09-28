@@ -127,7 +127,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
     // }
 
     private fun printMissedActions(currentTick: Int, yearTick: Int, plantable: Plantable) {
-        val missedActions = plantable.getRequiredActions(currentTick, yearTick)
+        val missedActions = plantable.getMissedActions(currentTick, yearTick)
         if (missedActions.isNotEmpty()) {
             val sortedMissedActions = missedActions.sortedBy { action ->
                 when (action) {
