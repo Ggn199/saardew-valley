@@ -280,7 +280,6 @@ class FarmHandler(
      *
      * @param plantations The list of plantations to reset.
      * @param yearTick The current tick within the year (0-23).
-     * @param currentTick The current tick in the game.
      */
     private fun resetHarvestEstimateOfPlantations(
         plantations: MutableList<Plantable>,

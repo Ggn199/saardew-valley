@@ -29,7 +29,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
     /** Updates the harvest estimates for plantations that have delayed harvesting.
      *
-     * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-359).
      * @param farms The list of farms to update harvest estimates for.
      */
