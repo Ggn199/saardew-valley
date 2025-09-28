@@ -303,11 +303,15 @@ class FarmParser {
         val hasBoth = spObj.has(Constants.FIELDS) && (spObj.has("location") || spObj.has("radius"))
         val fieldsValFil =
             if (spObj.has(Constants.FIELDS)) {
-                val fields = spObj.getJSONArray(Constants.FIELDS).let {
-                        arr ->
+                val fields = spObj.getJSONArray(Constants.FIELDS).let { arr ->
                     (0 until arr.length()).map { arr.getInt(it) }
                 }
-                if (fields.any { tileMap.getTileById(it)?.type != TileType.FIELD }) {
+                val fieldTiles = fields.map { id ->
+                    val tile = tileMap.getTileById(id)
+                        ?: return Result.failure(ParsingException("SowingPlan field $id does not exist in tile map"))
+                    tile
+                }
+                if (fieldTiles.any { it.type != TileType.FIELD || !farmFields.contains(it.id) }) {
                     emptyList()
                 } else {
                     fields

@@ -1,20 +1,20 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
-import de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants.OneCloudMovementRainBefore5K
 import de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants.SowingPlansCanHaveFieldsNotOwnedByFarm
 import de.unisaarland.cs.se.selab.systemtest.selab25.againstMutants.SowingPlansCantHaveFieldsNotOwnedByFarm
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudPhaseTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudUnionBasic
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneCloudMovement
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneCloudMovementOther
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldNotLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCloudIncident
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneFarmOneHarvestingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ReducingMoistureShouldLogZero
@@ -40,6 +40,7 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCantHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
+        testSuite.registerTest(ReducingMoistureShouldNotLogZero())
         testSuite.registerTest(OneFarmOneHarvestingOnly())
         testSuite.registerTest(CloudPhaseTest())
         testSuite.registerTest(CloudMergeTest())
@@ -60,6 +61,9 @@ object SystemTestRegistration {
     fun registerSystemTestsMutantValidation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SpamCloudIncident())
+        testSuite.registerTest(CloudPhaseTest())
+        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
+        testSuite.registerTest(ReducingMoistureShouldLogZero())
     }
 
     /**
@@ -68,6 +72,9 @@ object SystemTestRegistration {
      */
     fun registerSystemTestsMutantSimulation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
-        testSuite.registerTest(OneCloudMovementRainBefore5K())
+        testSuite.registerTest(SpamCloudIncident())
+        testSuite.registerTest(CloudPhaseTest())
+        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
+        testSuite.registerTest(ReducingMoistureShouldLogZero())
     }
 }
