@@ -168,7 +168,7 @@ class PlantActionsTesting {
             moistureCapacity = 8000,
             plant = cPlant
         )
-        (a.plant as FieldPlant).harvestEstimate = 100
+        a.plant?.harvestEstimate = 100
         bPlant.harvestEstimate = 100
         cPlant.harvestEstimate = 100
         val map = TileMap(
