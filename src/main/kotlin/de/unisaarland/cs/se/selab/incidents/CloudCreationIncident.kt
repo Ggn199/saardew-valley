@@ -44,8 +44,6 @@ class CloudCreationIncident(
                 handleCloudCreation(tileId, affected)
             }
         }
-
-        cloudHandler.syncMaxCloudId()
         logResults(affected, unionsToLog)
     }
 
@@ -59,8 +57,8 @@ class CloudCreationIncident(
         val mergedAmount = existing.amount + amount
         val mergedDuration = mergeDuration(existing.duration, duration)
 
-        val movingIdCloud = Cloud.maxCloudId + 1
-        val newId = Cloud.maxCloudId + 2
+        val movingIdCloud = CloudHandler.MAX_CLOUD_ID + 1
+        val newId = CloudHandler.MAX_CLOUD_ID + 2
 
         // Replace the existing cloud instance (id is val, so we create a new one)
         cloudHandler.removeCloud(existing)
@@ -71,7 +69,7 @@ class CloudCreationIncident(
             duration = mergedDuration
         )
         cloudHandler.addCloud(mergedCloud)
-        Cloud.maxCloudId = newId
+        CloudHandler.MAX_CLOUD_ID = newId
         affected.add(tileId)
         unionsToLog += UnionLog(
             fromId = existing.id,
@@ -94,18 +92,12 @@ class CloudCreationIncident(
             duration = duration
         )
         cloudHandler.addCloud(newCloud)
-        Cloud.maxCloudId = newId
+        CloudHandler.MAX_CLOUD_ID = newId
         affected.add(tileId)
     }
 
     private fun calculateNewCloudId(): Int {
-        return if (cloudHandler.cloudNumber() != 0) {
-            Cloud.maxCloudId + 1
-        } else {
-            // First cloud in the game, reset to ID 0
-            Cloud.maxCloudId = 0
-            0
-        }
+        return CloudHandler.MAX_CLOUD_ID + 1
     }
 
     private fun logResults(affected: List<Int>, unionsToLog: List<UnionLog>) {
