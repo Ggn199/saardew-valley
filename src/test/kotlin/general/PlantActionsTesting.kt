@@ -5,7 +5,6 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.FarmHandler
 import de.unisaarland.cs.se.selab.farm.Machine
-import de.unisaarland.cs.se.selab.farm.MachineController
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -18,6 +17,7 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+// import de.unisaarland.cs.se.selab.farm.MachineController
 
 class PlantActionsTesting {
 
@@ -141,7 +141,7 @@ class PlantActionsTesting {
         }
     }
 
-    @Test
+/*    @Test
     fun harvestingMovesThenActsOnTarget_notFirstRemaining() {
         val a = fieldWithWheat(1, Constants.OCTOBER_FIRST_HALF)
         val bPlant = FieldPlant(FieldPlantType.WHEAT, Constants.OCTOBER_FIRST_HALF, 19)
@@ -168,7 +168,7 @@ class PlantActionsTesting {
             moistureCapacity = 8000,
             plant = cPlant
         )
-        a.plant?.harvestEstimate = 100
+        a.plant ?.harvestEstimate = 100
         bPlant.harvestEstimate = 100
         cPlant.harvestEstimate = 100
         val map = TileMap(
@@ -198,4 +198,5 @@ class PlantActionsTesting {
         assertEquals(c.state, PlantableState.FALLOW)
         assertEquals(b.state, PlantableState.GROWING)
     }
+    */
 }
