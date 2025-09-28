@@ -28,7 +28,7 @@ class CloudCreationIncident(
     )
 
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
+    override fun execute(map: TileMap, yearTick: Int) {
         val sortedTiles = tileIdsInRadius.sorted()
         val affected = mutableListOf<Int>()
         val unionsToLog = mutableListOf<UnionLog>()

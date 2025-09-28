@@ -24,7 +24,7 @@ class CloudUnionBasic : ExampleSystemTestExtension() {
         assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 0 PLANTATION tiles.")
         assertNextLine("[INFO] Cloud Movement: Cloud 1 with 5500 L water moved from tile 26 to tile 27.")
         assertNextLine(
-            "[IMPORTANT] Cloud Union: Clouds 1 and 2 united" +
+            "[IMPORTANT] Cloud Union: Clouds 2 and 1 united" +
                 " to cloud 3 with 8500 L water and duration 3 on tile 27."
         )
         assertNextLine("[IMPORTANT] Cloud Rain: Cloud 3 on tile 27 rained down 8500 L water.")

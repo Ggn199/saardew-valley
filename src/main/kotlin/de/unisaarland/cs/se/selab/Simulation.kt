@@ -67,7 +67,7 @@ class Simulation(
         farmHandler.startFarmPhase(currentTick, yearTick)
 
         // 3. Incident Phase
-        incidentHandler.handleIncidents(currentTick)
+        incidentHandler.handleIncidents(currentTick, yearTick)
 
         // 4. Harvest Calculation Phase
         harvestCalculator.updateHarvestEstimates(currentTick, yearTick, farmHandler.farms)
