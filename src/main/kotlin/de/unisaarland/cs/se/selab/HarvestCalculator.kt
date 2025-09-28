@@ -27,38 +27,6 @@ import kotlin.math.pow
  */
 class HarvestCalculator(private var tilemap: TileMap) {
 
-    /** Updates the harvest estimates for plantations that have delayed harvesting.
-     *
-     * @param yearTick The current tick within the year (0-359).
-     * @param farms The list of farms to update harvest estimates for.
-     */
-    fun updateInitialHarvestEstimates(yearTick: Int, farms: List<Farm>) {
-        val lastYearTick = (yearTick - 1 + Constants.MAX_YEAR_TICKS) %
-            Constants.MAX_YEAR_TICKS
-        farms.asSequence()
-            .flatMap { it.plantations.asSequence() }
-            .forEach { tileId ->
-                val tile = tilemap.getTileById(tileId) ?: return@forEach
-                if (tile.type == TileType.VILLAGE) return@forEach
-                val plantable = tile as? Plantable ?: return@forEach
-                val plant = plantable.plant ?: return@forEach
-                val maxHarvestTick = plant.plantType.harvestingWindow.maxOrNull() ?: return@forEach
-                val delay = (lastYearTick - maxHarvestTick + Constants.MAX_YEAR_TICKS) %
-                    Constants.MAX_YEAR_TICKS
-                if (delay > 0) {
-                    val penalties = plant.plantType.harvestPenalties
-                    if (delay > penalties.size) {
-                        plant.harvestEstimate = 0
-                    } else {
-                        repeat(delay) { i ->
-                            plant.harvestEstimate = floor(plant.harvestEstimate * penalties[i]).toInt().coerceAtLeast(0)
-                            plant.harvestEstimate
-                        }
-                    }
-                }
-            }
-    }
-
     /** Updates the harvest estimates for all plants in the given farms based on various factors.
      *
      * @param currentTick The current tick in the game.

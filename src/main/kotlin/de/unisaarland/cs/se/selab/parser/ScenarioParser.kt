@@ -97,10 +97,8 @@ class ScenarioParser {
             val amount = obj.getInt("amount")
             val duration = getDurationJson(obj)
             if (cloudId > Cloud.maxCloudId) Cloud.maxCloudId = cloudId
-            val tile = tileMap.getTileById(location)
-            if (tile == null || tile.type == TileType.VILLAGE) {
+            tileMap.getTileById(location) ?: // removing this VILLAGE check " || tile.type == TileType.VILLAGE"
                 return Result.failure(ParsingException("Invalid cloud location $location"))
-            }
             clouds.add(Cloud(cloudId, location, amount, duration))
         }
         return Result.success(clouds)

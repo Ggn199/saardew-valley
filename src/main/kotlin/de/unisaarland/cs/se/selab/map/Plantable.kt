@@ -65,6 +65,7 @@ class Plantable(
      */
     fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
+        if (operatedOnCurrentTick) return mutableListOf()
         if (state == PlantableState.DEAD) return mutableListOf()
         if (state == PlantableState.FALLOW) return mutableListOf()
 
@@ -190,6 +191,7 @@ class Plantable(
         val p = plant ?: return // local snapshot, early-exit if null
         val plantationPlant = p as? PlantationPlant ?: return
         if (state != PlantableState.GROWING) return
+        if (plant?.harvestEstimate == 0) return
         val plantationPlantType = plantationPlant.plantType
         if (yearTick in plantationPlantType.cuttingWindow &&
             ((plant ?: error("null assertion message 2")) as PlantationPlant).cutAtTick != currentTick
