@@ -41,7 +41,7 @@ class MachineController {
         yearTick: Int,
         sowingPlan: SowingPlan?
     ) {
-        val plantables = plantableIds.mapNotNull { tileMap.getTileById(it) as? Plantable }
+        val plantables = plantableIds.mapNotNull { tileMap.getTileById(it) as? Plantable }.sortedBy { it.id }
             .toMutableList()
         if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
             val plantablesVisited = mutableListOf<Int>()
@@ -60,12 +60,12 @@ class MachineController {
                 }
                 moveMachineTo(machine, nextTile)
                 plantablesVisited.add(nextTile.id)
-                doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
-                plantables.removeAt(0)
+                // doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
+                // plantables.removeAt(0)
 
-                // doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
-                // val idx = plantables.indexOfFirst { it.id == target.id }
-                // if (idx >= 0) plantables.removeAt(idx)
+                doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
+                val idx = plantables.indexOfFirst { it.id == target.id }
+                if (idx >= 0) plantables.removeAt(idx)
             }
             returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
         } else {

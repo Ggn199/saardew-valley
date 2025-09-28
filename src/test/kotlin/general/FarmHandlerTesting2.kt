@@ -74,21 +74,21 @@ class FarmHandlerTesting2 {
     fun testTwoWheatFieldsHarvestedWithBridge() {
         // Arrange
         val wheat1 = createFieldPlantable(
-            1,
+            2,
             Coordinate(4, 2),
             PlantableState.GROWING,
             FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 40 }
         )
-        val bridge = createFieldPlantable(2, Coordinate(6, 2), PlantableState.EMPTY)
+        val bridge = createFieldPlantable(3, Coordinate(6, 2), PlantableState.EMPTY)
         val wheat2 = createFieldPlantable(
-            3,
+            1,
             Coordinate(2, 2),
             PlantableState.GROWING,
             FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 30 }
         )
 
         val tileMap = TileMap(
-            idToTile = mutableMapOf(1 to wheat1, 2 to bridge, 3 to wheat2),
+            idToTile = mutableMapOf(2 to wheat1, 3 to bridge, 1 to wheat2),
             coordinateToTile = mutableMapOf(
                 wheat1.coordinates to wheat1,
                 bridge.coordinates to bridge,
@@ -108,7 +108,7 @@ class FarmHandlerTesting2 {
             id = 1,
             name = "HarvestFarm",
             farmsteads = listOf(1),
-            fields = listOf(1, 2, 3),
+            fields = listOf(2, 3, 1),
             plantations = emptyList(),
             machines = mutableListOf(harvester),
             sowingPlans = emptyList()
