@@ -283,29 +283,41 @@ class FarmHandler(
      * @param plantables The list of plantables to reset.
      */
     private fun resetAllPlantables(plantables: MutableList<Plantable>) {
-        for (plantable in plantables) {
-            plantable.operatedOnCurrentTick = false
-            plantable.harvestedAmountInTick.clear()
-            plantable.fallowForTicks?.let {
-                if (it > 0) {
-                    plantable.fallowForTicks = it - 1
-                }
-            }
-            if (plantable.type == TileType.FIELD && plantable.state == PlantableState.FALLOW &&
-                plantable.fallowForTicks == 0
-            ) {
-                plantable.state = PlantableState.EMPTY
-                plantable.fallowForTicks = null
-            }
-
-            if (plantable.type == TileType.PLANTATION) {
-                val plant = plantable.plant as? PlantationPlant?
-                plant?.needToBeMowedAfter = -1
-            }
-            val plant = plantable.plant ?: continue
-            plant.pollinatedEffects.clear()
-            plant.animalEffects.clear()
+        for (p in plantables) {
+            resetPerTickFlags(p)
+            updateFallowState(p)
+            updatePlantationMowingCooldown(p)
+            clearPerTickPlantEffects(p)
         }
+    }
+
+    private fun resetPerTickFlags(p: Plantable) {
+        p.operatedOnCurrentTick = false
+        p.harvestedAmountInTick.clear()
+    }
+
+    private fun updateFallowState(p: Plantable) {
+        p.fallowForTicks = p.fallowForTicks?.let { if (it > 0) it - 1 else it }
+        val isField = p.type == TileType.FIELD
+        val fallowDone = p.state == PlantableState.FALLOW &&
+            p.fallowForTicks == 0
+        if (isField && fallowDone) {
+            p.state = PlantableState.EMPTY
+            p.fallowForTicks = null
+        }
+    }
+
+    private fun updatePlantationMowingCooldown(p: Plantable) {
+        if (p.type != TileType.PLANTATION) return
+        val pl = p.plant as? PlantationPlant ?: return
+        if (pl.needToBeMowedAfter > 0) pl.needToBeMowedAfter -= 1
+        if (pl.needToBeMowedAfter < 0) pl.needToBeMowedAfter = 0
+    }
+
+    private fun clearPerTickPlantEffects(p: Plantable) {
+        val pl = p.plant ?: return
+        pl.pollinatedEffects.clear()
+        pl.animalEffects.clear()
     }
 
     /**
