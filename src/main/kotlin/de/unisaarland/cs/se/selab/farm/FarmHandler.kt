@@ -50,7 +50,7 @@ class FarmHandler(
         val (fields, plantations) = gatherPlantables(farm)
         val machines = farm.machines.sortedBy { it.id }.toMutableList()
 
-        resetFarmState(fields, plantations, machines, farm, yearTick)
+        resetFarmState(fields, plantations, machines, farm, currentTick, yearTick)
 
         val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick)
         val activePlansIds = activePlans.map { it.id }
@@ -98,10 +98,11 @@ class FarmHandler(
         plantations: List<Plantable>,
         machines: MutableList<Machine>,
         farm: Farm,
-        yearTick: Int
+        currentTick: Int,
+        yearTick: Int,
     ) {
         // Order mirrors your previous code
-        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick)
+        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick, currentTick)
         resetAllPlantables((plantations + fields).toMutableList())
         resetAllMachines(machines, farm)
     }
@@ -284,8 +285,9 @@ class FarmHandler(
     private fun resetHarvestEstimateOfPlantations(
         plantations: MutableList<Plantable>,
         yearTick: Int,
+        currentTick: Int
     ) {
-        if (yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
+        if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
                 if (plantation.state == PlantableState.DEAD) continue
                 val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
@@ -558,7 +560,7 @@ class FarmHandler(
         yearTick: Int
     ): MutableList<Plantable> {
         val filteredOnes = mutableListOf<Plantable>()
-        for (plantable in plantables.filter { !it.operatedOnCurrentTick }) {
+        for (plantable in plantables) {
             if (actionType in plantable.getRequiredActions(currentTick, yearTick)) {
                 filteredOnes.add(plantable)
             }
