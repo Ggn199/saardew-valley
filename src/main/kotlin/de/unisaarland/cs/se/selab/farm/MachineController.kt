@@ -41,38 +41,36 @@ class MachineController {
         yearTick: Int,
         sowingPlan: SowingPlan?
     ) {
-        val plantables = plantableIds
-            .mapNotNull { tileMap.getTileById(it) as? Plantable }
+        val plantables = plantableIds.mapNotNull { tileMap.getTileById(it) as? Plantable }
             .toMutableList()
-        if (plantables.isEmpty()) return
+        if (tileMap.canReach(machine.locatedTileId, plantables.first().id, machine.isCarryingHarvest)) {
+            val plantablesVisited = mutableListOf<Int>()
+            val plantableId = plantables.first().id
+            moveMachineTo(machine, tileMap.getTileById(plantableId))
+            plantablesVisited.add(plantables.first().id)
+            doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
+            plantables.removeAt(0)
+            while (canContinue(machine) && plantables.isNotEmpty()) {
+                val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
 
-        val visited = mutableListOf<Int>()
+                val target = nextTile as Plantable
 
-        val first = plantables.first()
-        if (!tileMap.canReach(machine.locatedTileId, first.id, machine.isCarryingHarvest)) return
+                if (actiontype == ActionType.HARVESTING && target.plant?.plantType !in machine.plants) {
+                    break
+                }
+                moveMachineTo(machine, nextTile)
+                plantablesVisited.add(nextTile.id)
+                // doAction(machine, actiontype, plantType, plantables.first(), currentTick, yearTick, sowingPlan)
+                //  plantables.removeAt(0)
 
-        moveMachineTo(machine, first)
-        visited.add(first.id)
-        doAction(machine, actiontype, plantType, first, currentTick, yearTick, sowingPlan)
-        plantables.removeAt(0)
-
-        while (canContinue(machine) && plantables.isNotEmpty()) {
-            val nextTile = tileMap.getNextTileInRange(machine.locatedTileId, plantables) ?: break
-            val target = nextTile as Plantable
-
-            if (actiontype == ActionType.HARVESTING &&
-                target.plant?.plantType != plantType
-            ) {
-                break
+                doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
+                val idx = plantables.indexOfFirst { it.id == target.id }
+                if (idx >= 0) plantables.removeAt(idx)
             }
-
-            moveMachineTo(machine, target)
-            visited.add(target.id)
-            doAction(machine, actiontype, plantType, target, currentTick, yearTick, sowingPlan)
-            plantables.removeIf { it.id == target.id }
+            returnToFarmstead(machine, farmsteadIds, plantablesVisited, tileMap, plantType)
+        } else {
+            return
         }
-
-        returnToFarmstead(machine, farmsteadIds, visited, tileMap, plantType)
     }
 
     /**
