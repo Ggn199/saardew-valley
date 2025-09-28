@@ -65,7 +65,6 @@ class Plantable(
      */
     fun getRequiredActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
-        if (operatedOnCurrentTick) return mutableListOf()
         if (state == PlantableState.DEAD) return mutableListOf()
         if (state == PlantableState.FALLOW) return mutableListOf()
 
@@ -175,7 +174,7 @@ class Plantable(
         yearTick: Int
     ) {
         if (state != PlantableState.GROWING) return
-
+        if (plant?.harvestEstimate == 0) return
         val pl = (plant ?: error("null assertion message 4")) as PlantationPlant
         val pt = pl.plantType
         if (yearTick in pt.mowingTicks && pl.needToBeMowedAfter == 0) {

@@ -31,6 +31,13 @@ class Simulation(
     private val harvestCalculator: HarvestCalculator =
         HarvestCalculator(tilemap)
 
+    /** Updates the initial harvest estimates for all farms.
+     * This should be called before the simulation starts to set up initial values.
+     */
+    fun updateInitialHarvestEstimates() {
+        harvestCalculator.updateInitialHarvestEstimates(yearTick, farmHandler.farms)
+    }
+
     /** Runs the simulation until the maximum number of ticks is reached.
      * Logs the start and end of the simulation, as well as statistics at the end.
      */
@@ -62,6 +69,7 @@ class Simulation(
 
         // 1.5 Cloud Phase
         cloudHandler.moveClouds()
+
         // 2. Farm Phase
         farmHandler.startFarmPhase(currentTick, yearTick)
 

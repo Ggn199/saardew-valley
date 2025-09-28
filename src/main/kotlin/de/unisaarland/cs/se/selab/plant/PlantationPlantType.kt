@@ -43,6 +43,31 @@ enum class PlantationPlantType(
             get() = Constants.APPLE_HARVEST_PENALTIES
     },
 
+    GRAPE(
+        // harvestingWindow = Constants.GRAPE_HARVESTING_WINDOW,
+        cuttingWindow = Constants.GRAPE_CUTTING_WINDOW,
+        mowingTicks = Constants.GRAPE_MOWING_TICKS,
+        pollinationTicks = Constants.GRAPE_POLLINATION,
+        // minMoisture = Constants.GRAPE_MIN_MOISTURE,
+        // maxSunlight = Constants.GRAPE_MAX_SUNLIGHT,
+        // initialHarvestEstimate = Constants.GRAPE_INITIAL_ESTIMATE,
+        // harvestPenalties = Constants.GRAPE_HARVEST_PENALTIES,
+        // animalAttackPenalty = Constants.GRAPE_ANIMAL_PENALTY
+    ) {
+        override val harvestingWindow: List<Int>
+            get() = Constants.GRAPE_HARVESTING_WINDOW
+        override val minMoisture: Int
+            get() = Constants.GRAPE_MIN_MOISTURE
+        override val maxSunlight: Int
+            get() = Constants.GRAPE_MAX_SUNLIGHT
+        override val initialHarvestEstimate: Int
+            get() = Constants.GRAPE_INITIAL_ESTIMATE
+        override val animalAttackPenalty: Double
+            get() = Constants.GRAPE_ANIMAL_PENALTY
+        override val harvestPenalties: List<Double>
+            get() = Constants.GRAPE_HARVEST_PENALTIES
+    },
+
     ALMOND(
         // harvestingWindow = Constants.ALMOND_HARVESTING_WINDOW,
         cuttingWindow = Constants.ALMOND_CUTTING_WINDOW,
@@ -91,30 +116,5 @@ enum class PlantationPlantType(
             get() = Constants.CHERRY_ANIMAL_PENALTY
         override val harvestPenalties: List<Double>
             get() = Constants.CHERRY_HARVEST_PENALTIES
-    },
-
-    GRAPE(
-        // harvestingWindow = Constants.GRAPE_HARVESTING_WINDOW,
-        cuttingWindow = Constants.GRAPE_CUTTING_WINDOW,
-        mowingTicks = Constants.GRAPE_MOWING_TICKS,
-        pollinationTicks = Constants.GRAPE_POLLINATION,
-        // minMoisture = Constants.GRAPE_MIN_MOISTURE,
-        // maxSunlight = Constants.GRAPE_MAX_SUNLIGHT,
-        // initialHarvestEstimate = Constants.GRAPE_INITIAL_ESTIMATE,
-        // harvestPenalties = Constants.GRAPE_HARVEST_PENALTIES,
-        // animalAttackPenalty = Constants.GRAPE_ANIMAL_PENALTY
-    ) {
-        override val harvestingWindow: List<Int>
-            get() = Constants.GRAPE_HARVESTING_WINDOW
-        override val minMoisture: Int
-            get() = Constants.GRAPE_MIN_MOISTURE
-        override val maxSunlight: Int
-            get() = Constants.GRAPE_MAX_SUNLIGHT
-        override val initialHarvestEstimate: Int
-            get() = Constants.GRAPE_INITIAL_ESTIMATE
-        override val animalAttackPenalty: Double
-            get() = Constants.GRAPE_ANIMAL_PENALTY
-        override val harvestPenalties: List<Double>
-            get() = Constants.GRAPE_HARVEST_PENALTIES
     }
 }
