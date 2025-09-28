@@ -10,7 +10,7 @@
     { "id": 21, "coordinates": { "x": 9, "y": 1 }, "category": "ROAD", "airflow": true, "direction": "225" },
     { "id": 22, "coordinates": { "x": 8, "y": 2 }, "category": "ROAD", "airflow": true, "direction": "180" },
     { "id": 23, "coordinates": { "x": 8, "y": 4 }, "category": "ROAD", "airflow": true, "direction": "225" },
-    { "id": 24, "coordinates": { "x": 7, "y": 5 }, "category": "ROAD", "airflow": true, "direction": "315" },
+    { "id": 24, "coordinates": { "x": 7, "y": 5 }, "category": "VILLAGE"},
     { "id": 25, "coordinates": { "x": 6, "y": 4 }, "category": "ROAD", "airflow": true, "direction": "270" },
     { "id": 27, "coordinates": { "x": 4, "y": 2 }, "category": "ROAD", "airflow": true, "direction": "45" },
     { "id": 28, "coordinates": { "x": 5, "y": 1 }, "category": "ROAD", "airflow": true, "direction": "45" },

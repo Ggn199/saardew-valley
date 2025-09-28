@@ -27,6 +27,12 @@ abstract class ExampleSystemTestExtension : SystemTestSELab25() {
     suspend fun skipUntilLogType(logLevel: LogLevel, logType: LogType): String {
         return skipUntilString("[$logLevel] $logType")
     }
+
+    suspend fun assertNextLines(expectedLines: List<String>) {
+        for (expectedLine in expectedLines) {
+            assertNextLine(expectedLine)
+        }
+    }
 }
 
 /**
