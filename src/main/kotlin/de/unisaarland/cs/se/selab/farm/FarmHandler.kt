@@ -68,7 +68,7 @@ class FarmHandler(
 
         val plantables = (fields.sortedBy { it.id } + plantations.sortedBy { it.id }).toMutableList()
         drainMachines(
-            machines,
+            machines.sortedBy { it.id }.toMutableList(),
             plantables,
             farm.farmsteads,
             currentTick,
@@ -76,7 +76,7 @@ class FarmHandler(
             listOf(ActionType.IRRIGATING, ActionType.WEEDING)
         )
         drainMachines(
-            machines,
+            machines.sortedBy { it.id }.toMutableList(),
             plantables,
             farm.farmsteads,
             currentTick,
@@ -200,7 +200,9 @@ class FarmHandler(
 
         if (requiringPlantables.isEmpty()) return
 
-        val requiringPlantablesIds = requiringPlantables.map { it.id }
+        val requiringPlantablesOrdered = orderFieldsFirstThenId(requiringPlantables)
+
+        val requiringPlantablesIds = requiringPlantablesOrdered.map { it.id }
         val eligible = eligiblePlantableIdsWithType(machine, requiringPlantablesIds)
 
         for (plantType in eligible.map { it.second }) {
@@ -217,6 +219,24 @@ class FarmHandler(
             )
         }
     }
+
+    private fun orderFieldsFirstThenId(input: Collection<Plantable>): List<Plantable> =
+        input
+            .asSequence()
+            .distinctBy { it.id } // guard
+            .sortedWith(
+                compareBy(
+                    {
+                        when (it.type) {
+                            TileType.FIELD -> 0
+                            TileType.PLANTATION -> 1
+                            else -> 2
+                        }
+                    },
+                    { it.id }
+                )
+            )
+            .toList()
 
     private fun requiringPlantablesFor(
         machine: Machine,

@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudUnionBasic
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvesteEstimatePenalized
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneCloudMovement
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneCloudMovementOther
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
@@ -50,6 +51,7 @@ object SystemTestRegistration {
         testSuite.registerTest(CloudUnionBasic())
         testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(ReducingMoistureTest())
+        testSuite.registerTest(HarvesteEstimatePenalized())
     }
 
     /**
