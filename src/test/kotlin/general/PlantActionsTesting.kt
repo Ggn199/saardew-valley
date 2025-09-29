@@ -9,6 +9,7 @@ import de.unisaarland.cs.se.selab.farm.MachineController
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
+import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
@@ -199,4 +200,290 @@ class PlantActionsTesting {
         assertEquals(c.state, PlantableState.FALLOW)
         assertEquals(b.state, PlantableState.GROWING)
     }
+
+ /*   @Test
+    fun cuttingAppliesToAllSupportedPlantations() {
+        val apple = PlantationPlant(PlantationPlantType.APPLE)
+        val grape = PlantationPlant(PlantationPlantType.GRAPE)
+        val ap = Plantable(
+            1, Coordinate(0, 0), TileType.PLANTATION, 1,
+            null, PlantableState.GROWING, listOf(PlantationPlantType.APPLE), 8000, apple
+        )
+        val gp = Plantable(
+            2, Coordinate(6, 0), TileType.PLANTATION, 1,
+            null, PlantableState.GROWING, listOf(PlantationPlantType.GRAPE), 8000, grape
+        )
+        val ap2 = Plantable(
+            3, Coordinate(2, 0), TileType.PLANTATION, 1,
+            null, PlantableState.GROWING, listOf(PlantationPlantType.APPLE), 8000, apple
+        )
+        val village = Tile(4, Coordinate(4, 0), type = TileType.VILLAGE, shed = false, ownerId = null, direction = null)
+        val map = TileMap(
+            mutableMapOf(ap.id to ap, gp.id to gp, ap2.id to ap2, village.id to village),
+            mutableMapOf(
+                ap.coordinates to ap,
+                gp.coordinates to gp,
+                ap2.coordinates to ap2,
+                village.coordinates to village
+            )
+        )
+        val cutter = Machine(
+            id = 5,
+            name = "Cutter",
+            actions = listOf(ActionType.CUTTING),
+            duration = 1,
+            plants = listOf(PlantationPlantType.APPLE, PlantationPlantType.GRAPE),
+            homeFarmsteadTileId = ap.id
+        ).also { it.locatedTileId = ap.id }
+        FarmHandler(
+            map,
+            mutableListOf(
+                Farm(
+                    1,
+                    "F",
+                    listOf(ap.id),
+                    emptyList(),
+                    listOf(ap.id, gp.id, ap2.id),
+                    mutableListOf(cutter),
+                    emptyList()
+                )
+            )
+        ).startFarmPhase(0, PlantationPlantType.APPLE.cuttingWindow.first())
+        assertTrue(((ap.plant ?: error("null assertion message")) as PlantationPlant.alreadyCut)
+        assertTrue((gp.plant as PlantationPlant).alreadyCut)
+        assertTrue((ap2.plant as PlantationPlant).alreadyCut)
+    }
+*/
+    @Test
+    fun irrigationPrefersFieldsThenPlantationsInSecondPass() {
+        val wheat = FieldPlant(FieldPlantType.WHEAT, 0, 0)
+        val field = Plantable(
+            id = 1,
+            coordinates = Coordinate(0, 0),
+            type = TileType.FIELD,
+            ownerId = 1,
+            direction = null,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 8000,
+            plant = wheat
+        ).apply { moisture = 0 }
+
+        val grape = PlantationPlant(PlantationPlantType.GRAPE)
+        val plantation = Plantable(
+            id = 2,
+            coordinates = Coordinate(2, 0),
+            type = TileType.PLANTATION,
+            ownerId = 1,
+            direction = null,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(PlantationPlantType.GRAPE),
+            moistureCapacity = 8000,
+            plant = grape
+        ).apply { moisture = 0 }
+
+        val shed = Tile(
+            id = 10,
+            coordinates = Coordinate(4, 0),
+            type = TileType.FARMSTEAD,
+            ownerId = 1,
+            shed = true
+        )
+        val map = TileMap(
+            mutableMapOf(field.id to field, plantation.id to plantation, shed.id to shed),
+            mutableMapOf(field.coordinates to field, plantation.coordinates to plantation, shed.coordinates to shed)
+        )
+        val irrigator = Machine(
+            id = 3,
+            name = "Irrigator",
+            actions = listOf(ActionType.IRRIGATING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT, PlantationPlantType.GRAPE),
+            homeFarmsteadTileId = shed.id
+        ).also { it.locatedTileId = shed.id }
+
+        val farm = Farm(
+            id = 1,
+            name = "Farm",
+            farmsteads = listOf(shed.id),
+            fields = listOf(field.id),
+            plantations = listOf(plantation.id),
+            machines = mutableListOf(irrigator),
+            sowingPlans = emptyList()
+        )
+
+        val fh = FarmHandler(map, mutableListOf(farm))
+        fh.startFarmPhase(currentTick = 1, yearTick = 1)
+
+        assertEquals(field.moisture, field.moistureCapacity)
+        assertEquals(plantation.moisture, plantation.moistureCapacity)
+    }
+
+ /*   @Test
+    fun multipleMachinesIrrigateFieldsFirstThenPlantations() {
+        val wheat1 = FieldPlant(FieldPlantType.WHEAT, 0, 19)
+        val wheat2 = FieldPlant(FieldPlantType.WHEAT, 0, 19)
+        val field1 = Plantable(
+            1, Coordinate(0, 0), TileType.FIELD, 1, null,
+            PlantableState.GROWING, listOf(FieldPlantType.WHEAT), 8000, wheat1
+        ).apply { moisture = 0 }
+        val field2 = Plantable(
+            2, Coordinate(6, 0), TileType.FIELD, 1, null,
+            PlantableState.GROWING, listOf(FieldPlantType.WHEAT), 8000, wheat2
+        ).apply { moisture = 0 }
+
+        val grape = PlantationPlant(PlantationPlantType.GRAPE)
+        val apple = PlantationPlant(PlantationPlantType.APPLE)
+        val pl1 = Plantable(
+            3, Coordinate(4, 0), TileType.PLANTATION, 1, null,
+            PlantableState.GROWING, listOf(PlantationPlantType.GRAPE), 8000, grape
+        ).apply { moisture = 0 }
+        val pl2 = Plantable(
+            4, Coordinate(2, 0), TileType.PLANTATION, 1, null,
+            PlantableState.GROWING, listOf(PlantationPlantType.APPLE), 8000, apple
+        ).apply { moisture = 0 }
+
+        val shed = Tile(10, Coordinate(8, 0), TileType.FARMSTEAD, 1, null, true)
+        val map = TileMap(
+            mutableMapOf(
+                field1.id to field1,
+                field2.id to field2,
+                pl1.id to pl1,
+                pl2.id to pl2,
+                shed.id to shed
+            ),
+            mutableMapOf(
+                field1.coordinates to field1,
+                field2.coordinates to field2,
+                pl1.coordinates to pl1,
+                pl2.coordinates to pl2,
+                shed.coordinates to shed
+            )
+        )
+
+        val fieldOnly = Machine(
+            1,
+            "FieldIrrigator",
+            listOf(ActionType.IRRIGATING),
+            3,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = shed.id
+        ).also { it.locatedTileId = shed.id }
+
+        val both = Machine(
+            4,
+            "BothIrrigator",
+            listOf(ActionType.IRRIGATING),
+            4,
+            plants = listOf(FieldPlantType.WHEAT, PlantationPlantType.GRAPE, PlantationPlantType.APPLE),
+            homeFarmsteadTileId = shed.id
+        ).also { it.locatedTileId = shed.id }
+
+        val farm = Farm(
+            1,
+            "ComplexFarm",
+            listOf(shed.id),
+            fields = listOf(field1.id, field2.id),
+            plantations = listOf(pl1.id, pl2.id),
+            machines = mutableListOf(fieldOnly, both),
+            sowingPlans = emptyList()
+        )
+
+        val fh = FarmHandler(map, mutableListOf(farm))
+        fh.startFarmPhase(currentTick = 2, yearTick = 2)
+
+        // After first and second passes, all should be irrigated
+        assertEquals(field1.moisture, field1.moistureCapacity)
+        assertEquals(field2.moisture, field2.moistureCapacity)
+        assertEquals(pl1.moisture, pl1.moistureCapacity)
+        assertEquals(pl2.moisture, pl2.moistureCapacity)
+
+        // Ensure no double-operation
+        assertTrue(field1.operatedOnCurrentTick)
+        assertTrue(field2.operatedOnCurrentTick)
+        assertTrue(pl1.operatedOnCurrentTick)
+        assertTrue(pl2.operatedOnCurrentTick)
+    }
+
+    @Test
+    fun fieldGetsWeededWhenDue() {
+        val sowTick = 19
+        val wheat = FieldPlant(FieldPlantType.WHEAT, null, 19)
+        val field = Plantable(
+            id = 1,
+            coordinates = Coordinate(0, 0),
+            type = TileType.FIELD,
+            ownerId = 1,
+            direction = null,
+            state = PlantableState.GROWING,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 8000,
+            plant = wheat
+        )
+        val wheat1 = FieldPlant(FieldPlantType.WHEAT, 19, 19)
+        val wheat2 = FieldPlant(FieldPlantType.WHEAT, 19, 19)
+        val field1 = Plantable(
+            2, Coordinate(2, 0), TileType.FIELD, 1, null,
+            PlantableState.GROWING, listOf(FieldPlantType.WHEAT), 8000, wheat1
+        ).apply { moisture = 0 }
+        val field2 = Plantable(
+            3, Coordinate(4, 0), TileType.FIELD, 1, null,
+            PlantableState.GROWING, listOf(FieldPlantType.WHEAT), 8000, wheat2
+        ).apply { moisture = 0 }
+
+        val shed = Tile(
+            id = 10,
+            coordinates = Coordinate(2, 2),
+            type = TileType.FARMSTEAD,
+            ownerId = 1,
+            shed = true
+        )
+
+        val map = TileMap(
+            mutableMapOf(field.id to field, shed.id to shed, field1.id to field1, field2.id to field2),
+            mutableMapOf(
+                field.coordinates to field,
+                shed.coordinates to shed,
+                field1.coordinates to field1,
+                field2.coordinates to field2
+            )
+        )
+
+        val weeder = Machine(
+            id = 5,
+            name = "Weeder",
+            actions = listOf(ActionType.WEEDING),
+            duration = 6,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = shed.id
+        ).also { it.locatedTileId = shed.id }
+
+        val weeder2 = Machine(
+            id = 6,
+            name = "Weeder2",
+            actions = listOf(ActionType.WEEDING),
+            duration = 5,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = shed.id
+        ).also { it.locatedTileId = shed.id }
+
+        val farm = Farm(
+            id = 1,
+            name = "WeedFarm",
+            farmsteads = listOf(shed.id),
+            fields = listOf(field.id, 2, 3),
+            plantations = emptyList(),
+            machines = mutableListOf(weeder, weeder2),
+            sowingPlans = emptyList()
+        )
+
+        val fh = FarmHandler(map, mutableListOf(farm))
+        val currentTick = 8
+        val yearTick = 22 // November second half
+        fh.startFarmPhase(currentTick, yearTick)
+
+        val plant = field.plant as? FieldPlant
+        assertTrue(field.operatedOnCurrentTick)
+        assertEquals(currentTick, plant?.lastWeededAt)
+    }*/
 }

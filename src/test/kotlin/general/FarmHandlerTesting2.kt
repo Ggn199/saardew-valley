@@ -177,4 +177,83 @@ class FarmHandlerTesting2 {
         assertNotNull(wheatField.plant, "Plant should still be present")
         assertEquals(50, wheatField.plant?.harvestEstimate, "Harvest estimate should remain unchanged")
     }
+
+ /*   @Test
+    fun testTwoMachinesHarvestThreeFields() {
+        // Arrange: three wheat fields, all ready to harvest
+        val f1 = createFieldPlantable(
+            1,
+            Coordinate(0, 0),
+            PlantableState.GROWING,
+            FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 10 }
+        )
+        val f2 = createFieldPlantable(
+            2,
+            Coordinate(2, 0),
+            PlantableState.GROWING,
+            FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 20 }
+        )
+        val f3 = createFieldPlantable(
+            3,
+            Coordinate(4, 0),
+            PlantableState.GROWING,
+            FieldPlant(FieldPlantType.WHEAT, 0, 19).apply { harvestEstimate = 30 }
+        )
+        val shed = Tile(
+            id = 10,
+            coordinates = Coordinate(6, 0),
+            type = TileType.FARMSTEAD,
+            ownerId = 1,
+            shed = true
+        )
+
+        val map = TileMap(
+            idToTile = mutableMapOf(f1.id to f1, f2.id to f2, f3.id to f3, shed.id to shed),
+            coordinateToTile = mutableMapOf(
+                f1.coordinates to f1,
+                f2.coordinates to f2,
+                f3.coordinates to f3,
+                shed.coordinates to shed
+            )
+        )
+
+        // Two harvesters, duration = 7 (so they can cover max 2 fields in one tick)
+        val m1 = Machine(
+            id = 1,
+            name = "H1",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 7,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = shed.id,
+            locatedTileId = shed.id
+        )
+        val m2 = Machine(
+            id = 2,
+            name = "H2",
+            actions = listOf(ActionType.HARVESTING),
+            duration = 7,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = shed.id,
+            locatedTileId = shed.id
+        )
+
+        val farm = Farm(
+            id = 1,
+            name = "Farm",
+            farmsteads = listOf(shed.id),
+            fields = listOf(f1.id, f2.id, f3.id),
+            plantations = emptyList(),
+            machines = mutableListOf(m1, m2),
+            sowingPlans = emptyList()
+        )
+
+        // Act
+        FarmHandler(map, mutableListOf(farm))
+            .startFarmPhase(currentTick = 5, yearTick = FieldPlantType.WHEAT.harvestingWindow.first())
+
+        // Assert: exactly 3 fields harvested, no duplicates
+        assertEquals(PlantableState.FALLOW, f1.state)
+        assertEquals(PlantableState.FALLOW, f2.state)
+        assertEquals(PlantableState.FALLOW, f3.state)
+    }*/
 }

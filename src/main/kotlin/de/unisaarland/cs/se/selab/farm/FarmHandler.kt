@@ -6,6 +6,7 @@ import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
+import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
@@ -74,16 +75,21 @@ class FarmHandler(
 
         val plantables = (fields.sortedBy { it.id } + plantations.sortedBy { it.id }).toMutableList()
         drainMachines(
-            machines.sortedBy { it.id }.toMutableList(),
+            machines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList(),
             plantables,
             farm.farmsteads,
             currentTick,
             yearTick,
             listOf(ActionType.IRRIGATING, ActionType.WEEDING)
         )
+        // only passing plantations in second call
+        val plantationCandidates = plantables
+            .filter { it.type == TileType.PLANTATION && !it.operatedOnCurrentTick }
+            .toMutableList()
+
         drainMachines(
-            machines.sortedBy { it.id }.toMutableList(),
-            plantables,
+            machines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList(),
+            plantationCandidates,
             farm.farmsteads,
             currentTick,
             yearTick,
@@ -181,7 +187,23 @@ class FarmHandler(
         yearTick: Int,
         listOfActions: List<ActionType>
     ) {
-        for (machine in machines) {
+        val sortedMachines = machines.sortedWith(
+            compareBy<Machine>(
+                {
+                    if (it.actions.contains(ActionType.IRRIGATING) &&
+                        it.plants.any { p -> p is FieldPlantType }
+                    ) {
+                        0
+                    } else {
+                        1
+                    }
+                },
+                { it.duration },
+                { it.id }
+            )
+        )
+
+        for (machine in sortedMachines) {
             for (actionType in listOfActions) {
                 handleMachineAction(machine, actionType, plantables, farmsteads, currentTick, yearTick)
             }
@@ -210,23 +232,23 @@ class FarmHandler(
         if (requiringPlantables.isEmpty()) return
 
         val requiringPlantablesOrdered = orderFieldsFirstThenId(requiringPlantables)
+        val requiringIds = requiringPlantablesOrdered.map { it.id }.toMutableList()
 
-        val requiringPlantablesIds = requiringPlantablesOrdered.map { it.id }
-        val eligible = eligiblePlantableIdsWithType(machine, requiringPlantablesIds)
+        // pick one representative plantType (first non-null one)
+        val plantType = requiringPlantablesOrdered.firstNotNullOfOrNull { it.plant?.plantType }
+            ?: return
 
-        for (plantType in eligible.map { it.second }) {
-            machineController.runMachine(
-                machine,
-                tilemap,
-                requiringPlantablesIds.toMutableList(),
-                actionType,
-                plantType,
-                farmsteads,
-                currentTick,
-                yearTick,
-                null
-            )
-        }
+        // single call per machine per action
+        machineController.runDrainMachine(
+            machine,
+            tilemap,
+            requiringIds,
+            actionType,
+            plantType, // this will never be used for anything in the runDrainMachine.
+            farmsteads,
+            currentTick,
+            yearTick
+        )
     }
 
     private fun orderFieldsFirstThenId(input: Collection<Plantable>): List<Plantable> =
@@ -268,7 +290,7 @@ class FarmHandler(
             .toList()
     }
 
-    private fun eligiblePlantableIdsWithType(
+ /*   private fun eligiblePlantableIdsWithType(
         machine: Machine,
         ids: List<Int>
     ): List<Pair<Int, PlantType>> {
@@ -284,7 +306,7 @@ class FarmHandler(
             id to type
         }
     }
-
+*/
     /**
      * Resets the harvest estimate of plantations at the start of a new year or game.
      *
@@ -431,7 +453,8 @@ class FarmHandler(
                 getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
 
             while (suitablePlantables.isNotEmpty() && suitableMachines.isNotEmpty()) {
-                val machine = suitableMachines.first()
+                // sorting machines according to duration then by id
+                val machine = suitableMachines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList().first()
                 val unreachablePlantable = suitablePlantables.first()
                 machineController.runMachine(
                     machine,
@@ -507,7 +530,7 @@ class FarmHandler(
 
         for (plantableId in requiringIds) {
             val plantable = tilemap.getTileById(plantableId) as? Plantable
-            if (plantable?.type == TileType.VILLAGE) continue
+            // if (plantable?.type == TileType.VILLAGE) continue
             val plant = plantable?.plant
             val machine = plant?.let {
                 getSuitableMachinesOrdered(action, machines, it.plantType).firstOrNull()
@@ -708,8 +731,7 @@ class FarmHandler(
     private fun sortMachinesByDurationAndAscendingId(machines: MutableList<Machine>): MutableList<Machine> {
         return machines
             .distinctBy { it.id }
-            .sortedBy { it.id }
-            .sortedBy { it.duration }
+            .sortedWith(compareBy<Machine> { it.duration }.thenBy { it.id })
             .toMutableList()
     }
 }

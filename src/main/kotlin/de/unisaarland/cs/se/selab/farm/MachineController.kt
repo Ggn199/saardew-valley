@@ -100,6 +100,82 @@ class MachineController {
     }
 
     /**
+     * Runs the machine to drain (irrigate, weed, mow) the given plantables.
+     *
+     * @param machine The machine to be run.
+     * @param tileMap The tile map of the farm.
+     * @param plantableIds The list of plantables to act upon.
+     * @param actionType The type of action to perform (e.g., irrigating, weeding, mowing).
+     * @param plantType The type of plant involved in the action.
+     * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
+     * @param currentTick The current tick in the simulation.
+     * @param yearTick The current tick within the year.
+     */
+
+    fun runDrainMachine(
+        machine: Machine,
+        tileMap: TileMap,
+        plantableIds: MutableList<Int>,
+        actionType: ActionType,
+        plantType: PlantType,
+        farmsteadIds: List<Int>,
+        currentTick: Int,
+        yearTick: Int
+    ) {
+        val plantables = plantableIds
+            .mapNotNull { tileMap.getTileById(it) as? Plantable }
+            .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
+            // .sortedBy { it.id }
+            .toMutableList()
+
+        if (plantables.isEmpty()) return
+        val visited = mutableListOf<Int>()
+
+        // Start with first reachable tile
+        val first = plantables.removeFirst()
+        if (actionType == ActionType.IRRIGATING && first.type != TileType.FIELD) {
+            return // stop immediately, don’t run
+        }
+
+        moveMachineTo(machine, first)
+        visited.add(first.id)
+        val tileType = first.plant?.plantType ?: plantType
+        doAction(machine, actionType, tileType, first, currentTick, yearTick, null)
+
+        // Continuation
+        while (canContinue(machine) && plantables.isNotEmpty()) {
+            val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
+            val candidates = plantables
+                .filter { it.id in inRadius }
+                .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
+
+            if (candidates.isEmpty()) break
+
+            val nextTile = if (actionType == ActionType.IRRIGATING) {
+                // Field preference, but allow plantations after first hop
+                val fields = candidates.filter { it.type == TileType.FIELD }
+                if (fields.isNotEmpty()) {
+                    fields.minByOrNull { it.id }
+                } else {
+                    candidates.minByOrNull { it.id } // plantation allowed
+                }
+            } else {
+                // For WEEDING / MOWING → standard behavior
+                candidates.minByOrNull { it.id }
+            } ?: break
+
+            moveMachineTo(machine, nextTile)
+            visited.add(nextTile.id)
+            val nextType = nextTile.plant?.plantType ?: plantType
+            doAction(machine, actionType, nextType, nextTile, currentTick, yearTick, null)
+
+            plantables.removeIf { it.id == nextTile.id }
+        }
+
+        returnToFarmstead(machine, farmsteadIds, visited, tileMap, plantType)
+    }
+
+    /**
      * Moves the machine to the specified tile.
      *
      * @param machine The machine to be moved.
