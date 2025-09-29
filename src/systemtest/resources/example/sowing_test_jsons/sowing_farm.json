@@ -5,7 +5,7 @@
       "name": "FarmHandlerFarm",
       "farmsteads": [1],
       "fields": [2],
-      "plantations": [],
+      "plantations": [3],
       "machines": [
         {
           "id": 10,
