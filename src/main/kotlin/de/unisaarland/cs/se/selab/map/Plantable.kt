@@ -65,23 +65,31 @@ class Plantable(
      */
     fun getMissedActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
-        if (state == PlantableState.DEAD) return mutableListOf()
-        if (state == PlantableState.FALLOW) return mutableListOf()
+        if (
+            state == PlantableState.FALLOW ||
+            state == PlantableState.EMPTY ||
+            state == PlantableState.DEAD
+        ) { return mutableListOf() }
+        if (plant == null) return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
 
-        addIrrigatingIfNeeded(actionsNeeded)
-
         when (type) {
             TileType.FIELD -> {
-                addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
                 addFieldHarvestIfDue(actionsNeeded, yearTick)
-                addFieldSowingIfDue(actionsNeeded, yearTick)
+                addIrrigatingIfNeeded(actionsNeeded)
+                addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
             }
             TileType.PLANTATION -> {
-                addPlantationMowingIfDue(actionsNeeded, yearTick)
+                val harvestEstimate = plant?.harvestEstimate ?: 0
+                if (harvestEstimate == 0) return mutableListOf()
+                val maxHarvest = plant?.plantType?.harvestingWindow?.max()
+                if (yearTick == maxHarvest) {
+                    addPlantationHarvestIfDue(actionsNeeded, yearTick)
+                }
                 addPlantationCuttingIfDue(actionsNeeded, yearTick)
-                addPlantationHarvestIfDue(actionsNeeded, yearTick)
+                addIrrigatingIfNeeded(actionsNeeded)
+                addPlantationMowingIfDue(actionsNeeded, yearTick)
             }
             else -> { /* already filtered */ }
         }
@@ -226,8 +234,7 @@ class Plantable(
         if (state != PlantableState.GROWING) return
         if (plant?.harvestEstimate == 0) return
         val plantationPlantType = plantationPlant.plantType
-        if (yearTick in plantationPlantType.cuttingWindow &&
-            plantationPlant.alreadyCut != true
+        if (yearTick in plantationPlantType.cuttingWindow && !plantationPlant.alreadyCut
         ) {
             actionsNeeded.add(ActionType.CUTTING)
         }
