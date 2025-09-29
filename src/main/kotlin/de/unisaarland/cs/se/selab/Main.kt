@@ -43,6 +43,7 @@ fun main(args: Array<String>) {
     val startYearTick = m[START_YEAR_TICK]?.toIntOrNull() ?: 1
 
     val simulation = Simulation(simData, maxTicks, startYearTick /*, ch */)
+    simulation.setInitialHarvestEstimates()
     simulation.run()
 }
 

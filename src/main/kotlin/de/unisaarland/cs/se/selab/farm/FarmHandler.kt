@@ -41,7 +41,6 @@ class FarmHandler(
      * Starts farming operations for a given farm.
      *
      * @param farm The farm to operate on.
-     * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      */
     // ---------- Orchestrator -----------------------------------------------------
@@ -50,7 +49,7 @@ class FarmHandler(
         val (fields, plantations) = gatherPlantables(farm)
         val machines = farm.machines.sortedBy { it.id }.toMutableList()
 
-        resetFarmState(fields, plantations, machines, farm, currentTick, yearTick)
+        resetFarmState(fields, plantations, machines, farm, yearTick)
 
         val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick)
         val activePlansIds = activePlans.map { it.id }
@@ -105,11 +104,10 @@ class FarmHandler(
         plantations: List<Plantable>,
         machines: MutableList<Machine>,
         farm: Farm,
-        currentTick: Int,
         yearTick: Int,
     ) {
         // Order mirrors your previous code
-        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick, currentTick)
+        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick)
         resetAllPlantables((plantations + fields).toMutableList())
         resetAllMachines(machines, farm)
     }
@@ -294,9 +292,8 @@ class FarmHandler(
     private fun resetHarvestEstimateOfPlantations(
         plantations: MutableList<Plantable>,
         yearTick: Int,
-        currentTick: Int
     ) {
-        if (currentTick == 0 || yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
+        if (yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
             for (plantation in plantations) {
                 if (plantation.state == PlantableState.DEAD) continue
                 val plant = (plantation.plant ?: error("null assertion message")) as PlantationPlant
