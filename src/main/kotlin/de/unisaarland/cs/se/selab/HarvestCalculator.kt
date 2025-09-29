@@ -44,7 +44,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
     /** Updates the harvest estimates for all plantables in the tilemap.
      *
      * @param yearTick The current tick within the year (0-359).
-     * @param currentTick The current tick in the game.
      */
     private fun checkAndApplyLateHarvestPenalties(
         plantable: Plantable,
