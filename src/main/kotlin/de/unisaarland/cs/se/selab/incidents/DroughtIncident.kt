@@ -25,8 +25,10 @@ class DroughtIncident(
                 is FieldPlantType -> {
                     plantable.moisture = 0
                     plantable.plant = null // kill the plant
-                    plantable.state = PlantableState.FALLOW
-                    plantable.fallowForTicks = Constants.FALLOW_DURATION
+                    if (plantable.state == PlantableState.FALLOW) {
+                        plantable.state = PlantableState.FALLOW
+                        plantable.fallowForTicks = Constants.FALLOW_DURATION
+                    }
                     affectedIds.add(plantable.id)
                 }
                 is PlantationPlantType -> {

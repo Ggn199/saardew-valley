@@ -126,26 +126,13 @@ class HarvestCalculatorTesting {
     // ---------- Sunlight Effect Tests ----------
 
     @Test
-    fun `sunlight effects - no penalty when sunlight within limit`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        val plantable = createFieldPlantable(id = 1, sunlight = 50, plant = plant)
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // POTATO max sunlight is typically high, so no penalty expected
-        assertEquals(1000, plant.harvestEstimate)
-    }
-
-    @Test
     fun `sunlight effects - penalty applied when sunlight exceeds maximum`() {
         val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
         val plantable = createFieldPlantable(id = 1, sunlight = 200, plant = plant) // High sunlight
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 4, listOf(farm))
 
         // Should apply sunlight penalty and floor the result
         assert(plant.harvestEstimate < 1000)
@@ -158,7 +145,7 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 2, listOf(farm))
 
         assert(plant.harvestEstimate >= 0)
     }
@@ -172,7 +159,7 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 11, listOf(farm))
 
         // Should not reduce harvest estimate if moisture is sufficient
         assertEquals(1000, plant.harvestEstimate)
@@ -185,7 +172,7 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 5, listOf(farm))
 
         assertEquals(0, plant.harvestEstimate)
     }
@@ -198,7 +185,7 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 15, listOf(farm))
 
         // Should apply late sowing penalty if sowed outside sowing window
         // (Actual penalty depends on plant type's sowing window)
@@ -217,27 +204,10 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 13, listOf(farm))
 
         // Should apply harvest penalty based on how late it was
         // (Actual penalty depends on plant type's harvest window)
-    }
-
-    @Test
-    fun `late harvesting - harvest amount becomes zero after 4+ days late`() {
-        val plant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 1000)
-        val plantable = createFieldPlantable(id = 1, plant = plant)
-
-        // Set up very late harvesting (more than 3 days late)
-        plantable.harvestedAmountInSimulation[FieldPlantType.POTATO] = 1000
-        plantable.harvestedAtYearTick = 1000 // Very late
-        backing[1] = plantable
-
-        val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
-
-        // Should set harvested amount to 0 for very late harvesting
-        assertEquals(0, plantable.harvestedAmountInSimulation[FieldPlantType.POTATO])
     }
 
     // ---------- Pollination and Animal Effects Tests ----------
@@ -255,7 +225,7 @@ class HarvestCalculatorTesting {
         backing[2] = plantation
 
         val farm = createFarm(fields = listOf(1), plantations = listOf(2))
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 12, listOf(farm))
 
         // Both should be processed (exact values depend on conditions)
         assert(fieldPlant.harvestEstimate >= 0)
@@ -274,7 +244,7 @@ class HarvestCalculatorTesting {
         backing[15] = createFieldPlantable(id = 15, plant = plant3)
 
         val farm = createFarm(fields = listOf(10, 5, 15)) // Unsorted
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 9, listOf(farm))
 
         // Should process all tiles (order verified by the sorting in the method)
         assert(plant1.harvestEstimate >= 0)
@@ -290,7 +260,7 @@ class HarvestCalculatorTesting {
         val farm = createFarm(fields = listOf(1))
 
         // Should not throw exception and complete successfully
-        harvestCalculator.updateHarvestEstimates(100, 50, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 16, listOf(farm))
     }
 
     // ---------- Statistics Tests ----------

@@ -2,6 +2,7 @@ package de.unisaarland.cs.se.selab
 
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.map.Plantable
+import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
@@ -13,6 +14,7 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import kotlin.collections.forEach
 import kotlin.math.floor
 import kotlin.math.pow
+import kotlin.sequences.forEach
 
 /**
  * This class is responsible for calculating the harvest estimates for plants in fields and plantations.
@@ -26,6 +28,60 @@ import kotlin.math.pow
  * for each farm and plant type.
  */
 class HarvestCalculator(private var tilemap: TileMap) {
+
+    /** Initializes the simulation by setting initial harvest estimates for plantations. */
+    fun setInitialHarvestEstimatesPlantations(yearTick: Int, farms: List<Farm>) {
+        farms.asSequence()
+            .flatMap { it.plantations.asSequence() }
+            .sorted()
+            .forEach { tileId ->
+                val tile = tilemap.getTileById(tileId) ?: return@forEach
+                val plantable = tile as? Plantable ?: return@forEach
+                checkAndApplyLateHarvestPenalties(plantable, yearTick, true)
+            }
+    }
+
+    /** Updates the harvest estimates for all plantables in the tilemap.
+     *
+     * @param yearTick The current tick within the year (0-359).
+     */
+    private fun checkAndApplyLateHarvestPenalties(
+        plantable: Plantable,
+        yearTick: Int,
+        startOfSim: Boolean = false
+    ) {
+        val plant = plantable.plant ?: return
+        val plantType = plant.plantType
+        val resetTick = if (plantType is FieldPlantType) {
+            plantType.sowingWindow.minOrNull() ?: return
+        } else {
+            Constants.NOVEMBER_FIRST_HALF
+        }
+        val maxHarvestTick = plantType.harvestingWindow.maxOrNull() ?: return
+        if (isYearTickInHarvestWindow(yearTick, resetTick, maxHarvestTick)) return
+        val penalties = plantType.harvestPenalties
+        val lateHarvestWindowSize = penalties.size
+        val lateHarvestWindow = List(lateHarvestWindowSize) { (maxHarvestTick + it + 1) % Constants.MAX_YEAR_TICKS }
+        if (yearTick in lateHarvestWindow) {
+            val delay = lateHarvestWindow.indexOf(yearTick)
+            if (startOfSim) {
+                repeat(delay + 1) { i ->
+                    plant.harvestEstimate = floor(plant.harvestEstimate * penalties[i]).toInt().coerceAtLeast(0)
+                }
+            } else {
+                plant.harvestEstimate = floor(plant.harvestEstimate * penalties[delay]).toInt().coerceAtLeast(0)
+            }
+        } else {
+            plant.harvestEstimate = 0
+        }
+    }
+    private fun isYearTickInHarvestWindow(yearTick: Int, resetTick: Int, maxHarvestTick: Int): Boolean {
+        return if (resetTick + 1 <= maxHarvestTick) {
+            yearTick in resetTick + 1..maxHarvestTick
+        } else {
+            yearTick in resetTick + 1 until Constants.MAX_YEAR_TICKS + 1 || yearTick in 0..maxHarvestTick
+        }
+    }
 
     /** Updates the harvest estimates for all plants in the given farms based on various factors.
      *
@@ -71,7 +127,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantable)
 
         // Late/missed harvesting
-        checkAndApplyLateHarvestingEffects(plantable)
+        checkAndApplyLateHarvestPenalties(plantable, yearTick + 1)
 
         // Other shared effects
         checkAndApplyPollinationEffects(plantable)
@@ -79,6 +135,16 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
         val after = plant.harvestEstimate
         printHarvestEstimatesChanged(plantable, before, after)
+
+        if (
+            plant.harvestEstimate == 0 &&
+            plantable.type == TileType.FIELD &&
+            plantable.state != PlantableState.GROWING
+        ) {
+            plantable.plant = null
+            plantable.state = PlantableState.FALLOW
+            plantable.fallowForTicks = Constants.FALLOW_DURATION
+        }
     }
 
     private fun processPlantationPlantable(
@@ -96,7 +162,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         // Action penalties: CUTTING -> MOWING -> HARVESTING
         checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantable)
         checkAndApplyMissedMowingEffects(currentTick, yearTick, plantable)
-        checkAndApplyLateHarvestingEffects(plantable)
+        checkAndApplyLateHarvestPenalties(plantable, yearTick + 1)
 
         // Other shared effects
         checkAndApplyPollinationEffects(plantable)
@@ -187,38 +253,38 @@ class HarvestCalculator(private var tilemap: TileMap) {
         }
     }
 
-    /** Checks if harvesting was late and applies the corresponding penalty to the harvested amount.
-     *
-     * @param plantable The plantable tile (field or plantation) to check.
-     */
-
-    private fun checkAndApplyLateHarvestingEffects(plantable: Plantable) {
-        val map = plantable.harvestedAmountInSimulation
-        if (map.isEmpty()) return
-
-        val harvestedAt = plantable.harvestedAtYearTick ?: return
-
-        fun lateDeficit(plantType: PlantType, harvestedAtTick: Int): Int? {
-            val maxTick = plantType.harvestingWindow.maxOrNull() ?: return null
-            return if (harvestedAtTick > maxTick) harvestedAtTick - maxTick else null
-        }
-
-        fun applyPenalty(amount: Int, plantType: PlantType, deficit: Int): Int {
-            // penalties[0] applies at deficit==1, penalties[1] at deficit==2, etc.
-            val penalties = plantType.harvestPenalties
-            return when {
-                deficit <= 0 -> amount
-                deficit <= penalties.size -> floor(amount * penalties[deficit - 1]).toInt().coerceAtLeast(0)
-                else -> 0 // beyond defined late-window → total loss (fits WHEAT/OAT rules)
-            }
-        }
-
-        // iterate over snapshot to avoid concurrent modification pitfalls
-        for ((ptype, amount) in map.toMap()) {
-            val deficit = lateDeficit(ptype, harvestedAt) ?: continue
-            map[ptype] = applyPenalty(amount, ptype, deficit)
-        }
-    }
+//    /** Checks if harvesting was late and applies the corresponding penalty to the harvested amount.
+//     *
+//     * @param plantable The plantable tile (field or plantation) to check.
+//     */
+//
+//    private fun checkAndApplyLateHarvestingEffects(plantable: Plantable) {
+//        val map = plantable.harvestedAmountInSimulation
+//        if (map.isEmpty()) return
+//
+//        val harvestedAt = plantable.harvestedAtYearTick ?: return
+//
+//        fun lateDeficit(plantType: PlantType, harvestedAtTick: Int): Int? {
+//            val maxTick = plantType.harvestingWindow.maxOrNull() ?: return null
+//            return if (harvestedAtTick > maxTick) harvestedAtTick - maxTick else null
+//        }
+//
+//        fun applyPenalty(amount: Int, plantType: PlantType, deficit: Int): Int {
+//            // penalties[0] applies at deficit==1, penalties[1] at deficit==2, etc.
+//            val penalties = plantType.harvestPenalties
+//            return when {
+//                deficit <= 0 -> amount
+//                deficit <= penalties.size -> floor(amount * penalties[deficit - 1]).toInt().coerceAtLeast(0)
+//                else -> 0 // beyond defined late-window → total loss (fits WHEAT/OAT rules)
+//            }
+//        }
+//
+//        // iterate over snapshot to avoid concurrent modification pitfalls
+//        for ((ptype, amount) in map.toMap()) {
+//            val deficit = lateDeficit(ptype, harvestedAt) ?: continue
+//            map[ptype] = applyPenalty(amount, ptype, deficit)
+//        }
+//    }
 
     /** Checks and applies sunlight effects on the harvest estimate.
      *

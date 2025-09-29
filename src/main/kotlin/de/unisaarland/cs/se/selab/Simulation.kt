@@ -31,6 +31,11 @@ class Simulation(
     private val harvestCalculator: HarvestCalculator =
         HarvestCalculator(tilemap)
 
+    /** Initializes the simulation by setting initial harvest estimates for all plantations in all farms. */
+    fun setInitialHarvestEstimates() {
+        harvestCalculator.setInitialHarvestEstimatesPlantations(yearTick, farmHandler.farms)
+    }
+
     /** Runs the simulation until the maximum number of ticks is reached.
      * Logs the start and end of the simulation, as well as statistics at the end.
      */

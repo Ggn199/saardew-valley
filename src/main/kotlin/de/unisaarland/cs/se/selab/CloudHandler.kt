@@ -13,7 +13,6 @@ class CloudHandler(
     private val tilemap: TileMap,
     private val clouds: MutableList<Cloud>
 ) {
-
     /** Constants used in cloud operations */
     companion object {
         private const val MINIMUM_WATER_FOR_RAIN = 5000
@@ -61,6 +60,11 @@ class CloudHandler(
         }
         if (cloud.duration == 1 && clouds.contains(cloud)) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
+            destroyCloud(cloud)
+        }
+        val tile = tilemap.idToTile[cloud.location]
+        if (tile?.type == TileType.VILLAGE) {
+            Logger.logCloudGotStuck(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
     }
@@ -212,7 +216,8 @@ class CloudHandler(
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
         // update maxCloudId for all clouds
         MAX_CLOUD_ID += 1
-        val newCloud = Cloud(MAX_CLOUD_ID, newLocation, newAmount, newDuration, newTileTraversalsLeft)
+        val maxId = MAX_CLOUD_ID
+        val newCloud = Cloud(maxId, newLocation, newAmount, newDuration, newTileTraversalsLeft)
         // add newCloud to clouds
         Logger.logCloudUnion(
             Pair(cloud1.id, cloud2.id),
@@ -281,5 +286,13 @@ class CloudHandler(
      */
     fun removeCloud(cloud: Cloud) {
         clouds.remove(cloud)
+    }
+
+    /**
+     * Checks if there are no clouds in the cloud handler.
+     * @return True if there are no clouds, false otherwise.
+     */
+    fun isEmpty(): Boolean {
+        return clouds.isEmpty()
     }
 }
