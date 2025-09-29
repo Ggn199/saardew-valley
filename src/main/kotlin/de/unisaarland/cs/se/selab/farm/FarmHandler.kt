@@ -69,7 +69,7 @@ class FarmHandler(
             }
         }
 
-        runSowingPhase(fields, spThatIsDoableInYearTick, machines, farm.farmsteads, currentTick, yearTick)
+        runSowingPhase(fields, spThatIsDoableInYearTick, machines, farm.farmsteads, currentTick, yearTick, farm)
         runHarvestAndCuttingPhase(fields, plantations, machines, farm.farmsteads, currentTick, yearTick)
 
         val plantables = (fields.sortedBy { it.id } + plantations.sortedBy { it.id }).toMutableList()
@@ -119,7 +119,8 @@ class FarmHandler(
         machines: MutableList<Machine>,
         farmsteads: List<Int>,
         currentTick: Int,
-        yearTick: Int
+        yearTick: Int,
+        farm: Farm
     ) {
         if (plans.isEmpty() || machines.isEmpty()) return
 
@@ -132,7 +133,8 @@ class FarmHandler(
             sowingMachines,
             farmsteads.toMutableList(),
             currentTick,
-            yearTick
+            yearTick,
+            farm
         )
     }
 
@@ -407,26 +409,26 @@ class FarmHandler(
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      */
+
     private fun startSowing(
         plantables: MutableList<Plantable>,
         activeSowingPlans: MutableList<SowingPlan>,
         machines: MutableList<Machine>,
         farmsteadIds: MutableList<Int>,
         currentTick: Int,
-        yearTick: Int
+        yearTick: Int,
+        farm: Farm // <-- new
     ) {
+        val plansFulfilled = mutableSetOf<SowingPlan>()
+
         for (sowingPlan in activeSowingPlans) {
-            // Do not skip this plan just because sowingPlan.completed is true.
-            // We want to keep sowing until no plantables or machines remain.
             val fieldsOfThisPlan = plantables.filter { it.id in sowingPlan.fields }.toMutableList()
 
-// Initialise to immutable lists
             var suitablePlantables: List<Plantable> =
                 getSuitablePlantablesOrdered(fieldsOfThisPlan, sowingPlan.fieldPlantType, currentTick, yearTick)
             var suitableMachines: List<Machine> =
                 getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
 
-            // Keep assigning machines one after another until we have no work or no machines
             while (suitablePlantables.isNotEmpty() && suitableMachines.isNotEmpty()) {
                 val machine = suitableMachines.first()
                 machineController.runMachine(
@@ -440,11 +442,16 @@ class FarmHandler(
                     yearTick,
                     sowingPlan
                 )
-                // After a machine has run, update the lists to reflect any changes.
+
+                // If we reached here, at least one SOWING happened for this plan
+                // (your doSowing() marks plan.completed = true too) → count as fulfilled.
+                plansFulfilled.add(sowingPlan)
+
+                // Re-evaluate what’s left for the same plan (same as your code, but with the correct currentTick)
                 suitablePlantables = getSuitablePlantablesOrdered(
                     fieldsOfThisPlan,
                     sowingPlan.fieldPlantType,
-                    sowingPlan.tick,
+                    currentTick,
                     yearTick
                 )
                 suitableMachines = getSuitableMachinesOrdered(
@@ -452,6 +459,16 @@ class FarmHandler(
                     machines,
                     sowingPlan.fieldPlantType
                 )
+            }
+        }
+
+        if (plansFulfilled.isNotEmpty()) {
+            // Replace the Farm object in FarmHandler.farms with a copy that has the filtered plans.
+            val idx = farms.indexOfFirst { it.id == farm.id }
+            if (idx >= 0) {
+                val filteredPlans = farm.sowingPlans.filter { it !in plansFulfilled }
+                // Requires Farm to be a data class with copy(sowingPlans = ...).
+                farms[idx] = farm.copy(sowingPlans = filteredPlans)
             }
         }
     }
