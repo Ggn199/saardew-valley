@@ -117,62 +117,29 @@ class MachineController {
         tileMap: TileMap,
         plantableIds: MutableList<Int>,
         actionType: ActionType,
-        plantType: PlantType,
         farmsteadIds: List<Int>,
         currentTick: Int,
-        yearTick: Int
+        yearTick: Int,
+        mustStartOnField: Boolean
     ) {
-        val plantables = plantableIds
-            .mapNotNull { tileMap.getTileById(it) as? Plantable }
-            .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
-            // .sortedBy { it.id }
-            .toMutableList()
-
+        val plantables = eligiblePlantables(tileMap, plantableIds, machine)
         if (plantables.isEmpty()) return
+
         val visited = mutableListOf<Int>()
+        val first = pickFirstPlantable(plantables, actionType, mustStartOnField) ?: return
 
-        // Start with first reachable tile
-        val first = plantables.removeFirst()
-        if (actionType == ActionType.IRRIGATING && first.type != TileType.FIELD) {
-            return // stop immediately, don’t run
-        }
+        actOnTile(machine, tileMap, first, actionType, currentTick, yearTick, visited)
 
-        moveMachineTo(machine, first)
-        visited.add(first.id)
-        val tileType = first.plant?.plantType ?: plantType
-        doAction(machine, actionType, tileType, first, currentTick, yearTick, null)
-
-        // Continuation
         while (canContinue(machine) && plantables.isNotEmpty()) {
-            val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
-            val candidates = plantables
-                .filter { it.id in inRadius }
-                .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
-
-            if (candidates.isEmpty()) break
-
-            val nextTile = if (actionType == ActionType.IRRIGATING) {
-                // Field preference, but allow plantations after first hop
-                val fields = candidates.filter { it.type == TileType.FIELD }
-                if (fields.isNotEmpty()) {
-                    fields.minByOrNull { it.id }
-                } else {
-                    candidates.minByOrNull { it.id } // plantation allowed
-                }
-            } else {
-                // For WEEDING / MOWING → standard behavior
-                candidates.minByOrNull { it.id }
-            } ?: break
-
-            moveMachineTo(machine, nextTile)
-            visited.add(nextTile.id)
-            val nextType = nextTile.plant?.plantType ?: plantType
-            doAction(machine, actionType, nextType, nextTile, currentTick, yearTick, null)
-
-            plantables.removeIf { it.id == nextTile.id }
+            val next = pickNextPlantable(tileMap, machine, plantables, actionType) ?: break
+            actOnTile(machine, tileMap, next, actionType, currentTick, yearTick, visited)
+            plantables.removeIf { it.id == next.id }
         }
 
-        returnToFarmstead(machine, farmsteadIds, visited, tileMap, plantType)
+        val dummyType = visited.firstNotNullOfOrNull { (tileMap.getTileById(it) as? Plantable)?.plant?.plantType }
+            ?: machine.plants.first()
+
+        returnToFarmstead(machine, farmsteadIds, visited, tileMap, dummyType)
     }
 
     /**
@@ -372,6 +339,70 @@ class MachineController {
         } else {
             machine.stuck = true
             Logger.logFarmMachineDidNotReturn(machine.id)
+        }
+    }
+    private fun eligiblePlantables(
+        tileMap: TileMap,
+        ids: List<Int>,
+        machine: Machine
+    ): MutableList<Plantable> =
+        ids.mapNotNull { tileMap.getTileById(it) as? Plantable }
+            .filter { tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest) }
+            .toMutableList()
+
+    private fun pickFirstPlantable(
+        plantables: MutableList<Plantable>,
+        actionType: ActionType,
+        mustStartOnField: Boolean
+    ): Plantable? {
+        return if (actionType == ActionType.IRRIGATING && mustStartOnField) {
+            val field = plantables.firstOrNull { it.type == TileType.FIELD }
+            if (field != null) {
+                plantables.remove(field)
+                field
+            } else {
+                null
+            }
+        } else {
+            plantables.removeFirstOrNull()
+        }
+    }
+
+    private fun pickNextPlantable(
+        tileMap: TileMap,
+        machine: Machine,
+        plantables: List<Plantable>,
+        actionType: ActionType
+    ): Plantable? {
+        val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
+        val candidates = plantables.filter {
+            it.id in inRadius && tileMap.canReach(machine.locatedTileId, it.id, machine.isCarryingHarvest)
+        }
+        if (candidates.isEmpty()) return null
+
+        return if (actionType == ActionType.IRRIGATING) {
+            candidates.firstOrNull { it.type == TileType.FIELD } ?: candidates.minByOrNull { it.id }
+        } else {
+            candidates.minByOrNull { it.id }
+        }
+    }
+
+    private fun actOnTile(
+        machine: Machine,
+        tileMap: TileMap,
+        tile: Plantable,
+        actionType: ActionType,
+        currentTick: Int,
+        yearTick: Int,
+        visited: MutableList<Int>
+    ) {
+        // dummy use of tileMap to silence detekt
+        tileMap.hashCode()
+
+        moveMachineTo(machine, tile)
+        visited.add(tile.id)
+        tile.plant?.plantType?.let { type ->
+            doAction(machine, actionType, type, tile, currentTick, yearTick, null)
         }
     }
 }

@@ -79,7 +79,8 @@ class FarmHandler(
             farm.farmsteads,
             currentTick,
             yearTick,
-            listOf(ActionType.IRRIGATING, ActionType.WEEDING)
+            listOf(ActionType.IRRIGATING, ActionType.WEEDING),
+            true
         )
         // only passing plantations in second call
         val plantationCandidates = plantables
@@ -92,7 +93,8 @@ class FarmHandler(
             farm.farmsteads,
             currentTick,
             yearTick,
-            listOf(ActionType.IRRIGATING, ActionType.MOWING)
+            listOf(ActionType.IRRIGATING, ActionType.MOWING),
+            false
         )
     }
 
@@ -183,7 +185,8 @@ class FarmHandler(
         farmsteads: List<Int>,
         currentTick: Int,
         yearTick: Int,
-        listOfActions: List<ActionType>
+        listOfActions: List<ActionType>,
+        mustStartonField: Boolean = false
     ) {
         val sortedMachines = machines.sortedWith(
             compareBy<Machine>(
@@ -203,7 +206,15 @@ class FarmHandler(
 
         for (machine in sortedMachines) {
             for (actionType in listOfActions) {
-                handleMachineAction(machine, actionType, plantables, farmsteads, currentTick, yearTick)
+                handleMachineAction(
+                    machine,
+                    actionType,
+                    plantables,
+                    farmsteads,
+                    currentTick,
+                    yearTick,
+                    mustStartonField
+                )
             }
         }
     }
@@ -214,7 +225,8 @@ class FarmHandler(
         plantables: List<Plantable>,
         farmsteads: List<Int>,
         currentTick: Int,
-        yearTick: Int
+        yearTick: Int,
+        mustStartonField: Boolean = false
     ) {
         if (actionType !in machine.actions) return
         if (!machine.isAvailable()) return
@@ -242,10 +254,10 @@ class FarmHandler(
             tilemap,
             requiringIds,
             actionType,
-            plantType, // this will never be used for anything in the runDrainMachine.
             farmsteads,
             currentTick,
-            yearTick
+            yearTick,
+            mustStartonField
         )
     }
 
