@@ -513,11 +513,19 @@ class FarmHandler(
                 getSuitableMachinesOrdered(action, machines, it.plantType).firstOrNull()
             }
             if (helper(plantable) && machine != null) {
-                val compatibleIds = plantables
-                    .filter { it.plant?.plantType == plant.plantType }
-                    .map { it.id }
-                    .toMutableList()
-
+                val compatibleIds = if (action == ActionType.CUTTING) {
+                    // For cutting: include all plantations whose plant type is in the machine
+                    plantables
+                        .filter { it.plant?.plantType in machine.plants }
+                        .map { it.id }
+                        .toMutableList()
+                } else {
+                    // For other actions, filter by plant type
+                    plantables
+                        .filter { it.plant?.plantType == plant.plantType }
+                        .map { it.id }
+                        .toMutableList()
+                }
                 machineController.runMachine(
                     machine, tilemap, compatibleIds, action,
                     plant.plantType, farmsteadIds, currentTick, yearTick, null
