@@ -420,18 +420,11 @@ class FarmHandler(
             // We want to keep sowing until no plantables or machines remain.
             val fieldsOfThisPlan = plantables.filter { it.id in sowingPlan.fields }.toMutableList()
 
-            // Recompute suitable plantables and machines before each assignment
-            var suitablePlantables = getSuitablePlantablesOrdered(
-                fieldsOfThisPlan,
-                sowingPlan.fieldPlantType,
-                sowingPlan.tick,
-                yearTick
-            )
-            var suitableMachines = getSuitableMachinesOrdered(
-                ActionType.SOWING,
-                machines,
-                sowingPlan.fieldPlantType
-            )
+// Initialise to immutable lists
+            var suitablePlantables: List<Plantable> =
+                getSuitablePlantablesOrdered(fieldsOfThisPlan, sowingPlan.fieldPlantType, sowingPlan.tick, yearTick)
+            var suitableMachines: List<Machine> =
+                getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
 
             // Keep assigning machines one after another until we have no work or no machines
             while (suitablePlantables.isNotEmpty() && suitableMachines.isNotEmpty()) {
