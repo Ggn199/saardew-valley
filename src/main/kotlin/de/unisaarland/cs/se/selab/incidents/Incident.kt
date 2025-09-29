@@ -7,5 +7,5 @@ interface Incident {
     val tick: Int
 
     /** Execute the incident on the given TileMap */
-    fun execute(map: TileMap)
+    fun execute(map: TileMap, yearTick: Int = 0)
 }

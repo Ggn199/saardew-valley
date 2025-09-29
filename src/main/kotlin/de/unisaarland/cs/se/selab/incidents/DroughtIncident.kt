@@ -1,4 +1,5 @@
 package de.unisaarland.cs.se.selab.incidents
+import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -13,7 +14,7 @@ class DroughtIncident(
     val tileIdsInRadius: List<Int>,
 ) : Incident {
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
+    override fun execute(map: TileMap, yearTick: Int) {
         val affectedIds = mutableListOf<Int>()
 
         tileIdsInRadius.forEach { id ->
@@ -25,10 +26,12 @@ class DroughtIncident(
                     plantable.moisture = 0
                     plantable.plant = null // kill the plant
                     plantable.state = PlantableState.FALLOW
+                    plantable.fallowForTicks = Constants.FALLOW_DURATION
                     affectedIds.add(plantable.id)
                 }
                 is PlantationPlantType -> {
                     plantable.moisture = 0
+                    plantable.plant = null // added this since it will not grow again
                     plantable.state = PlantableState.DEAD
                     affectedIds.add(plantable.id)
                 }

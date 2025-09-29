@@ -11,7 +11,7 @@ class CityExpansionIncident(
     val location: Int
 ) : Incident {
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
+    override fun execute(map: TileMap, yearTick: Int) {
         val oldTile = map.getTileById(location) ?: return
 
         // Replace with a plain VILLAGE tile. All non-required props are ignored.

@@ -20,6 +20,7 @@ class CloudHandler(
         private const val SUNLIGHT_REDUCTION_ON_MOVE = 3
         private const val SUNLIGHT_REDUCTION_AT_END = 50
         private const val MAX_TILE_TRAVERSALS = 10
+        var MAX_CLOUD_ID = -1
     }
 
     /**
@@ -187,7 +188,18 @@ class CloudHandler(
         return null
     }
 
-    private fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
+    /**
+     * Merges two clouds into a new cloud with combined properties.
+     * The new cloud's ID is incremented from the maximum existing cloud ID.
+     * The new cloud's amount is the sum of both clouds' amounts.
+     * The new cloud's duration is the minimum of both clouds' durations, unless one is -1 (infinite).
+     * The new cloud's location is the location of the second cloud.
+     * The new cloud's tile traversals left is the maximum of both clouds' tile traversals left.
+     * Both original clouds are destroyed after merging.
+     * @param cloud1 The first cloud to merge.
+     * @param cloud2 The second cloud to merge.
+     */
+    fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
         val newDuration: Int = if (cloud1.duration == -1) {
             cloud2.duration
@@ -199,8 +211,8 @@ class CloudHandler(
         val newLocation = cloud2.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
         // update maxCloudId for all clouds
-        Cloud.maxCloudId += 1
-        val newCloud = Cloud(Cloud.maxCloudId, newLocation, newAmount, newDuration, newTileTraversalsLeft)
+        MAX_CLOUD_ID += 1
+        val newCloud = Cloud(MAX_CLOUD_ID, newLocation, newAmount, newDuration, newTileTraversalsLeft)
         // add newCloud to clouds
         Logger.logCloudUnion(
             Pair(cloud1.id, cloud2.id),
@@ -269,24 +281,5 @@ class CloudHandler(
      */
     fun removeCloud(cloud: Cloud) {
         clouds.remove(cloud)
-    }
-
-    /**
-     * Synchronizes the maximum cloud ID with the current clouds in the handler.
-     * This ensures that new clouds receive unique IDs.
-     */
-    fun syncMaxCloudId() {
-        val currentMax = clouds.maxOfOrNull { it.id } ?: 0
-        if (currentMax > Cloud.maxCloudId) {
-            Cloud.maxCloudId = currentMax
-        }
-    }
-
-    /**
-     * Returns the number of clouds currently managed by the handler.
-     * @return The count of clouds.
-     */
-    fun cloudNumber(): Int {
-        return clouds.size
     }
 }

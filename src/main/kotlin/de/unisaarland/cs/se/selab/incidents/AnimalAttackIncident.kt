@@ -14,7 +14,7 @@ class AnimalAttackIncident(
     val tileIdsInRadius: List<Int>
 ) : Incident {
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
+    override fun execute(map: TileMap, yearTick: Int) {
         val affected = mutableListOf<Int>()
         for (tileId in tileIdsInRadius) {
             val tile = map.getTileById(tileId) ?: continue

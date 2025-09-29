@@ -11,11 +11,11 @@ class BrokenMachineIncident(
     val duration: Int
 ) : Incident {
     /** Execute the incident on the given TileMap */
-    override fun execute(map: TileMap) {
+    override fun execute(map: TileMap, yearTick: Int) {
         if (duration == -1) {
             machine.brokenTicksLeft = -1 // Permanently broken
         } else {
-            machine.brokenTicksLeft = duration
+            machine.brokenTicksLeft = duration + 1
         }
 
         val affectedTiles = listOf(machine.locatedTileId)
