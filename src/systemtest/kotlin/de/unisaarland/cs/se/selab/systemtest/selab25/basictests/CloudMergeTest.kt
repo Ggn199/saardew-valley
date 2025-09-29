@@ -27,11 +27,11 @@ class CloudMergeTest : ExampleSystemTestExtension() {
             "[IMPORTANT] Cloud Union: Clouds 4 and 1 united to cloud 5 with 2000 L water and duration 1 on tile 11."
         )
 
-        val movecloud0 = "[INFO] Cloud Movement: Cloud 0 with 1000 L water moved from tile 24 to tile 25."
+        val movecloud0 = "[INFO] Cloud Movement: Cloud 6 with 1000 L water moved from tile 24 to tile 25."
         skipUntilString(movecloud0)
 
         assertNextLine(
-            "[IMPORTANT] Cloud Union: Clouds 2 and 0 united to cloud 3 with 2000 L water and duration 1 on tile 25."
+            "[IMPORTANT] Cloud Union: Clouds 8 and 6 united to cloud 9 with 2000 L water and duration 1 on tile 25."
         )
     }
 }
