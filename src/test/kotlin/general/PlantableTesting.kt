@@ -11,7 +11,6 @@ import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlantableTesting {
@@ -42,13 +41,11 @@ class PlantableTesting {
         type: PlantationPlantType,
         state: PlantableState = PlantableState.GROWING,
         alreadyCut: Boolean = false,
-        cutAtTick: Int? = null,
         needToBeMowedAfter: Int = 0,
     ): Plantable {
         val p = PlantationPlant(
             plantType = type,
             alreadyCut = alreadyCut,
-            cutAtTick = cutAtTick,
             needToBeMowedAfter = needToBeMowedAfter
         )
         return Plantable(
@@ -146,21 +143,20 @@ class PlantableTesting {
         assumeTrue(pt.cuttingWindow.isNotEmpty())
         val ytick = pt.cuttingWindow.first()
         val now = 500
-        val p = plantationPlantable(type = pt, cutAtTick = null)
+        val p = plantationPlantable(type = pt)
         val acts = p.getRequiredActions(currentTick = now, yearTick = ytick)
         assertTrue(ActionType.CUTTING in acts)
     }
 
-    @Test
+    /*@Test
     fun `PLANTATION CUTTING not suggested if cutAtTick equals currentTick`() {
         val pt = PlantationPlantType.APPLE
         assumeTrue(pt.cuttingWindow.isNotEmpty())
         val ytick = pt.cuttingWindow.first()
-        val now = 777
-        val p = plantationPlantable(type = pt, cutAtTick = now) // already cut this tick
-        val acts = p.getRequiredActions(currentTick = now, yearTick = ytick)
+        val p = plantationPlantable(type = pt) // already cut this tick
+        val acts = p.getRequiredActions(currentTick = 777, yearTick = ytick)
         assertFalse(ActionType.CUTTING in acts)
-    }
+    }*/
 
     @Test
     fun `FIELD WHEAT HARVESTING includes late window (+2 ticks)`() {

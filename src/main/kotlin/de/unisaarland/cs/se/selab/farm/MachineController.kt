@@ -107,10 +107,9 @@ class MachineController {
     }
 
     // Plantation-only
-    private fun doCutting(machine: Machine, plantable: Plantable, currentTick: Int) {
+    private fun doCutting(machine: Machine, plantable: Plantable) {
         val plant = plantable.plant as? PlantationPlant ?: return
         plant.alreadyCut = true
-        plant.cutAtTick = currentTick
         markOperated(plantable)
         machine.logAction(ActionType.CUTTING, plantable)
     }
@@ -169,7 +168,10 @@ class MachineController {
             plantable.plant = null
             plantable.state = PlantableState.FALLOW
             plantable.fallowForTicks = Constants.FALLOW_DURATION
+        } else {
+            (plant as PlantationPlant).alreadyCut = false
         }
+
         plantable.harvestedAtYearTick = yearTick
         machine.isCarryingHarvest = true
 
@@ -203,7 +205,7 @@ class MachineController {
         when (action) {
             ActionType.SOWING -> doSowing(machine, plantType, plantable, yearTick, sowingPlan)
             ActionType.HARVESTING -> doHarvesting(machine, plantable, yearTick)
-            ActionType.CUTTING -> doCutting(machine, plantable, currentTick)
+            ActionType.CUTTING -> doCutting(machine, plantable)
             ActionType.IRRIGATING -> doIrrigating(machine, plantable)
             ActionType.WEEDING -> doWeeding(machine, plantable, currentTick)
             ActionType.MOWING -> doMowing(machine, plantable)
