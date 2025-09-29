@@ -1,0 +1,39 @@
+{
+  "tiles": [
+    {
+      "id": 0,
+      "coordinates": { "x": 0, "y": 0 },
+      "category": "FIELD",
+      "farm": 0,
+      "airflow": true,
+      "direction": "90",
+      "capacity": 6000,
+      "possiblePlants": ["WHEAT", "OAT"]
+    },
+    {
+      "id": 1,
+      "coordinates": { "x": 2, "y": 0 },
+      "category": "PLANTATION",
+      "farm": 0,
+      "airflow": true,
+      "direction": "180",
+      "capacity": 5000,
+      "plant": "APPLE"
+    },
+    {
+      "id": 7,
+      "coordinates": { "x": 1, "y": 1 },
+      "category": "FARMSTEAD",
+      "farm": 0,
+      "airflow": true,
+      "direction": "45",
+      "shed": true
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 0, "y": 2 },
+      "category": "ROAD",
+      "airflow": false
+    }
+  ]
+}
