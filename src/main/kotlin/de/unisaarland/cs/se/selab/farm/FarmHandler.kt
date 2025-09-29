@@ -547,13 +547,13 @@ class FarmHandler(
             if (helper(plantable) && machine != null) {
                 val compatibleIds = if (action == ActionType.CUTTING) {
                     // For cutting: include all plantations whose plant type is in the machine
-                    plantables
+                    requiring
                         .filter { it.plant?.plantType in machine.plants }
                         .map { it.id }
                         .toMutableList()
                 } else {
                     // For other actions, filter by plant type
-                    plantables
+                    requiring
                         .filter { it.plant?.plantType == plant.plantType }
                         .map { it.id }
                         .toMutableList()
