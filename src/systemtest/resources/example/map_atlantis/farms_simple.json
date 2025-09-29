@@ -1,16 +1,16 @@
 {
   "farms": [
     {
-      "id": 0,
+      "id": 2,
       "name": "Very Cool Farm",
       "farmsteads": [18],
-      "fields": [0],
+      "fields": [21,36],
       "plantations": [24],
       "machines": [
         {
           "id": 0,
-          "name": "Tractor",
-          "actions": ["SOWING", "IRRIGATING", "HARVESTING"],
+          "name": "FARM2Machine",
+          "actions": ["SOWING", "IRRIGATING", "HARVESTING", "WEEDING"],
           "plants": ["PUMPKIN", "OAT", "WHEAT"],
           "duration": 4,
           "location": 18
@@ -21,13 +21,13 @@
           "id": 0,
           "tick": 0,
           "plant": "OAT",
-          "fields": [0]
+          "fields": [36]
         },
         {
           "id": 2,
           "tick": 0,
           "plant": "WHEAT",
-          "fields": [0]
+          "fields": [21]
         }
       ]
     },
@@ -35,12 +35,12 @@
       "id": 1,
       "name": "NOT COOL",
       "farmsteads": [25],
-      "fields": [21],
-      "plantations": [9],
+      "fields": [0,35],
+      "plantations": [9,37,38],
       "machines": [
         {
           "id": 1,
-          "name": "Tractor",
+          "name": "FARM1Machine",
           "actions": ["SOWING", "HARVESTING", "IRRIGATING"],
           "plants": ["PUMPKIN", "WHEAT"],
           "duration": 4,
@@ -52,7 +52,7 @@
           "id": 1,
           "tick": 0,
           "plant": "PUMPKIN",
-          "fields": [21]
+          "fields": [0,35]
         }
       ]
     }
