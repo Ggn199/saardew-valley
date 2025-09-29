@@ -80,7 +80,7 @@ class Plantable(
             }
             TileType.PLANTATION -> {
                 addPlantationMowingIfDue(actionsNeeded, yearTick)
-                addPlantationCuttingIfDue(actionsNeeded, yearTick, currentTick)
+                addPlantationCuttingIfDue(actionsNeeded, yearTick)
                 addPlantationHarvestIfDue(actionsNeeded, yearTick)
             }
             else -> { /* already filtered */ }
@@ -115,7 +115,7 @@ class Plantable(
             }
             TileType.PLANTATION -> {
                 addPlantationMowingIfDue(actionsNeeded, yearTick)
-                addPlantationCuttingIfDue(actionsNeeded, yearTick, currentTick)
+                addPlantationCuttingIfDue(actionsNeeded, yearTick)
                 addPlantationHarvestIfDue(actionsNeeded, yearTick)
             }
             else -> { /* already filtered */ }
@@ -220,7 +220,6 @@ class Plantable(
     private fun addPlantationCuttingIfDue(
         actionsNeeded: MutableList<ActionType>,
         yearTick: Int,
-        currentTick: Int
     ) {
         val p = plant ?: return // local snapshot, early-exit if null
         val plantationPlant = p as? PlantationPlant ?: return
@@ -228,7 +227,7 @@ class Plantable(
         if (plant?.harvestEstimate == 0) return
         val plantationPlantType = plantationPlant.plantType
         if (yearTick in plantationPlantType.cuttingWindow &&
-            ((plant ?: error("null assertion message 2")) as PlantationPlant).cutAtTick != currentTick
+            plantationPlant.alreadyCut != true
         ) {
             actionsNeeded.add(ActionType.CUTTING)
         }
