@@ -10,7 +10,7 @@ class SowingPlansCantHaveFieldsNotOwnedByFarm : ExampleSystemTestExtension() {
     override val description = "If passed it means that sowing plans can only " +
         "contain fields that are owned by its owner farm."
 
-    override val farms = "example/systemtest_sowing_plan_configs/farm_sowingplan_invalid.json"
+    override val farms = "example/systemtest_sowing_plan_configs/farm_sowingplan_valid.json"
     override val scenario = "example/systemtest_sowing_plan_configs/scenario_empty.json"
     override val map = "example/systemtest_sowing_plan_configs/BigMap22.json"
 
@@ -20,6 +20,6 @@ class SowingPlansCantHaveFieldsNotOwnedByFarm : ExampleSystemTestExtension() {
 
     override suspend fun run() {
         assertNextLine("[INFO] Initialization Info: BigMap22.json successfully parsed and validated.")
-        assertNextLine("[IMPORTANT] Initialization Info: farms_sowingplan.json is invalid.")
+        assertNextLine("[IMPORTANT] Initialization Info: farm_sowingplan_valid.json is invalid.")
     }
 }

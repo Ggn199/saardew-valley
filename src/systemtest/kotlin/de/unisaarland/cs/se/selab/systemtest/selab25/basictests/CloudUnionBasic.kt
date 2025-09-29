@@ -13,7 +13,7 @@ class CloudUnionBasic : ExampleSystemTestExtension() {
     // Paths are relative from the `src/systemtest/resources` directory.
     override val map = "example/cloud_phase_json/map2_cloud.json"
     override val farms = "example/cloud_phase_json/farms2_cloud.json"
-    override val scenario = "example/cloud_phase_json/two_cloud.json"
+    override val scenario = "example/cloud_phase_json/two_clouds.json"
 
     override val logLevel = "DEBUG"
     override val maxTicks = 1
