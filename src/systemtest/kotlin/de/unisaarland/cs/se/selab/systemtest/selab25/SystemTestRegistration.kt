@@ -13,6 +13,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.InitAndTick0Star
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureShouldNotLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamHarvesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.Tick0Cloud1UnionOrderTest
@@ -32,7 +33,6 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ReducingMoistu
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SpamCloudIncident
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ValidateForestVillage
-
 /**
  * Used for test registration
  */
@@ -77,6 +77,7 @@ object SystemTestRegistration {
         testSuite.registerTest(Tick0FarmAndIncidentsTest())
         testSuite.registerTest(Tick1Cloud0UnionTest())
         testSuite.registerTest(Tick1Cloud1ThenCloud4LifecycleTest())
+        testSuite.registerTest(SpamHarvesting())
     }
 
     /**
@@ -93,6 +94,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneCloudMovementRainBefore5K())
         testSuite.registerTest(ValidateForestVillage())
+        testSuite.registerTest(SpamHarvesting())
     }
 
     /**
