@@ -422,7 +422,7 @@ class FarmHandler(
 
 // Initialise to immutable lists
             var suitablePlantables: List<Plantable> =
-                getSuitablePlantablesOrdered(fieldsOfThisPlan, sowingPlan.fieldPlantType, sowingPlan.tick, yearTick)
+                getSuitablePlantablesOrdered(fieldsOfThisPlan, sowingPlan.fieldPlantType, currentTick, yearTick)
             var suitableMachines: List<Machine> =
                 getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
 
