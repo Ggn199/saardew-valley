@@ -54,7 +54,13 @@ class MachineController {
         val plantablesVisited = mutableListOf<Int>()
 
         // Start with the first reachable tile
-        val first = plantables.removeFirst()
+        val first: Plantable = when (actiontype) {
+            ActionType.CUTTING -> { plantables.removeFirstOrNull() }
+            else -> {
+                val match = plantables.firstOrNull { it.plant?.plantType == plantType }
+                match?.also { plantables.remove(it) }
+            }
+        } ?: return
         moveMachineTo(machine, first)
 
         if (actiontype == ActionType.CUTTING) { // Special case for cutting
@@ -70,18 +76,30 @@ class MachineController {
             reachable = tileMap.reachableFrom(machine.locatedTileId, machine.isCarryingHarvest)
 
             val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
+//            val nextTile = plantables
+//                .asSequence()
+//                .filter { it.id in inRadius && it.id in reachable }
+//                .minByOrNull { it.id }
+//                ?: break
+
             val nextTile = plantables
                 .asSequence()
                 .filter { it.id in inRadius && it.id in reachable }
-                .minByOrNull { it.id }
-                ?: break
+                .filter { actiontype == ActionType.CUTTING || it.plant?.plantType == plantType }
+                .minByOrNull { it.id } ?: break
+
+            val nextType = if (actiontype == ActionType.CUTTING) {
+                nextTile.plant?.plantType ?: plantType
+            } else {
+                plantType
+            }
 
             moveMachineTo(machine, nextTile)
             if (actiontype == ActionType.CUTTING) {
                 doAction(
                     machine,
                     actiontype,
-                    nextTile.plant?.plantType ?: plantType,
+                    nextType,
                     nextTile,
                     currentTick,
                     yearTick,
