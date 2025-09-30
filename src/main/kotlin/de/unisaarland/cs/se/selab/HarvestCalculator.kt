@@ -75,13 +75,18 @@ class HarvestCalculator(private var tilemap: TileMap) {
             plant.harvestEstimate = 0
         }
     }
-    private fun isYearTickInHarvestWindow(yearTick: Int, resetTick: Int, maxHarvestTick: Int): Boolean {
-        return if (resetTick + 1 <= maxHarvestTick) {
-            yearTick in resetTick + 1..maxHarvestTick
+    private fun isYearTickInHarvestWindow(
+        yearTick: Int,
+        resetTick: Int,
+        maxHarvestTick: Int
+    ): Boolean {
+        return if (resetTick < maxHarvestTick) {
+            yearTick in (resetTick + 1)..maxHarvestTick
         } else {
-            yearTick in resetTick + 1 until Constants.MAX_YEAR_TICKS + 1 || yearTick in 0..maxHarvestTick
+            yearTick in (resetTick + 1)..Constants.MAX_YEAR_TICKS || yearTick in 0..maxHarvestTick
         }
     }
+
 
     /** Updates the harvest estimates for all plants in the given farms based on various factors.
      *
@@ -117,7 +122,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val before = plant.harvestEstimate
 
         // Late SOWING first
-        checkAndApplyLateSowingEffects(plantable)
+        checkAndApplyLateSowingEffects(plantable, yearTick)
 
         // Common effects
         checkAndApplySunlightEffects(plantable)
@@ -127,7 +132,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantable)
 
         // Late/missed harvesting
-        checkAndApplyLateHarvestPenalties(plantable, yearTick + 1)
+        checkAndApplyLateHarvestPenalties(plantable, (yearTick + 1) % Constants.MAX_YEAR_TICKS)
 
         // Other shared effects
         checkAndApplyPollinationEffects(plantable)
@@ -154,6 +159,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
         yearTick: Int
     ) {
         val before = plant.harvestEstimate
+
+        if (yearTick == Constants.NOVEMBER_FIRST_HALF) {
+            if (plantable.state == PlantableState.DEAD) return
+            plant.harvestEstimate = plant.plantType.initialHarvestEstimate
+        }
 
         // Common effects
         checkAndApplySunlightEffects(plantable)
@@ -341,13 +351,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
      *
      * @param plantable The plantable tile (field) to check.
      */
-    private fun checkAndApplyLateSowingEffects(plantable: Plantable) {
+    private fun checkAndApplyLateSowingEffects(plantable: Plantable, yearTick: Int) {
         if (plantable.type == TileType.FIELD) {
             val plant = plantable.plant ?: return
             val fieldPlantType = plant.plantType as FieldPlantType
             val penalty = fieldPlantType.lateSowingPenalty
             val sowedAt = (plant as FieldPlant).sowedAtTick
-            if (sowedAt !in fieldPlantType.sowingWindow) {
+            if (sowedAt == yearTick && sowedAt !in fieldPlantType.sowingWindow) {
                 val deficit = sowedAt - fieldPlantType.sowingWindow.max()
                 val newEstimate = plant.harvestEstimate * penalty.pow(deficit)
                 plant.harvestEstimate =

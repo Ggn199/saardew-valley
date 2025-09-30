@@ -50,7 +50,7 @@ class FarmHandler(
         val (fields, plantations) = gatherPlantables(farm)
         val machines = farm.machines.sortedBy { it.id }.toMutableList()
 
-        resetFarmState(fields, plantations, machines, farm, yearTick)
+        resetFarmState(fields, plantations, machines, farm)
 
         val activePlans = filterAndOrderActivePlans(farm.sowingPlans.toMutableList(), currentTick)
         val activePlansIds = activePlans.map { it.id }
@@ -112,10 +112,8 @@ class FarmHandler(
         plantations: List<Plantable>,
         machines: MutableList<Machine>,
         farm: Farm,
-        yearTick: Int,
     ) {
         // Order mirrors your previous code
-        resetHarvestEstimateOfPlantations(plantations.toMutableList(), yearTick)
         resetAllPlantables((plantations + fields).toMutableList())
         resetAllMachines(machines, farm)
     }
@@ -317,25 +315,6 @@ class FarmHandler(
         }
     }
 */
-    /**
-     * Resets the harvest estimate of plantations at the start of a new year or game.
-     *
-     * @param plantations The list of plantations to reset.
-     * @param yearTick The current tick within the year (0-23).
-     */
-    private fun resetHarvestEstimateOfPlantations(
-        plantations: MutableList<Plantable>,
-        yearTick: Int,
-    ) {
-        if (yearTick == TICK_TO_RESET_HARVEST_ESTIMATE) {
-            for (plantation in plantations) {
-                val plant = plantation.plant ?: continue
-                if (plantation.state == PlantableState.DEAD) continue
-                plant.harvestEstimate = plant.plantType.initialHarvestEstimate
-            }
-        }
-    }
-
     /**
      * Resets the state of all plantables at the start of a new tick.
      *
