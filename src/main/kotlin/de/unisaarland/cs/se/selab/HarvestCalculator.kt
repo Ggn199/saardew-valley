@@ -386,7 +386,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
-            plant.harvestEstimate = (plant.harvestEstimate * (effect / Constants.HUNDRED)).let { floor(it).toInt() }
+            plant.harvestEstimate = (plant.harvestEstimate * (1 + (effect / Constants.HUNDRED)))
+                .let { floor(it).toInt() }
         }
     }
 
@@ -407,14 +408,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     fun calculateStatistics(farms: List<Farm>) {
 // 1. Calculate per-farm totals
-        for (farm in farms) {
+        for (farm in farms.sortedBy { it.id }) {
             val farmHarvestedTotal = (farm.fields + farm.plantations)
                 .mapNotNull { tilemap.getTileById(it) as? Plantable }
                 .sumOf { it.harvestedAmountInSimulation.values.sum() }
             Logger.logStatisticsForEachFarm(farm.id, farmHarvestedTotal)
         }
 
-// 2. Calculate per-plant-type totals
         val allPlantables = farms.flatMap { it.fields + it.plantations }
             .mapNotNull { tilemap.getTileById(it) as? Plantable }
 

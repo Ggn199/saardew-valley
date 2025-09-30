@@ -180,7 +180,7 @@ class ScenarioParser {
             "BEE_HAPPY" -> createBeeHappyIncident(obj, id, tick, tileTypeMap)
             "DROUGHT" -> createDroughtIncident(id, tick, tileTypeMap)
             "BROKEN_MACHINE" -> createBrokenMachineIncident(obj, id, tick, farms)
-            "CITY_EXPANSION" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location))
+            "CITY_EXPANSION" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location), cloudHandler)
             else -> Result.failure(ParsingException("Unknown incident type: $type"))
         }
     }
@@ -268,7 +268,8 @@ class ScenarioParser {
         obj: JSONObject,
         id: Int,
         tick: Int,
-        tile: Tile?
+        tile: Tile?,
+        cloudHandler: CloudHandler
     ): Result<Incident> {
         if (tile == null) {
             return Result.failure(
@@ -280,7 +281,7 @@ class ScenarioParser {
                 ParsingException("CityExpansion incident id: $id is not expanding into a valid tile type")
             )
         }
-        return Result.success(CityExpansionIncident(id, tick, tile.id))
+        return Result.success(CityExpansionIncident(id, tick, tile.id, cloudHandler))
     }
 
     private fun getLocationJson(obj: JSONObject): Int {
