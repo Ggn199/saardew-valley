@@ -309,4 +309,11 @@ class CloudHandler(
             }
         }
     }
+
+    /**
+     * Set the maximum cloud ID.
+     */
+    fun setMaxCloudId(id: Int) {
+        MAX_CLOUD_ID = id
+    }
 }
