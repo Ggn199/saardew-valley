@@ -24,6 +24,6 @@ class BeeHappyTesting : ExampleSystemTestExtension() {
         assertNextLine("[IMPORTANT] Farm: Farm 2 finished its actions.")
         assertNextLine("[IMPORTANT] Incident: Incident 1 of type BEE_HAPPY happened and affected tiles 24.")
         assertNextLine("[IMPORTANT] Incident: Incident 2 of type BEE_HAPPY happened and affected tiles 9.")
-        assertNextLine("[IMPORTANT] Incident: Incident 3 of type BEE_HAPPY happened and affected tiles 9.")
+        assertNextLine("[IMPORTANT] Incident: Incident 3 of type BEE_HAPPY happened and affected tiles 9,24.")
     }
 }

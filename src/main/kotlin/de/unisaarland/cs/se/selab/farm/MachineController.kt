@@ -48,7 +48,7 @@ class MachineController {
             tileMap.getTileById(it) as? Plantable
         }.filter {
             it.id in reachable
-        }.toMutableList()
+        }.sortedBy { it.id }.toMutableList()
         if (plantables.isEmpty()) return
 
         val plantablesVisited = mutableListOf<Int>()

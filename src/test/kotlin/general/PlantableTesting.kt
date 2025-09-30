@@ -106,10 +106,10 @@ class PlantableTesting {
         val ft = FieldPlantType.POTATO
         assumeTrue(ft.weedingStep != null)
         val step = ft.weedingStep!!
-        val sowedAt = 100
+        val sowedAt = 14
         val now = sowedAt + step
         val f = fieldPlantable(type = ft, sowedAtTick = sowedAt, lastWeededAt = null)
-        val acts = f.getRequiredActions(currentTick = now, yearTick = 7)
+        val acts = f.getRequiredActions(currentTick = now, yearTick = 16)
         assertTrue(ActionType.WEEDING in acts)
     }
 
@@ -118,11 +118,11 @@ class PlantableTesting {
         val ft = FieldPlantType.POTATO
         assumeTrue(ft.weedingStep != null)
         val step = ft.weedingStep!!
-        val sowedAt = 50
-        val lastWeeded = 60
+        val sowedAt = 12
+        val lastWeeded = 14
         val now = lastWeeded + step
         val f = fieldPlantable(type = ft, sowedAtTick = sowedAt, lastWeededAt = lastWeeded)
-        val acts = f.getRequiredActions(currentTick = now, yearTick = 9)
+        val acts = f.getRequiredActions(currentTick = now, yearTick = 16)
         assertTrue(ActionType.WEEDING in acts)
     }
 

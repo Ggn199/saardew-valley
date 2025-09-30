@@ -101,7 +101,7 @@ class ScenarioParser {
                 return Result.failure(ParsingException("Invalid cloud location $location"))
             clouds.add(Cloud(cloudId, location, amount, duration))
         }
-        return Result.success(clouds)
+        return Result.success(clouds.sortedBy { it.id })
     }
 
     private fun parseIncidents(
@@ -131,7 +131,7 @@ class ScenarioParser {
             }
             incidents += incident
         }
-        return Result.success(incidents)
+        return Result.success(incidents.sortedWith(compareBy<Incident> { it.tick }.thenBy { it.id }))
     }
 
     private fun createIncident(
@@ -180,7 +180,7 @@ class ScenarioParser {
             "BEE_HAPPY" -> createBeeHappyIncident(obj, id, tick, tileTypeMap)
             "DROUGHT" -> createDroughtIncident(id, tick, tileTypeMap)
             "BROKEN_MACHINE" -> createBrokenMachineIncident(obj, id, tick, farms)
-            "CITY_EXPANSION" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location))
+            "CITY_EXPANSION" -> createCityExpansionIncident(obj, id, tick, tileMap.getTileById(location), cloudHandler)
             else -> Result.failure(ParsingException("Unknown incident type: $type"))
         }
     }
@@ -206,7 +206,7 @@ class ScenarioParser {
             }
             cloudCreationMap[key] = id
         }
-        return Result.success(CloudCreationIncident(id, tick, cloudHandler, tileIds, amount, duration))
+        return Result.success(CloudCreationIncident(id, tick, cloudHandler, tileIds.sortedBy { it }, amount, duration))
     }
 
     private fun createAnimalAttackIncident(
@@ -218,7 +218,7 @@ class ScenarioParser {
         if (tileIds.isEmpty()) {
             return Result.failure(ValidationException("AnimalAttack incident id: $id has no forest tiles in radius"))
         }
-        return Result.success(AnimalAttackIncident(id, tick, tileIds))
+        return Result.success(AnimalAttackIncident(id, tick, tileIds.sortedBy { it }))
     }
 
     private fun createBeeHappyIncident(
@@ -232,7 +232,7 @@ class ScenarioParser {
         if (tileIds.isEmpty()) {
             return Result.failure(ParsingException("BeeHappy incident id: $id has no meadow tiles in radius"))
         }
-        return Result.success(BeeHappyIncident(id, tick, tileIds, effect))
+        return Result.success(BeeHappyIncident(id, tick, tileIds.sortedBy { it }, effect))
     }
 
     private fun createDroughtIncident(
@@ -246,7 +246,7 @@ class ScenarioParser {
                 ParsingException("Drought incident id: $id has no field or plantation tiles in radius")
             )
         }
-        return Result.success(DroughtIncident(id, tick, tileIds))
+        return Result.success(DroughtIncident(id, tick, tileIds.sortedBy { it }))
     }
 
     private fun createBrokenMachineIncident(
@@ -255,7 +255,7 @@ class ScenarioParser {
         tick: Int,
         farms: List<Farm>
     ): Result<Incident> {
-        val machineId = obj.getInt("machineid")
+        val machineId = obj.getInt("machineId")
         val duration = getDurationJson(obj)
         val machine = farms.flatMap { it.machines }.firstOrNull { it.id == machineId }
             ?: return Result.failure(
@@ -268,7 +268,8 @@ class ScenarioParser {
         obj: JSONObject,
         id: Int,
         tick: Int,
-        tile: Tile?
+        tile: Tile?,
+        cloudHandler: CloudHandler
     ): Result<Incident> {
         if (tile == null) {
             return Result.failure(
@@ -280,7 +281,7 @@ class ScenarioParser {
                 ParsingException("CityExpansion incident id: $id is not expanding into a valid tile type")
             )
         }
-        return Result.success(CityExpansionIncident(id, tick, tile.id))
+        return Result.success(CityExpansionIncident(id, tick, tile.id, cloudHandler))
     }
 
     private fun getLocationJson(obj: JSONObject): Int {

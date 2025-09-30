@@ -75,7 +75,6 @@ class Plantable(
         val currentPlant = plant ?: return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
-        addIrrigatingIfNeeded(actionsNeeded)
 
         when (type) {
             TileType.FIELD -> {
@@ -86,6 +85,9 @@ class Plantable(
                     if (yearTick == maxHarvestTick?.plus(i)) {
                         addFieldHarvestIfDue(actionsNeeded, yearTick)
                     }
+                }
+                if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
+                    addIrrigatingIfNeeded(actionsNeeded)
                 }
                 addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
             }
@@ -115,6 +117,9 @@ class Plantable(
         val planta = currentPlant as? PlantationPlant ?: return
         if (yearTick == planta.plantType.cuttingWindow.last() && !planta.alreadyCut) {
             addPlantationCuttingIfDue(actionsNeeded, yearTick)
+        }
+        if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
+            addIrrigatingIfNeeded(actionsNeeded)
         }
         addPlantationMowingIfDue(actionsNeeded, yearTick)
     }
