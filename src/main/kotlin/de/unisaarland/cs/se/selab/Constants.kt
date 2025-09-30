@@ -107,7 +107,7 @@ object Constants {
     val WHEAT_HARVESTING_WINDOW = listOf(JUNE_FIRST_HALF, JUNE_SECOND_HALF, JULY_FIRST_HALF)
     val WHEAT_SOWING_WINDOW = listOf(OCTOBER_FIRST_HALF, OCTOBER_SECOND_HALF)
     val WHEAT_WEEDING_STEP = null
-    val WHEAT_POLLINATION = listOf(MAY_SECOND_HALF) // May self-pollinates
+    val WHEAT_POLLINATION = emptyList<Int>() // May self-pollinates
     val WHEAT_WEEDING_TICKS = listOf(THREE_TICKS_AFTER_SOWING, NINE_TICKS_AFTER_SOWING)
     const val WHEAT_MIN_MOISTURE = 450
     const val WHEAT_MAX_SUNLIGHT = 90
@@ -173,7 +173,7 @@ object Constants {
         FEBRUARY_SECOND_HALF
     ) // Nov – Feb
     val APPLE_MOWING_TICKS = listOf(JUNE_FIRST_HALF, SEPTEMBER_FIRST_HALF) // June + Sept
-    val APPLE_POLLINATION = listOf(MAY_FIRST_HALF, MAY_SECOND_HALF) // Apr–May
+    val APPLE_POLLINATION = listOf(APRIL_SECOND_HALF, MAY_FIRST_HALF) // Apr–May
     const val APPLE_MIN_MOISTURE = 100
     const val APPLE_MAX_SUNLIGHT = 50
     const val APPLE_INITIAL_ESTIMATE = 1_700_000
@@ -227,7 +227,7 @@ object Constants {
     ) // early Sept + 3 ticks late harvest penalties
     val GRAPE_CUTTING_WINDOW = listOf(JULY_SECOND_HALF, AUGUST_FIRST_HALF, AUGUST_SECOND_HALF) // Jul–Aug
     val GRAPE_MOWING_TICKS = listOf(APRIL_FIRST_HALF, JULY_FIRST_HALF) // Apr + Jul
-    val GRAPE_POLLINATION = listOf(JUNE_SECOND_HALF, JULY_FIRST_HALF) // Jun–Jul
+    val GRAPE_POLLINATION = emptyList<Int>() // Self-pollinates
     const val GRAPE_MIN_MOISTURE = 250
     const val GRAPE_MAX_SUNLIGHT = 150
     const val GRAPE_INITIAL_ESTIMATE = 1_200_000
