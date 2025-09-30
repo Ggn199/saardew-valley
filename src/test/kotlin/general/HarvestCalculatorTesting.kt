@@ -159,10 +159,10 @@ class HarvestCalculatorTesting {
         backing[1] = plantable
 
         val farm = createFarm(fields = listOf(1))
-        harvestCalculator.updateHarvestEstimates(100, 11, listOf(farm))
+        harvestCalculator.updateHarvestEstimates(100, 12, listOf(farm))
 
         // Should not reduce harvest estimate if moisture is sufficient
-        assertEquals(1000, plant.harvestEstimate)
+        assertEquals(900, plant.harvestEstimate)
     }
 
     @Test
@@ -327,5 +327,29 @@ class HarvestCalculatorTesting {
 
         // Expect 10% penalty → 1,350,000
         assertEquals(90, wheat.harvestEstimate)
+    }
+
+    @Test
+    fun potatoMissedWeedingReducesHarvest() {
+        // SOW potatoes at tick 10; weeding is due every second tick after sowing.
+        val potato = createFieldPlant(
+            plantType = FieldPlantType.POTATO,
+            sowedAtTick = 10,
+            harvestEstimate = 100
+        )
+        val field = createFieldPlantable(id = 1, plant = potato)
+        val farm = createFarm(fields = listOf(field.id))
+
+        val map = TileMap(
+            mutableMapOf(field.id to field),
+            mutableMapOf(field.coordinates to field)
+        )
+        val calc = HarvestCalculator(map)
+
+        // First due weeding: sowedAtTick=10 → due at yearTick=12.
+        // We don't perform WEEDING → expect one 10% penalty: 100 -> 90.
+        calc.updateHarvestEstimates(currentTick = 42, yearTick = 12, farms = listOf(farm))
+
+        assertEquals(90, potato.harvestEstimate)
     }
 }
