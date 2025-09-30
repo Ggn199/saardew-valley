@@ -1,23 +1,23 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest3
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest4
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithout
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvesteEstimatePenalized
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.OneFarmOneSowingOnly
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.DroughtTestingWithout
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovement
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovementOther
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovementRainBefore5K
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneFarmOneHarvestingOnly
-import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ReducingMoistureFiftySevenTicksPassed
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneFarmOneSowingOnly
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ReducingMoistureShouldLogZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SimulationTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SowingPlansCanHaveFieldsNotOwnedByFarm
@@ -76,7 +76,6 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneCloudMovementRainBefore5K())
         testSuite.registerTest(ValidateForestVillage())
@@ -87,6 +86,10 @@ object SystemTestRegistration {
         testSuite.registerTest(OneFarmOneHarvestingOnly())
         testSuite.registerTest(SimulationTest())
         testSuite.registerTest(SystemTestFarmHandlerSowing())
+        testSuite.registerTest(ExampleSystemTest())
+        testSuite.registerTest(OneFarmOneSowingOnly())
+        testSuite.registerTest(BeeHappyTesting())
+        testSuite.registerTest(DroughtTestingWithout())
     }
 
     /**
@@ -97,7 +100,6 @@ object SystemTestRegistration {
         testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(ReducingMoistureFiftySevenTicksPassed())
         testSuite.registerTest(ReducingMoistureShouldLogZero())
         testSuite.registerTest(OneCloudMovementRainBefore5K())
         testSuite.registerTest(ValidateForestVillage())
@@ -108,5 +110,9 @@ object SystemTestRegistration {
         testSuite.registerTest(OneFarmOneHarvestingOnly())
         testSuite.registerTest(SimulationTest())
         testSuite.registerTest(SystemTestFarmHandlerSowing())
+        testSuite.registerTest(ExampleSystemTest())
+        testSuite.registerTest(OneFarmOneSowingOnly())
+        testSuite.registerTest(BeeHappyTesting())
+        testSuite.registerTest(DroughtTestingWithout())
     }
 }

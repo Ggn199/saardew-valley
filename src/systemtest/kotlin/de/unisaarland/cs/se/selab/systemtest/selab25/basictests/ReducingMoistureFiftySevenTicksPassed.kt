@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.systemtest.selab25.passingtests
+package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 
