@@ -50,6 +50,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         yearTick: Int,
         startOfSim: Boolean = false
     ) {
+        val yearTickRounded = yearTick % Constants.MAX_YEAR_TICKS
         val plant = plantable.plant ?: return
         val plantType = plant.plantType
         val resetTick = if (plantType is FieldPlantType) {
@@ -58,12 +59,12 @@ class HarvestCalculator(private var tilemap: TileMap) {
             Constants.NOVEMBER_FIRST_HALF
         }
         val maxHarvestTick = plantType.harvestingWindow.maxOrNull() ?: return
-        if (isYearTickInHarvestWindow(yearTick, resetTick, maxHarvestTick)) return
+        if (isYearTickInHarvestWindow(yearTickRounded, resetTick, maxHarvestTick)) return
         val penalties = plantType.harvestPenalties
         val lateHarvestWindowSize = penalties.size
         val lateHarvestWindow = List(lateHarvestWindowSize) { (maxHarvestTick + it + 1) % Constants.MAX_YEAR_TICKS }
-        if (yearTick in lateHarvestWindow) {
-            val delay = lateHarvestWindow.indexOf(yearTick)
+        if (yearTickRounded in lateHarvestWindow) {
+            val delay = lateHarvestWindow.indexOf(yearTickRounded)
             if (startOfSim) {
                 repeat(delay + 1) { i ->
                     plant.harvestEstimate = floor(plant.harvestEstimate * penalties[i]).toInt().coerceAtLeast(0)
@@ -86,7 +87,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
             yearTick in (resetTick + 1)..Constants.MAX_YEAR_TICKS || yearTick in 0..maxHarvestTick
         }
     }
-
 
     /** Updates the harvest estimates for all plants in the given farms based on various factors.
      *
@@ -314,11 +314,24 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
             if (steps > 0) {
                 val factor = plant.plantType.sunlightPenalty
-                val newEstimate = plant.harvestEstimate * factor.pow(steps)
-                plant.harvestEstimate =
-                    newEstimate.coerceAtLeast(0.0).let { floor(it).toInt() }
+                val harvestEstimate = plant.harvestEstimate.toDouble()
+                val newEstimate = loopSunlightEffects(harvestEstimate, steps, factor)
+                plant.harvestEstimate = newEstimate.toInt()
             }
         }
+    }
+
+    private fun loopSunlightEffects(
+        harvestEstimate: Double,
+        steps: Int,
+        factor: Double
+    ): Double {
+        var newEstimate = harvestEstimate
+        for (i in 1..steps) {
+            newEstimate *= factor
+            newEstimate = newEstimate.coerceAtLeast(0.0).let { floor(it) }
+        }
+        return newEstimate
     }
 
     private fun checkAndApplyMoistureEffects(plantable: Plantable) {
