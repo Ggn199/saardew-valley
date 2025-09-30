@@ -61,7 +61,7 @@ class FarmParser {
                 return Result.failure(ParsingException(Constants.UNKNOWN_PARSING_ERROR))
             }
         }
-        return Result.success(farms)
+        return Result.success(farms.sortedBy { it.id }.toMutableList())
     }
 
     /**
@@ -105,11 +105,11 @@ class FarmParser {
             Farm(
                 id = id,
                 name = name,
-                farmsteads = farmsteads,
-                fields = fields,
-                plantations = plantations,
-                machines = machines.toMutableList(),
-                sowingPlans = sowingPlans
+                farmsteads = farmsteads.sortedBy { it },
+                fields = fields.sortedBy { it },
+                plantations = plantations.sortedBy { it },
+                machines = machines.sortedWith(compareBy<Machine> { it.duration }.thenBy { it.id }).toMutableList(),
+                sowingPlans = sowingPlans.sortedBy { it.id }
             )
         )
     }

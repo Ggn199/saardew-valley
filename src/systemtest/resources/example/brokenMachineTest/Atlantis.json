@@ -1,8 +1,6 @@
 {
   "tiles": [
     { "id": 0,  "coordinates": { "x": -8,  "y": 0 },  "category": "FIELD",      "airflow": true,  "direction": "180", "farm": 1, "capacity": 1000, "possiblePlants": ["WHEAT","OAT","PUMPKIN"] },
-    { "id": 90,  "coordinates": { "x": -2, "y": -4 },  "category": "FOREST",     "airflow": true,  "direction": "90"  },
-    { "id": 45,  "coordinates": { "x": 8, "y": 2 },  "category": "FOREST",     "airflow": true,  "direction": "90"  },
 
     { "id": 1,  "coordinates": { "x": -10, "y": 0 },  "category": "FOREST",     "airflow": true,  "direction": "90"  },
     { "id": 2,  "coordinates": { "x": -6,  "y": 0 },  "category": "FOREST",     "airflow": true,  "direction": "270" },
@@ -26,15 +24,13 @@
     { "id": 35, "coordinates": { "x": 4,   "y": 4 },  "category": "FIELD",      "airflow": true,  "direction": "45",  "farm": 1, "capacity": 1000, "possiblePlants": ["POTATO","PUMPKIN"] },
     { "id": 36, "coordinates": { "x": 6,   "y": 4 },  "category": "FIELD",      "airflow": true,  "direction": "45",  "farm": 2, "capacity": 1000, "possiblePlants": ["WHEAT","OAT"] },
     { "id": 37, "coordinates": { "x": -2,  "y": 4 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 1, "capacity": 1000, "plant": "APPLE" },
-    { "id": 38, "coordinates": { "x": -4,  "y": 4 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 1, "capacity": 1000, "plant": "GRAPE" },
-    { "id": 68, "coordinates": { "x": -2,  "y": -6 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 1, "capacity": 1000, "plant": "GRAPE" },
+    { "id": 38, "coordinates": { "x": -4,  "y": 4 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 1, "capacity": 1000, "plant": "APPLE" },
 
     { "id": 18, "coordinates": { "x": 1,   "y": -3 }, "category": "FARMSTEAD",  "airflow": true,  "direction": "45",  "farm": 2, "shed": true },
-    { "id": 66, "coordinates": { "x": -4,   "y": -4 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 2, "capacity": 1000, "plant": "APPLE" },
 
     { "id": 19, "coordinates": { "x": 1,   "y": 1 },  "category": "MEADOW",     "airflow": true,  "direction": "315" },
     { "id": 20, "coordinates": { "x": 0,   "y": -2 }, "category": "ROAD",       "airflow": true,  "direction": "45"  },
-    { "id": 21, "coordinates": { "x": 0,   "y": 0 },  "category": "FIELD",      "airflow": true,  "direction": "45",  "farm": 2, "capacity": 1000, "possiblePlants": ["POTATO","PUMPKIN","WHEAT"] },
+    { "id": 21, "coordinates": { "x": 0,   "y": 0 },  "category": "FIELD",      "airflow": true,  "direction": "45",  "farm": 2, "capacity": 1000, "possiblePlants": ["POTATO","PUMPKIN","WHEAT", "OAT"] },
     { "id": 22, "coordinates": { "x": 0,   "y": 2 },  "category": "ROAD",       "airflow": true,  "direction": "45"  },
     { "id": 23, "coordinates": { "x": 2,   "y": 2 },  "category": "ROAD",       "airflow": true,  "direction": "225" },
     { "id": 24, "coordinates": { "x": 8,   "y": 0 },  "category": "PLANTATION", "airflow": true,  "direction": "180", "farm": 2, "capacity": 1000, "plant": "APPLE" },

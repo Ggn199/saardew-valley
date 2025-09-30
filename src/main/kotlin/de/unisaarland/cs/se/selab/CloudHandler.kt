@@ -55,16 +55,16 @@ class CloudHandler(
     }
 
     private fun handleStationaryCloud(cloud: Cloud) {
+        val tile = tilemap.idToTile[cloud.location]
+        if (tile?.type == TileType.VILLAGE) {
+            Logger.logCloudGotStuck(cloud.id, cloud.location)
+            destroyCloud(cloud)
+        }
         if (canRain5000L(cloud) && clouds.contains(cloud)) {
             rain(cloud)
         }
         if (cloud.duration == 1 && clouds.contains(cloud)) {
             Logger.logCloudDestroyed(cloud.id, cloud.location)
-            destroyCloud(cloud)
-        }
-        val tile = tilemap.idToTile[cloud.location]
-        if (tile?.type == TileType.VILLAGE) {
-            Logger.logCloudGotStuck(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
     }
@@ -152,14 +152,14 @@ class CloudHandler(
                 Logger.logCloudMoveSunlight(oldTile.id, sunlight)
             }
         }
+        cloud.location = targetTileId
         cloud.tileTraversalsLeft -= 1
-        // Find if there is a cloud on the target tile
+        // Find if there is a cloud on the target til
         val mergingCloud = shouldMerge(cloud)
         if (mergingCloud != null) {
             mergeClouds(cloud, mergingCloud)
             return
         }
-        cloud.location = targetTileId
 
         if (targetTile?.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
@@ -233,12 +233,12 @@ class CloudHandler(
 
     private fun resetAllClouds() {
         // reduce duration by 1
-        for (cloud in clouds) {
-            if (cloud.duration == -1) continue
-            cloud.duration -= 1
-        }
-        for (cloud in clouds) {
-            cloud.tileTraversalsLeft = MAX_TILE_TRAVERSALS
+        for (cloudId in clouds.map { it.id }) {
+            val c = clouds.firstOrNull { it.id == cloudId } ?: continue
+            if (c.duration != -1) {
+                c.duration -= 1
+            }
+            c.tileTraversalsLeft = MAX_TILE_TRAVERSALS
         }
     }
 
@@ -294,5 +294,26 @@ class CloudHandler(
      */
     fun isEmpty(): Boolean {
         return clouds.isEmpty()
+    }
+
+    /**
+     * Checks if any cloud is currently located in a village tile.
+     * If a cloud is found in a village, it is destroyed and logged.
+     */
+    fun isCloudInVillage() {
+        for (cloud in clouds) {
+            val tile = tilemap.idToTile[cloud.location]
+            if (tile?.type == TileType.VILLAGE) {
+                Logger.logCloudGotStuck(cloud.id, cloud.location)
+                destroyCloud(cloud)
+            }
+        }
+    }
+
+    /**
+     * Set the maximum cloud ID.
+     */
+    fun setMaxCloudId(id: Int) {
+        MAX_CLOUD_ID = id
     }
 }

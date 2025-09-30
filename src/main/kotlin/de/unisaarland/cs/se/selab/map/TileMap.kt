@@ -144,7 +144,7 @@ class TileMap(
     /**
      * Gets the coordinate for a given tile ID.
      */
-    /* fun getCoordinateByTileId(id: Int): Coordinate? {
+   /* fun getCoordinateByTileId(id: Int): Coordinate? {
         // Check if the tile exists
         val tile: Tile = idToTile[id] ?: return null
         return tile.coordinates

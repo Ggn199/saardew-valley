@@ -50,6 +50,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         yearTick: Int,
         startOfSim: Boolean = false
     ) {
+        val yearTickRounded = yearTick % Constants.MAX_YEAR_TICKS
         val plant = plantable.plant ?: return
         val plantType = plant.plantType
         val resetTick = if (plantType is FieldPlantType) {
@@ -58,12 +59,12 @@ class HarvestCalculator(private var tilemap: TileMap) {
             Constants.NOVEMBER_FIRST_HALF
         }
         val maxHarvestTick = plantType.harvestingWindow.maxOrNull() ?: return
-        if (isYearTickInHarvestWindow(yearTick, resetTick, maxHarvestTick)) return
+        if (isYearTickInHarvestWindow(yearTickRounded, resetTick, maxHarvestTick)) return
         val penalties = plantType.harvestPenalties
         val lateHarvestWindowSize = penalties.size
         val lateHarvestWindow = List(lateHarvestWindowSize) { (maxHarvestTick + it + 1) % Constants.MAX_YEAR_TICKS }
-        if (yearTick in lateHarvestWindow) {
-            val delay = lateHarvestWindow.indexOf(yearTick)
+        if (yearTickRounded in lateHarvestWindow) {
+            val delay = lateHarvestWindow.indexOf(yearTickRounded)
             if (startOfSim) {
                 repeat(delay + 1) { i ->
                     plant.harvestEstimate = floor(plant.harvestEstimate * penalties[i]).toInt().coerceAtLeast(0)
@@ -73,13 +74,22 @@ class HarvestCalculator(private var tilemap: TileMap) {
             }
         } else {
             plant.harvestEstimate = 0
+            if (plantable.type == TileType.FIELD) {
+                plantable.plant = null
+                plantable.state = PlantableState.FALLOW
+                plantable.fallowForTicks = Constants.FALLOW_DURATION
+            }
         }
     }
-    private fun isYearTickInHarvestWindow(yearTick: Int, resetTick: Int, maxHarvestTick: Int): Boolean {
-        return if (resetTick + 1 <= maxHarvestTick) {
-            yearTick in resetTick + 1..maxHarvestTick
+    private fun isYearTickInHarvestWindow(
+        yearTick: Int,
+        resetTick: Int,
+        maxHarvestTick: Int
+    ): Boolean {
+        return if (resetTick < maxHarvestTick) {
+            yearTick in (resetTick + 1)..maxHarvestTick
         } else {
-            yearTick in resetTick + 1 until Constants.MAX_YEAR_TICKS + 1 || yearTick in 0..maxHarvestTick
+            yearTick in (resetTick + 1)..Constants.MAX_YEAR_TICKS || yearTick in 0..maxHarvestTick
         }
     }
 
@@ -117,7 +127,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val before = plant.harvestEstimate
 
         // Late SOWING first
-        checkAndApplyLateSowingEffects(plantable)
+        checkAndApplyLateSowingEffects(plantable, yearTick)
 
         // Common effects
         checkAndApplySunlightEffects(plantable)
@@ -127,23 +137,25 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyMissedWeedingEffects(currentTick, yearTick, plantable)
 
         // Late/missed harvesting
-        checkAndApplyLateHarvestPenalties(plantable, yearTick + 1)
+        checkAndApplyLateHarvestPenalties(plantable, (yearTick + 1) % Constants.MAX_YEAR_TICKS)
 
         // Other shared effects
         checkAndApplyPollinationEffects(plantable)
         checkAndApplyAnimalEffects(plantable)
 
-        val after = plant.harvestEstimate
-        printHarvestEstimatesChanged(plantable, before, after)
-
+        val after = plantable.plant?.harvestEstimate
+        if (after != null) {
+            printHarvestEstimatesChanged(plantable, before, after)
+        }
         if (
             plant.harvestEstimate == 0 &&
-            plantable.type == TileType.FIELD &&
-            plantable.state != PlantableState.GROWING
+            plantable.type == TileType.FIELD
         ) {
             plantable.plant = null
-            plantable.state = PlantableState.FALLOW
-            plantable.fallowForTicks = Constants.FALLOW_DURATION
+            if (plantable.state != PlantableState.FALLOW) {
+                plantable.state = PlantableState.FALLOW
+                plantable.fallowForTicks = Constants.FALLOW_DURATION
+            }
         }
     }
 
@@ -154,6 +166,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
         yearTick: Int
     ) {
         val before = plant.harvestEstimate
+
+        if (yearTick == Constants.NOVEMBER_FIRST_HALF) {
+            if (plantable.state == PlantableState.DEAD) return
+            plant.harvestEstimate = plant.plantType.initialHarvestEstimate
+        }
 
         // Common effects
         checkAndApplySunlightEffects(plantable)
@@ -168,8 +185,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyPollinationEffects(plantable)
         checkAndApplyAnimalEffects(plantable)
 
-        val after = plant.harvestEstimate
-        printHarvestEstimatesChanged(plantable, before, after)
+        val after = plantable.plant?.harvestEstimate
+        if (after != null) {
+            printHarvestEstimatesChanged(plantable, before, after)
+        }
     }
 
     private fun printHarvestEstimatesChanged(
@@ -304,11 +323,24 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
             if (steps > 0) {
                 val factor = plant.plantType.sunlightPenalty
-                val newEstimate = plant.harvestEstimate * factor.pow(steps)
-                plant.harvestEstimate =
-                    newEstimate.coerceAtLeast(0.0).let { floor(it).toInt() }
+                val harvestEstimate = plant.harvestEstimate.toDouble()
+                val newEstimate = loopSunlightEffects(harvestEstimate, steps, factor)
+                plant.harvestEstimate = newEstimate.toInt()
             }
         }
+    }
+
+    private fun loopSunlightEffects(
+        harvestEstimate: Double,
+        steps: Int,
+        factor: Double
+    ): Double {
+        var newEstimate = harvestEstimate
+        repeat(steps) {
+            newEstimate *= factor
+            newEstimate = floor(newEstimate.coerceAtLeast(0.0))
+        }
+        return newEstimate
     }
 
     private fun checkAndApplyMoistureEffects(plantable: Plantable) {
@@ -341,13 +373,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
      *
      * @param plantable The plantable tile (field) to check.
      */
-    private fun checkAndApplyLateSowingEffects(plantable: Plantable) {
+    private fun checkAndApplyLateSowingEffects(plantable: Plantable, yearTick: Int) {
         if (plantable.type == TileType.FIELD) {
             val plant = plantable.plant ?: return
             val fieldPlantType = plant.plantType as FieldPlantType
             val penalty = fieldPlantType.lateSowingPenalty
             val sowedAt = (plant as FieldPlant).sowedAtTick
-            if (sowedAt !in fieldPlantType.sowingWindow) {
+            if (sowedAt == yearTick && sowedAt !in fieldPlantType.sowingWindow) {
                 val deficit = sowedAt - fieldPlantType.sowingWindow.max()
                 val newEstimate = plant.harvestEstimate * penalty.pow(deficit)
                 plant.harvestEstimate =
@@ -363,7 +395,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
     private fun checkAndApplyPollinationEffects(plantable: Plantable) {
         val plant = plantable.plant ?: return
         for (effect in plant.pollinatedEffects) {
-            plant.harvestEstimate = (plant.harvestEstimate * (effect / Constants.HUNDRED)).let { floor(it).toInt() }
+            plant.harvestEstimate = (plant.harvestEstimate * (1 + (effect / Constants.HUNDRED)))
+                .let { floor(it).toInt() }
         }
     }
 
@@ -384,14 +417,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
      */
     fun calculateStatistics(farms: List<Farm>) {
 // 1. Calculate per-farm totals
-        for (farm in farms) {
+        for (farm in farms.sortedBy { it.id }) {
             val farmHarvestedTotal = (farm.fields + farm.plantations)
                 .mapNotNull { tilemap.getTileById(it) as? Plantable }
                 .sumOf { it.harvestedAmountInSimulation.values.sum() }
             Logger.logStatisticsForEachFarm(farm.id, farmHarvestedTotal)
         }
 
-// 2. Calculate per-plant-type totals
         val allPlantables = farms.flatMap { it.fields + it.plantations }
             .mapNotNull { tilemap.getTileById(it) as? Plantable }
 
