@@ -143,17 +143,19 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyPollinationEffects(plantable)
         checkAndApplyAnimalEffects(plantable)
 
-        val after = plant.harvestEstimate
-        printHarvestEstimatesChanged(plantable, before, after)
-
+        val after = plantable.plant?.harvestEstimate
+        if (after != null) {
+            printHarvestEstimatesChanged(plantable, before, after)
+        }
         if (
             plant.harvestEstimate == 0 &&
-            plantable.type == TileType.FIELD &&
-            plantable.state == PlantableState.GROWING
+            plantable.type == TileType.FIELD
         ) {
             plantable.plant = null
-            plantable.state = PlantableState.FALLOW
-            plantable.fallowForTicks = Constants.FALLOW_DURATION
+            if (plantable.state != PlantableState.FALLOW) {
+                plantable.state = PlantableState.FALLOW
+                plantable.fallowForTicks = Constants.FALLOW_DURATION
+            }
         }
     }
 
@@ -183,8 +185,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyPollinationEffects(plantable)
         checkAndApplyAnimalEffects(plantable)
 
-        val after = plant.harvestEstimate
-        printHarvestEstimatesChanged(plantable, before, after)
+        val after = plantable.plant?.harvestEstimate
+        if (after != null) {
+            printHarvestEstimatesChanged(plantable, before, after)
+        }
     }
 
     private fun printHarvestEstimatesChanged(

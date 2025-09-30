@@ -152,14 +152,14 @@ class CloudHandler(
                 Logger.logCloudMoveSunlight(oldTile.id, sunlight)
             }
         }
+        cloud.location = targetTileId
         cloud.tileTraversalsLeft -= 1
-        // Find if there is a cloud on the target tile
+        // Find if there is a cloud on the target til
         val mergingCloud = shouldMerge(cloud)
         if (mergingCloud != null) {
             mergeClouds(cloud, mergingCloud)
             return
         }
-        cloud.location = targetTileId
 
         if (targetTile?.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
@@ -182,11 +182,9 @@ class CloudHandler(
         val tile = tilemap.idToTile[cloud1.location]
         if (tile != null && tile.direction != null) {
             val direction = tile.direction
-            val cloud2Location = tilemap.getTileIdInDirection(tile.id, direction)
-            val cloudIds = clouds.map { it.id }
-            for (cloud2Id in cloudIds) {
-                val cloud2 = clouds.firstOrNull { it.id == cloud2Id }
-                if (cloud1.id != cloud2Id && cloud2?.location == cloud2Location) {
+            val cloud2TileId = tilemap.getTileIdInDirection(tile.id, direction)
+            for (cloud2 in clouds) {
+                if (cloud1.id != cloud2.id && cloud2.location == cloud2TileId) {
                     return cloud2
                 }
             }
@@ -235,24 +233,19 @@ class CloudHandler(
 
     private fun resetAllClouds() {
         // reduce duration by 1
-        var i = 0
-        while (i < clouds.size) {
-            if (clouds[i].duration == -1) continue
-            clouds[i].duration -= 1
-            i += 1
-        }
-        i = 0
-        while (i < clouds.size) {
-            clouds[i].tileTraversalsLeft = MAX_TILE_TRAVERSALS
-            i += 1
+        for (cloudId in clouds.map { it.id }) {
+            val c = clouds.firstOrNull { it.id == cloudId } ?: continue
+            if (c.duration != -1) {
+                c.duration -= 1
+            }
+            c.tileTraversalsLeft = MAX_TILE_TRAVERSALS
         }
     }
 
     private fun reduceSunlightAtTheEnd() {
         // Sort clouds by location
         clouds.sortBy { it.location }
-        for (cloudId in clouds.map { it.id }) {
-            val cloud = clouds.firstOrNull { it.id == cloudId } ?: continue
+        for (cloud in clouds) {
             val tile = tilemap.idToTile[cloud.location]
             if (tile?.type == TileType.FIELD || tile?.type == TileType.PLANTATION) {
                 val plantableTile = tile as Plantable
