@@ -8,7 +8,7 @@ class PlantationPlant(
     override val plantType: PlantationPlantType,
     var alreadyCut: Boolean = false,
     var needToBeMowedAfter: Int = 0
-) : Plant(plantType.initialHarvestEstimate.toInt(), mutableListOf(), mutableListOf()) {
+) : Plant(plantType.initialHarvestEstimate, mutableListOf(), mutableListOf()) {
 
     /** A plantation plant is never blooming
      * @param yearTick The year tick
