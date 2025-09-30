@@ -51,7 +51,7 @@ class AnimalAttackTesting {
 
         val wheat = FieldPlant(FieldPlantType.WHEAT, sowedAtTick = 0).apply { harvestEstimate = 1000 }
         val grape = PlantationPlant(PlantationPlantType.GRAPE).apply { harvestEstimate = 2000 }
-        val apple = PlantationPlant(PlantationPlantType.APPLE).apply { harvestEstimate = 3000 }
+        val apple = PlantationPlant(PlantationPlantType.APPLE).apply { harvestEstimate = 30000 }
 
         val fieldP = plantable(1, TileType.FIELD, wheat)
         val grapeP = plantable(2, TileType.PLANTATION, grape)
@@ -66,7 +66,7 @@ class AnimalAttackTesting {
 
         assertEquals(500, wheat.harvestEstimate)
         assertEquals(1000, grape.harvestEstimate)
-        assertEquals(2700, apple.harvestEstimate)
+        assertEquals(27000, apple.harvestEstimate)
         assertEquals(0, grape.needToBeMowedAfter)
         assertEquals(2, apple.needToBeMowedAfter)
     }
