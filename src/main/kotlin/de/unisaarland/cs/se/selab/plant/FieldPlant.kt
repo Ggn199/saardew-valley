@@ -13,11 +13,11 @@ class FieldPlant(
 ) : Plant(plantType.initialHarvestEstimate.toInt(), mutableListOf(), mutableListOf()) {
 
     /** A field blooming certain amount of ticks after sowed.
-     * @param tick is current tick
+     * @param yearTick is current tick
      * @return true if the field is blooming, false otherwise
      */
-    override fun isBlooming(tick: Int): Boolean {
-        val deficit = tick - sowedAtTick
+    override fun isBlooming(yearTick: Int): Boolean {
+        val deficit = yearTick - sowedAtTick
         return deficit in plantType.pollinationRelativeToSowing
     }
 }

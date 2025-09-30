@@ -16,9 +16,9 @@ abstract class Plant(
     /**
      * Checks if the plant is blooming at the given tick.
      *
-     * @param tick the current tick
+     * @param yearTick the current year tick
      * @return true if the plant is blooming, false otherwise
      */
-    abstract fun isBlooming(tick: Int): Boolean
+    abstract fun isBlooming(yearTick: Int): Boolean
     abstract val plantType: PlantType
 }

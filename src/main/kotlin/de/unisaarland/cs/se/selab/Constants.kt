@@ -223,7 +223,7 @@ object Constants {
 
     // GRAPE
     val GRAPE_HARVESTING_WINDOW = listOf(
-        SEPTEMBER_FIRST_HALF,
+        SEPTEMBER_FIRST_HALF
     ) // early Sept + 3 ticks late harvest penalties
     val GRAPE_CUTTING_WINDOW = listOf(JULY_SECOND_HALF, AUGUST_FIRST_HALF, AUGUST_SECOND_HALF) // Jul–Aug
     val GRAPE_MOWING_TICKS = listOf(APRIL_FIRST_HALF, JULY_FIRST_HALF) // Apr + Jul
