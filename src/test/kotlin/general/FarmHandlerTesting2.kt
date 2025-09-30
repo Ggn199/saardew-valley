@@ -4,6 +4,7 @@ import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.FarmHandler
 import de.unisaarland.cs.se.selab.farm.Machine
+import de.unisaarland.cs.se.selab.farm.SowingPlan
 import de.unisaarland.cs.se.selab.map.Coordinate
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -256,4 +257,72 @@ class FarmHandlerTesting2 {
         assertEquals(PlantableState.FALLOW, f2.state)
         assertEquals(PlantableState.FALLOW, f3.state)
     }*/
+    @Test
+    fun testMachineSowsWhenIdealConditions() {
+        // Arrange: create a field ready for sowing
+        val field = Plantable(
+            id = 1,
+            coordinates = Coordinate(0, 0),
+            type = TileType.FIELD,
+            ownerId = 1,
+            state = PlantableState.EMPTY,
+            possiblePlantTypes = listOf(FieldPlantType.WHEAT),
+            moistureCapacity = 100
+        )
+
+        // Add a farmstead tile (machine's home)
+        val farmstead = Tile(
+            id = 2,
+            coordinates = Coordinate(2, 0),
+            type = TileType.FARMSTEAD,
+            ownerId = 1,
+            shed = true
+        )
+
+        val tileMap = TileMap(
+            idToTile = mutableMapOf(1 to field, 2 to farmstead),
+            coordinateToTile = mutableMapOf(
+                field.coordinates to field,
+                farmstead.coordinates to farmstead
+            )
+        )
+
+        // Machine that can sow wheat
+        val sowingMachine = Machine(
+            id = 1,
+            name = "Sower",
+            actions = listOf(ActionType.SOWING),
+            duration = 1,
+            plants = listOf(FieldPlantType.WHEAT),
+            homeFarmsteadTileId = 2
+        )
+
+        // Sowing plan for wheat on field 1
+        val sowingPlan = SowingPlan(
+            id = 1,
+            tick = 0,
+            fieldPlantType = FieldPlantType.WHEAT,
+            fields = listOf(1)
+        )
+
+        // Farm with the machine and sowing plan
+        val farm = Farm(
+            id = 1,
+            name = "Test Farm",
+            farmsteads = listOf(2),
+            fields = listOf(1),
+            plantations = emptyList(),
+            machines = mutableListOf(sowingMachine),
+            sowingPlans = listOf(sowingPlan)
+        )
+
+        val handler = FarmHandler(tileMap, mutableListOf(farm))
+
+        // Act
+        handler.startFarmPhase(currentTick = 0, yearTick = 19) // 19 = October, valid for wheat sowing
+
+        // Assert: field should be growing wheat now
+        assertEquals(PlantableState.GROWING, field.state)
+        assertEquals(FieldPlantType.WHEAT, (field.plant as? FieldPlant)?.plantType)
+    }
 }

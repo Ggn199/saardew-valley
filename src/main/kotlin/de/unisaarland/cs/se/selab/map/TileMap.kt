@@ -70,7 +70,7 @@ class TileMap(
      * @param machineFarmId The farm ID of the machine
      * @param withHarvest Whether the machine is in harvest mode
      */
-    fun isValidStep(tile: Tile, machineFarmId: Int, withHarvest: Boolean): Boolean {
+    fun isValidStep(tile: Tile, machineFarmId: Int?, withHarvest: Boolean): Boolean {
         return when (tile.type) {
             TileType.FOREST -> false
             TileType.ROAD -> true
@@ -282,5 +282,35 @@ class TileMap(
         }
 
         return result
+    }
+
+    /**
+     * Finds all tiles reachable from a starting tile considering movement rules.
+     * @param startId The ID of the starting tile
+     * @param withHarvest Whether the machine is in harvest mode
+     * @return Set of reachable tile IDs
+     */
+    fun reachableFrom(startId: Int, withHarvest: Boolean): Set<Int> {
+        val startTile = idToTile[startId] ?: return emptySet()
+        val machineFarmId = startTile.ownerId
+
+        val visited = mutableSetOf<Int>()
+        val queue = ArrayDeque<Int>()
+        visited.add(startId)
+        queue.add(startId)
+
+        while (queue.isNotEmpty()) {
+            val curId = queue.removeFirst()
+            val curTile = idToTile[curId] ?: continue
+            for (adj in getAdjacentTiles(curTile)) {
+                if (adj.id !in visited &&
+                    isValidStep(adj, machineFarmId, withHarvest)
+                ) {
+                    visited.add(adj.id)
+                    queue.add(adj.id)
+                }
+            }
+        }
+        return visited
     }
 }

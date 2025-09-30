@@ -245,8 +245,8 @@ class FarmHandler(
         val requiringIds = requiringPlantablesOrdered.map { it.id }.toMutableList()
 
         // pick one representative plantType (first non-null one)
-        val plantType = requiringPlantablesOrdered.firstNotNullOfOrNull { it.plant?.plantType }
-            ?: return
+        //  val plantType = requiringPlantablesOrdered.firstNotNullOfOrNull { it.plant?.plantType }
+        //    ?: return
 
         // single call per machine per action
         machineController.runDrainMachine(
@@ -533,7 +533,7 @@ class FarmHandler(
             plantables,
             currentTick,
             yearTick
-        )
+        ).sortedBy { it.id }.toMutableList()
 
         val requiringIds = requiring.map { it.id }
 
