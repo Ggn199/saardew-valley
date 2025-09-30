@@ -69,32 +69,54 @@ class Plantable(
             state == PlantableState.FALLOW ||
             state == PlantableState.EMPTY ||
             state == PlantableState.DEAD
-        ) { return mutableListOf() }
-        if (plant == null) return mutableListOf()
+        ) {
+            return mutableListOf()
+        }
+        val currentPlant = plant ?: return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
+        addIrrigatingIfNeeded(actionsNeeded)
 
         when (type) {
             TileType.FIELD -> {
-                addFieldHarvestIfDue(actionsNeeded, yearTick)
-                addIrrigatingIfNeeded(actionsNeeded)
+                val maxHarvestTick = currentPlant.plantType.harvestingWindow.maxOrNull()
+                val penalties = currentPlant.plantType.harvestPenalties
+                val lateHarvestWindowSize = penalties.size
+                for (i in 0 until lateHarvestWindowSize) {
+                    if (yearTick == maxHarvestTick?.plus(i)) {
+                        addFieldHarvestIfDue(actionsNeeded, yearTick)
+                    }
+                }
                 addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
             }
             TileType.PLANTATION -> {
-                val harvestEstimate = plant?.harvestEstimate ?: 0
-                if (harvestEstimate == 0) return mutableListOf()
-                val maxHarvest = plant?.plantType?.harvestingWindow?.max()
-                if (yearTick == maxHarvest) {
-                    addPlantationHarvestIfDue(actionsNeeded, yearTick)
-                }
-                addPlantationCuttingIfDue(actionsNeeded, yearTick)
-                addIrrigatingIfNeeded(actionsNeeded)
-                addPlantationMowingIfDue(actionsNeeded, yearTick)
+                addMissedPlantationActions(actionsNeeded, yearTick, currentPlant)
             }
             else -> { /* already filtered */ }
         }
-
         return actionsNeeded
+    }
+
+    private fun addMissedPlantationActions(
+        actionsNeeded: MutableList<ActionType>,
+        yearTick: Int,
+        currentPlant: Plant
+    ) {
+        val harvestEstimate = currentPlant.harvestEstimate
+        if (harvestEstimate == 0) return
+        val maxHarvestTick = currentPlant.plantType.harvestingWindow.maxOrNull()
+        val penalties = currentPlant.plantType.harvestPenalties
+        val lateHarvestWindowSize = penalties.size
+        for (i in 0 until lateHarvestWindowSize) {
+            if (yearTick == maxHarvestTick?.plus(i)) {
+                addPlantationHarvestIfDue(actionsNeeded, yearTick)
+            }
+        }
+        val planta = currentPlant as? PlantationPlant ?: return
+        if (yearTick == planta.plantType.cuttingWindow.last() && !planta.alreadyCut) {
+            addPlantationCuttingIfDue(actionsNeeded, yearTick)
+        }
+        addPlantationMowingIfDue(actionsNeeded, yearTick)
     }
 
     /**

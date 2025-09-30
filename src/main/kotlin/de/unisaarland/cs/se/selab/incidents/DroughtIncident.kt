@@ -4,8 +4,7 @@ import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileMap
-import de.unisaarland.cs.se.selab.plant.FieldPlantType
-import de.unisaarland.cs.se.selab.plant.PlantationPlantType
+import de.unisaarland.cs.se.selab.map.TileType
 
 /** An incident representing the drought */
 class DroughtIncident(
@@ -17,37 +16,45 @@ class DroughtIncident(
     override fun execute(map: TileMap, yearTick: Int) {
         val affectedIds = mutableListOf<Int>()
 
-        tileIdsInRadius.forEach { id ->
-            val plantable = map.getTileById(id) as? Plantable ?: return@forEach
-            val plant = plantable.plant ?: return@forEach
+        tileIdsInRadius.forEach { tileId ->
+            val plantable = map.getTileById(tileId) as? Plantable ?: return@forEach
 
-            when (plant.plantType) {
-                is FieldPlantType -> {
+            when (plantable.type) {
+                TileType.FIELD -> {
                     plantable.moisture = 0
-                    plantable.plant = null // kill the plant
-                    if (plantable.state == PlantableState.FALLOW) {
+                    if (plantable.plant != null) {
+                        plantable.plant = null
                         plantable.state = PlantableState.FALLOW
                         plantable.fallowForTicks = Constants.FALLOW_DURATION
                     }
-                    affectedIds.add(plantable.id)
+                    affectedIds += plantable.id
                 }
-                is PlantationPlantType -> {
+                TileType.PLANTATION -> {
                     plantable.moisture = 0
-                    plantable.plant = null // added this since it will not grow again
+                    plantable.plant = null
                     plantable.state = PlantableState.DEAD
-                    affectedIds.add(plantable.id)
+                    affectedIds += plantable.id
                 }
-                else -> {
-                    // Non-field/non-plantation plant types (if any) are ignored
-                }
+
+                else -> { Unit }
             }
-            if (affectedIds.isNotEmpty()) {
-                Logger.logIncident(
-                    id,
-                    "DROUGHT",
-                    affectedIds
+        }
+
+        val toLog = affectedIds.distinct().sorted()
+        if (toLog.isNotEmpty()) {
+            Logger.logIncident(id, "DROUGHT", toLog)
+        }
+       /*
+        for (tileId in toLog) {
+            val plantable = map.getTileById(tileId) as Plantable
+            if (plantable.plant != null) {
+                Logger.logHarvestEstimateChanged(
+                    tileId,
+                    0,
+                    plant.,
                 )
             }
         }
+        */
     }
 }

@@ -160,7 +160,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyMoistureEffects(plantable)
 
         // Action penalties: CUTTING -> MOWING -> HARVESTING
-        checkAndApplyMissedCuttingEffects(currentTick, yearTick, plantable)
+        checkAndApplyMissedCuttingEffects(yearTick, plantable)
         checkAndApplyMissedMowingEffects(currentTick, yearTick, plantable)
         checkAndApplyLateHarvestPenalties(plantable, yearTick + 1)
 
@@ -224,17 +224,19 @@ class HarvestCalculator(private var tilemap: TileMap) {
     }
 
     /** Checks if cutting was missed and applies the corresponding penalty to the harvest estimate.
-     *
-     * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-359).
      * @param plantable The plantable tile (field or plantation) to check.
      */
-    private fun checkAndApplyMissedCuttingEffects(currentTick: Int, yearTick: Int, plantable: Plantable) {
-        if (ActionType.CUTTING in plantable.getRequiredActions(currentTick, yearTick)) {
-            val plant = (plantable.plant ?: error("nul assertion message")) as PlantationPlant
-            // Apply cutting penalty and round down to the nearest integer
-            plant.harvestEstimate =
-                (plant.harvestEstimate * plant.plantType.cuttingPenalty).let { floor(it).toInt() }
+    private fun checkAndApplyMissedCuttingEffects(yearTick: Int, plantable: Plantable) {
+        val plant = plantable.plant ?: return
+        if (plant is PlantationPlant) {
+            if (plant.alreadyCut) return
+            if (yearTick == plant.plantType.cuttingWindow.last()) {
+                val planta = (plantable.plant ?: error("null assertion message")) as PlantationPlant
+                // Apply cutting penalty and round down to the nearest integer
+                plant.harvestEstimate =
+                    (plant.harvestEstimate * planta.plantType.cuttingPenalty).let { floor(it).toInt() }
+            }
         }
     }
 

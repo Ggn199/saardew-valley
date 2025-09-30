@@ -1,4 +1,4 @@
-package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
+package de.unisaarland.cs.se.selab.systemtest.selab25.passingtests
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.LogLevel
@@ -27,7 +27,7 @@ class ExampleSystemTest : ExampleSystemTestExtension() {
             assertNextLine("[IMPORTANT] Simulation Statistics: Total amount of $plant harvested: 0 g.")
         }
         assertNextLine(
-            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 2900000 g."
+            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 2730000 g."
         )
     }
 }

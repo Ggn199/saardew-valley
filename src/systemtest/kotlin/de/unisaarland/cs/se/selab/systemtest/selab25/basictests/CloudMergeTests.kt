@@ -39,6 +39,7 @@ class CloudMergeTest2 : ExampleSystemTestExtension() {
         assertNextLine(
             "[IMPORTANT] Cloud Union: Clouds 2 and 0 united to cloud 3 with 2000 L water and duration 1 on tile 25."
         )
+        assertEnd()
     }
 }
 
