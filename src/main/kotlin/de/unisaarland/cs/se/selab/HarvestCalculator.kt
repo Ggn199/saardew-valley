@@ -149,7 +149,7 @@ class HarvestCalculator(private var tilemap: TileMap) {
         if (
             plant.harvestEstimate == 0 &&
             plantable.type == TileType.FIELD &&
-            plantable.state != PlantableState.GROWING
+            plantable.state == PlantableState.GROWING
         ) {
             plantable.plant = null
             plantable.state = PlantableState.FALLOW

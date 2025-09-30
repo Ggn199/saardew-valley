@@ -75,7 +75,9 @@ class Plantable(
         val currentPlant = plant ?: return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
-        addIrrigatingIfNeeded(actionsNeeded)
+        if (!(currentPlant is FieldPlant && currentPlant.sowedAtTick == yearTick)) {
+            addIrrigatingIfNeeded(actionsNeeded)
+        }
 
         when (type) {
             TileType.FIELD -> {
