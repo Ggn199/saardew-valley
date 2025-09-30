@@ -327,9 +327,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
         factor: Double
     ): Double {
         var newEstimate = harvestEstimate
-        for (i in 1..steps) {
+        repeat(steps) {
             newEstimate *= factor
-            newEstimate = newEstimate.coerceAtLeast(0.0).let { floor(it) }
+            newEstimate = floor(newEstimate.coerceAtLeast(0.0))
         }
         return newEstimate
     }
