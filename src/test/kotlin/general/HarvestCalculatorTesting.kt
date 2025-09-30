@@ -348,7 +348,7 @@ class HarvestCalculatorTesting {
 
         // First due weeding: sowedAtTick=10 → due at yearTick=12.
         // We don't perform WEEDING → expect one 10% penalty: 100 -> 90.
-        calc.updateHarvestEstimates(currentTick = 42, yearTick = 12, farms = listOf(farm))
+        calc.updateHarvestEstimates(currentTick = 42, yearTick = 13, farms = listOf(farm))
 
         assertEquals(90, potato.harvestEstimate)
     }

@@ -180,7 +180,7 @@ class Plantable(
             // ✅ step-based periodic weeding (e.g., Potato every 2 ticks)
             val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick
             val dif = currentTick - base
-            dif > 0 && dif % step == 0
+            dif > 0 && dif % step == 0 && fieldPlant.lastWeededAt != currentTick
         } else {
             val ticksInYear = Constants.MAX_YEAR_TICKS
             val sinceSow = (yearTick - fieldPlant.sowedAtTick + ticksInYear) % ticksInYear
