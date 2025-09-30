@@ -101,7 +101,7 @@ class ScenarioParser {
                 return Result.failure(ParsingException("Invalid cloud location $location"))
             clouds.add(Cloud(cloudId, location, amount, duration))
         }
-        return Result.success(clouds)
+        return Result.success(clouds.sortedBy { it.id })
     }
 
     private fun parseIncidents(
@@ -131,7 +131,7 @@ class ScenarioParser {
             }
             incidents += incident
         }
-        return Result.success(incidents)
+        return Result.success(incidents.sortedWith(compareBy<Incident> { it.tick }.thenBy { it.id }))
     }
 
     private fun createIncident(
@@ -206,7 +206,7 @@ class ScenarioParser {
             }
             cloudCreationMap[key] = id
         }
-        return Result.success(CloudCreationIncident(id, tick, cloudHandler, tileIds, amount, duration))
+        return Result.success(CloudCreationIncident(id, tick, cloudHandler, tileIds.sortedBy { it }, amount, duration))
     }
 
     private fun createAnimalAttackIncident(
@@ -218,7 +218,7 @@ class ScenarioParser {
         if (tileIds.isEmpty()) {
             return Result.failure(ValidationException("AnimalAttack incident id: $id has no forest tiles in radius"))
         }
-        return Result.success(AnimalAttackIncident(id, tick, tileIds))
+        return Result.success(AnimalAttackIncident(id, tick, tileIds.sortedBy { it }))
     }
 
     private fun createBeeHappyIncident(
@@ -232,7 +232,7 @@ class ScenarioParser {
         if (tileIds.isEmpty()) {
             return Result.failure(ParsingException("BeeHappy incident id: $id has no meadow tiles in radius"))
         }
-        return Result.success(BeeHappyIncident(id, tick, tileIds, effect))
+        return Result.success(BeeHappyIncident(id, tick, tileIds.sortedBy { it }, effect))
     }
 
     private fun createDroughtIncident(
@@ -246,7 +246,7 @@ class ScenarioParser {
                 ParsingException("Drought incident id: $id has no field or plantation tiles in radius")
             )
         }
-        return Result.success(DroughtIncident(id, tick, tileIds))
+        return Result.success(DroughtIncident(id, tick, tileIds.sortedBy { it }))
     }
 
     private fun createBrokenMachineIncident(
