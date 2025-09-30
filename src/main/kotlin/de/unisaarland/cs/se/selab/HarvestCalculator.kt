@@ -74,6 +74,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
             }
         } else {
             plant.harvestEstimate = 0
+            if (plantable.type == TileType.FIELD) {
+                plantable.plant = null
+                plantable.state = PlantableState.FALLOW
+                plantable.fallowForTicks = Constants.FALLOW_DURATION
+            }
         }
     }
     private fun isYearTickInHarvestWindow(
