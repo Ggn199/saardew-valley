@@ -1,0 +1,166 @@
+{
+  "tiles": [
+    {
+      "id": 100,
+      "coordinates": { "x": 5, "y": 1 },
+      "category": "FARMSTEAD",
+      "airflow": false,
+      "farm": 1,
+      "shed": true
+    },
+    {
+      "id": 1,
+      "coordinates": { "x": 4, "y": 2 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 4, "y": 4 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 3,
+      "coordinates": { "x": 4, "y": 6 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["PUMPKIN"]
+    },
+    {
+      "id": 5,
+      "coordinates": { "x": 5, "y": 3 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 6,
+      "coordinates": { "x": 5, "y": 5 },
+      "category": "MEADOW",
+      "airflow": false
+    },
+    {
+      "id": 8,
+      "coordinates": { "x": 6, "y": 0 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 9,
+      "coordinates": { "x": 6, "y": 2 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 10,
+      "coordinates": { "x": 6, "y": 4 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 11,
+      "coordinates": { "x": 6, "y": 6 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 12,
+      "coordinates": { "x": 6, "y": 8 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 5000,
+      "possiblePlants": ["POTATO"]
+    },
+    {
+      "id": 14,
+      "coordinates": { "x": 7, "y": 3 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 15,
+      "coordinates": { "x": 7, "y": 5 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 17,
+      "coordinates": { "x": 8, "y": 2 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 800,
+      "plant": "GRAPE"
+    },
+    {
+      "id": 18,
+      "coordinates": { "x": 8, "y": 4 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 800,
+      "plant": "GRAPE"
+    },
+    {
+      "id": 19,
+      "coordinates": { "x": 8, "y": 6 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 800,
+      "plant": "GRAPE"
+    },
+    {
+      "id": 45,
+      "coordinates": { "x": 10, "y": 4 },
+      "category": "FIELD",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 6000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 46,
+      "coordinates": { "x": 2, "y": 4 },
+      "category": "PLANTATION",
+      "airflow": true,
+      "direction": "180",
+      "farm": 1,
+      "capacity": 800,
+      "plant": "GRAPE"
+    }
+  ]
+}
