@@ -477,7 +477,6 @@ class FarmHandler(
                     sowingPlan
                 )
                 // If we reached here, at least one SOWING happened for this plan
-                // (your doSowing() marks plan.completed = true too) → count as fulfilled.
                 if (sowingPlan.completed) {
                     plansFulfilled.add(sowingPlan)
                 }
