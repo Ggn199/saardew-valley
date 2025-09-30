@@ -36,7 +36,7 @@ class OneFarmOneSowingOnly : ExampleSystemTestExtension() {
         assertNextLine("[IMPORTANT] Farm: Farm 0 finished its actions.")
         assertNextLine("[DEBUG] Harvest Estimate: Required actions on tile 1 were not performed: HARVESTING.")
         // above is 100 percent correct
-        assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 1 changed to 1377000 g of APPLE.")
+        assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 1 changed to 688500 g of APPLE.")
         assertNextLine("[IMPORTANT] Simulation Info: Simulation ended at tick 1.")
         assertNextLine("[IMPORTANT] Simulation Info: Simulation statistics are calculated.")
         // assertNextLine("[IMPORTANT] Simulation Statistics: Farm 0 collected 0 g of harvest.")

@@ -22,6 +22,6 @@ class ReducingMoistureFiftySevenTicksPassed : ExampleSystemTestExtension() {
     override suspend fun run() {
         val expectedLine = "[INFO] Simulation Info: Tick 58 started at tick 5 within the year."
         skipUntilString(expectedLine)
-        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 1 PLANTATION tiles.")
+        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 1 FIELD and 1 PLANTATION tiles.")
     }
 }

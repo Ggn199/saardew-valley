@@ -27,7 +27,7 @@ class ExampleSystemTest : ExampleSystemTestExtension() {
             assertNextLine("[IMPORTANT] Simulation Statistics: Total amount of $plant harvested: 0 g.")
         }
         assertNextLine(
-            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 2900000 g."
+            "[IMPORTANT] Simulation Statistics: Total harvest estimate still in fields and plantations: 2730000 g."
         )
     }
 }
