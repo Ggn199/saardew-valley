@@ -255,7 +255,7 @@ class ScenarioParser {
         tick: Int,
         farms: List<Farm>
     ): Result<Incident> {
-        val machineId = obj.getInt("machineid")
+        val machineId = obj.getInt("id")
         val duration = getDurationJson(obj)
         val machine = farms.flatMap { it.machines }.firstOrNull { it.id == machineId }
             ?: return Result.failure(
