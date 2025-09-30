@@ -48,19 +48,13 @@ class MachineController {
             tileMap.getTileById(it) as? Plantable
         }.filter {
             it.id in reachable
-        }.toMutableList()
+        }.sortedBy { it.id }.toMutableList()
         if (plantables.isEmpty()) return
 
         val plantablesVisited = mutableListOf<Int>()
 
         // Start with the first reachable tile
-        val first: Plantable = when (actiontype) {
-            ActionType.CUTTING -> { plantables.removeFirstOrNull() }
-            else -> {
-                val match = plantables.firstOrNull { it.plant?.plantType == plantType }
-                match?.also { plantables.remove(it) }
-            }
-        } ?: return
+        val first = plantables.removeFirst()
         moveMachineTo(machine, first)
 
         if (actiontype == ActionType.CUTTING) { // Special case for cutting
@@ -76,30 +70,18 @@ class MachineController {
             reachable = tileMap.reachableFrom(machine.locatedTileId, machine.isCarryingHarvest)
 
             val inRadius = tileMap.getTileIdsInRadius(machine.locatedTileId, 2).toSet()
-//            val nextTile = plantables
-//                .asSequence()
-//                .filter { it.id in inRadius && it.id in reachable }
-//                .minByOrNull { it.id }
-//                ?: break
-
             val nextTile = plantables
                 .asSequence()
                 .filter { it.id in inRadius && it.id in reachable }
-                .filter { actiontype == ActionType.CUTTING || it.plant?.plantType == plantType }
-                .minByOrNull { it.id } ?: break
-
-            val nextType = if (actiontype == ActionType.CUTTING) {
-                nextTile.plant?.plantType ?: plantType
-            } else {
-                plantType
-            }
+                .minByOrNull { it.id }
+                ?: break
 
             moveMachineTo(machine, nextTile)
             if (actiontype == ActionType.CUTTING) {
                 doAction(
                     machine,
                     actiontype,
-                    nextType,
+                    nextTile.plant?.plantType ?: plantType,
                     nextTile,
                     currentTick,
                     yearTick,
@@ -124,6 +106,7 @@ class MachineController {
      * @param tileMap The tile map of the farm.
      * @param plantableIds The list of plantables to act upon.
      * @param actionType The type of action to perform (e.g., irrigating, weeding, mowing).
+     * @param plantType The type of plant involved in the action.
      * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
      * @param currentTick The current tick in the simulation.
      * @param yearTick The current tick within the year.

@@ -1,0 +1,23 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "name": "Very Cool Farm",
+      "farmsteads": [24,1,41,21,28],
+      "fields": [],
+      "plantations": [20,22,23,25,50,27,29,30,10,11,40,51],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Tractor",
+          "actions": ["HARVESTING", "MOWING"],
+          "plants": ["ALMOND", "APPLE"],
+          "duration": 1,
+          "location": 24
+        }
+      ],
+      "sowingPlans": [
+      ]
+    }
+  ]
+}
