@@ -124,7 +124,6 @@ class MachineController {
      * @param tileMap The tile map of the farm.
      * @param plantableIds The list of plantables to act upon.
      * @param actionType The type of action to perform (e.g., irrigating, weeding, mowing).
-     * @param plantType The type of plant involved in the action.
      * @param farmsteadIds The list of farmstead tile IDs for returning after actions.
      * @param currentTick The current tick in the simulation.
      * @param yearTick The current tick within the year.
