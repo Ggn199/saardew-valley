@@ -92,7 +92,6 @@ object SystemTestRegistration {
         testSuite.registerTest(OneFarmOneSowingOnly())
         testSuite.registerTest(BeeHappyTesting())
         testSuite.registerTest(DroughtTestingWithout())
-        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 
     /**

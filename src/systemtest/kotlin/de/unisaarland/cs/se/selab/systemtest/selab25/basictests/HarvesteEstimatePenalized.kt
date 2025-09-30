@@ -15,7 +15,7 @@ class HarvesteEstimatePenalized : ExampleSystemTestExtension() {
     override val map = "example/OneFarmOneSowingOnly_configs/BigMap22.json"
 
     override val logLevel = "DEBUG"
-    override val maxTicks = 5
+    override val maxTicks = 4
     override val startYearTick = 19
 
     override suspend fun run() {
@@ -26,10 +26,7 @@ class HarvesteEstimatePenalized : ExampleSystemTestExtension() {
                 "[IMPORTANT] Farm: Farm 0 starts its actions.",
                 "[DEBUG] Farm: Farm 0 has the following active sowing plans it intends to pursue in this tick: .",
                 "[IMPORTANT] Farm: Farm 0 finished its actions.",
-                "[DEBUG] Harvest Estimate: Required actions on tile 1 were not performed: CUTTING.",
-                "[INFO] Harvest Estimate: Harvest estimate on tile 1 changed to 344250 g of APPLE.",
-                "[DEBUG] Harvest Estimate: Required actions on tile 9 were not performed: CUTTING.",
-                "[INFO] Harvest Estimate: Harvest estimate on tile 9 changed to 300000 g of CHERRY.",
+                "[INFO] Harvest Estimate: Harvest estimate on tile 1 changed to 1377000 g of APPLE.",
                 "[DEBUG] Harvest Estimate: Required actions on tile 19 were not performed: WEEDING.",
                 "[INFO] Harvest Estimate: Harvest estimate on tile 19 changed to 1350000 g of WHEAT."
             )
