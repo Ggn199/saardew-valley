@@ -1,5 +1,6 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest3
@@ -64,6 +65,7 @@ object SystemTestRegistration {
         testSuite.registerTest(DroughtTestingWithEstimateChanged())
         testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(BeeHappyTesting())
+        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 
     /**
@@ -90,6 +92,7 @@ object SystemTestRegistration {
         testSuite.registerTest(OneFarmOneSowingOnly())
         testSuite.registerTest(BeeHappyTesting())
         testSuite.registerTest(DroughtTestingWithout())
+        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 
     /**
