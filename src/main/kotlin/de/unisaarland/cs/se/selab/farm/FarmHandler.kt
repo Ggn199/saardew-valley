@@ -457,8 +457,9 @@ class FarmHandler(
                 )
                 // If we reached here, at least one SOWING happened for this plan
                 // (your doSowing() marks plan.completed = true too) → count as fulfilled.
-                plansFulfilled.add(sowingPlan)
-
+                if (sowingPlan.completed) {
+                    plansFulfilled.add(sowingPlan)
+                }
                 // Re-evaluate what’s left for the same plan (same as your code, but with the correct currentTick)
                 suitablePlantables = getSuitablePlantablesOrdered(
                     fieldsOfThisPlan,

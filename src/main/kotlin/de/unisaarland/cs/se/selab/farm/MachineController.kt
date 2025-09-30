@@ -210,9 +210,9 @@ class MachineController {
     }
 
     // Field-only
-    private fun doWeeding(machine: Machine, plantable: Plantable, currentTick: Int) {
+    private fun doWeeding(machine: Machine, plantable: Plantable, yearTick: Int) {
         val plant = plantable.plant as? FieldPlant ?: return
-        plant.lastWeededAt = currentTick
+        plant.lastWeededAt = yearTick
         markOperated(plantable)
         machine.logAction(ActionType.WEEDING, plantable)
     }
@@ -312,13 +312,13 @@ class MachineController {
         sowingPlan: SowingPlan?
     ) {
         if (plantable.operatedOnCurrentTick) return
-
+        if (currentTick < 0) { return } // redundant check
         when (action) {
             ActionType.SOWING -> doSowing(machine, plantType, plantable, yearTick, sowingPlan)
             ActionType.HARVESTING -> doHarvesting(machine, plantable, yearTick)
             ActionType.CUTTING -> doCutting(machine, plantable)
             ActionType.IRRIGATING -> doIrrigating(machine, plantable)
-            ActionType.WEEDING -> doWeeding(machine, plantable, currentTick)
+            ActionType.WEEDING -> doWeeding(machine, plantable, yearTick)
             ActionType.MOWING -> doMowing(machine, plantable)
         }
 
