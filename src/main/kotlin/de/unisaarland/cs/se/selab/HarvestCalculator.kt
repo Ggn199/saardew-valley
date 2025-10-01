@@ -360,7 +360,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
             if (steps > 0) {
                 val perStepPenalty = plant.plantType.moisturePenaltyInGrams
                 val reduction = steps * perStepPenalty
+
                 plant.harvestEstimate += reduction
+                plant.harvestEstimate = plant.harvestEstimate.coerceAtLeast(0)
             }
         }
     }

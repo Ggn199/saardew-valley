@@ -10,8 +10,8 @@
         {
           "id": 20,
           "name": "Tractor",
-          "actions": ["SOWING", "IRRIGATING", "WEEDING"],
-          "plants": ["POTATO"],
+          "actions": ["SOWING", "IRRIGATING", "MOWING"],
+          "plants": ["ALMOND"],
           "duration": 1,
           "location": 100
         }
@@ -20,7 +20,7 @@
         {
           "id": 5,
           "tick": 0,
-          "plant": "POTATO",
+          "plant": "WHEAT",
           "location": 9,
           "radius": 3
         }

@@ -78,7 +78,7 @@ class FarmHandler(
             currentTick,
             yearTick,
             listOf(ActionType.IRRIGATING, ActionType.WEEDING),
-            true
+            false
         )
         // only passing plantations in second call
         val plantationCandidates = plantables

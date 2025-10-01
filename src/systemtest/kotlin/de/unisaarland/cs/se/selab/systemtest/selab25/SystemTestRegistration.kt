@@ -13,6 +13,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansion
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
@@ -78,6 +79,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ScenarioParserTesting())
         testSuite.registerTest(MapParserTesting())
         testSuite.registerTest(ParserTesting())
+        testSuite.registerTest(SpamCityExpansion())
     }
 
     /**
