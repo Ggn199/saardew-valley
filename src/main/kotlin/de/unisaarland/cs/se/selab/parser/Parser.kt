@@ -213,7 +213,9 @@ class Parser {
             Pair<Int, Int>
             >
         > {
-        val cityExps = incidents.filterIsInstance<CityExpansionIncident>()
+        val cityExps = incidents.filterIsInstance<CityExpansionIncident>().sortedWith(
+            compareBy<CityExpansionIncident> { it.tick }.thenBy { it.id }
+        )
         val tickLocation = mutableMapOf<Int, Pair<Int, Int>>()
 
         for (cityExp in cityExps) {
@@ -239,7 +241,7 @@ class Parser {
             }
 
             if (neighbourTiles.none { it.type == TileType.VILLAGE }) {
-                if (neighbourTiles.none { cityExp.id in tickLocation.values.map { pair -> pair.second } }) {
+                if (neighbourTiles.none { it.id in tickLocation.values.map { pair -> pair.second } }) {
                     return Result.failure(
                         ValidationException(
                             "CityExpansionIncident ${cityExp.id} is not adjacent to a village or previous expansion."
@@ -247,7 +249,7 @@ class Parser {
                     )
                 }
             }
-            tickLocation[tick] = Pair(cityExp.location, cityExp.id)
+            tickLocation[tick] = Pair(cityExp.id, cityExp.location)
         }
         return Result.success(tickLocation)
     }
