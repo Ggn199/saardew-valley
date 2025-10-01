@@ -106,6 +106,10 @@ object SystemTestRegistration {
         testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(HarvesteEstimatePenalized())
         testSuite.registerTest(BeeHappyHarvestTesting())
+        testSuite.registerTest(FarmParserTesting())
+        testSuite.registerTest(ScenarioParserTesting())
+        testSuite.registerTest(MapParserTesting())
+        testSuite.registerTest(ParserTesting())
     }
 
     /**
@@ -131,5 +135,9 @@ object SystemTestRegistration {
         testSuite.registerTest(BeeHappyTesting())
         testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(HarvesteEstimatePenalized())
+        testSuite.registerTest(FarmParserTesting())
+        testSuite.registerTest(ScenarioParserTesting())
+        testSuite.registerTest(MapParserTesting())
+        testSuite.registerTest(ParserTesting())
     }
 }
