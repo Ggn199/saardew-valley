@@ -30,8 +30,8 @@ class DroughtIncident(
                         plant.harvestEstimate = 0
                         plantable.state = PlantableState.FALLOW
                         plantable.fallowForTicks = Constants.FALLOW_DURATION
-                        affectedIds += plantable.id
                     }
+                    affectedIds += plantable.id
                 }
                 TileType.PLANTATION -> {
                     if (plantable.plant != null) {
@@ -43,7 +43,6 @@ class DroughtIncident(
                         affectedIds += plantable.id
                     }
                 }
-
                 else -> { Unit }
             }
         }
