@@ -98,7 +98,7 @@ object Constants {
     )
     val POTATO_SOWING_WINDOW = listOf(APRIL_FIRST_HALF, APRIL_SECOND_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF)
     val POTATO_WEEDING_TICKS = emptyList<Int>() // handled by step
-    const val POTATO_WEEDING_STEP = ONE_TICK_AFTER_SOWING
+    const val POTATO_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
     val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING) // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
     const val POTATO_MAX_SUNLIGHT = 130
