@@ -5,7 +5,6 @@ import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
-import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
 /** An incident representing the drought */
@@ -26,8 +25,6 @@ class DroughtIncident(
                     plantable.moisture = 0
                     if (plantable.plant != null) {
                         // plantable.plant = null // just changed it to kill the plant at the end of the tick
-                        val plant = (plantable.plant ?: error("null assertion message")) as FieldPlant
-                        plant.harvestEstimate = 0
                         plantable.state = PlantableState.FALLOW
                         plantable.fallowForTicks = Constants.FALLOW_DURATION
                     }

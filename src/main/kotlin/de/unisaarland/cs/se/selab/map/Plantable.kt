@@ -65,16 +65,8 @@ class Plantable(
      */
     fun getMissedActions(currentTick: Int, yearTick: Int, before: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
-        if (
-            state == PlantableState.FALLOW ||
-            state == PlantableState.EMPTY ||
-            state == PlantableState.DEAD
-        ) {
-            return mutableListOf()
-        }
         if (before == 0) return mutableListOf()
         val currentPlant = plant ?: return mutableListOf()
-
         val actionsNeeded = mutableListOf<ActionType>()
 
         when (type) {
@@ -82,9 +74,9 @@ class Plantable(
                 val maxHarvestTick = currentPlant.plantType.harvestingWindow.maxOrNull()
                 val penalties = currentPlant.plantType.harvestPenalties
                 val lateHarvestWindowSize = penalties.size
-                for (i in 0 until lateHarvestWindowSize) {
+                for (i in 0 until lateHarvestWindowSize + 1) {
                     if (yearTick == maxHarvestTick?.plus(i)) {
-                        addFieldHarvestIfDue(actionsNeeded, yearTick)
+                        addFieldHarvestIfDue(actionsNeeded, yearTick, true)
                     }
                 }
                 if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
@@ -108,7 +100,7 @@ class Plantable(
         val maxHarvestTick = currentPlant.plantType.harvestingWindow.maxOrNull()
         val penalties = currentPlant.plantType.harvestPenalties
         val lateHarvestWindowSize = penalties.size
-        for (i in 0 until lateHarvestWindowSize) {
+        for (i in 0 until lateHarvestWindowSize + 1) {
             if (yearTick == maxHarvestTick?.plus(i)) {
                 addPlantationHarvestIfDue(actionsNeeded, yearTick, true)
             }
@@ -199,12 +191,13 @@ class Plantable(
 
     private fun addFieldHarvestIfDue(
         actionsNeeded: MutableList<ActionType>,
-        yearTick: Int
+        yearTick: Int,
+        missed: Boolean = false
     ) {
         val p = plant ?: return
 
         val fieldPlant = p as? FieldPlant ?: return
-        if (state != PlantableState.GROWING || p.harvestEstimate == 0) return // early-exit
+        if (!missed && (state != PlantableState.GROWING || p.harvestEstimate == 0)) return // early-exit
         when (val plantType = fieldPlant.plantType) {
             FieldPlantType.POTATO -> {
                 if (yearTick in fieldPlant.plantType.harvestingWindow) {

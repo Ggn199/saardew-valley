@@ -74,11 +74,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
             }
         } else {
             plant.harvestEstimate = 0
-            if (plantable.type == TileType.FIELD) {
-                plantable.plant = null
-                plantable.state = PlantableState.FALLOW
-                plantable.fallowForTicks = Constants.FALLOW_DURATION
-            }
         }
     }
     private fun isYearTickInHarvestWindow(
@@ -143,19 +138,15 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyAnimalEffects(plantable)
 
         val after = plantable.plant?.harvestEstimate
-        if (before != after) {
+        if (before != after && after != null) {
             printMissedActions(currentTick, yearTick, plantable, before)
-        }
-        if (after != null) {
             printHarvestEstimatesChanged(plantable, before, after, yearTick)
         }
-
         if (
-            plant.harvestEstimate == 0 &&
-            plantable.type == TileType.FIELD
+            plantable.type == TileType.FIELD && (plant.harvestEstimate == 0 || plantable.state == PlantableState.FALLOW)
         ) {
             plantable.plant = null
-            if (plantable.state != PlantableState.FALLOW) {
+            if (plantable.state == PlantableState.GROWING) {
                 plantable.state = PlantableState.FALLOW
                 plantable.fallowForTicks = Constants.FALLOW_DURATION
             }
@@ -193,6 +184,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
         }
         if (after != null) {
             printHarvestEstimatesChanged(plantable, before, after, yearTick)
+        }
+        if (plantable.state == PlantableState.DEAD) {
+            plantable.plant = null
         }
     }
 
@@ -358,9 +352,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
         val moisture = plantable.moisture
         if (moisture <= 0) {
             plant.harvestEstimate = 0
-            if (plantable.type == TileType.FIELD) {
-                plantable.plant = null
-            }
             return
         }
         if (moisture < minMoist) {
