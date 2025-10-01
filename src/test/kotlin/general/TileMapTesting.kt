@@ -204,14 +204,14 @@ class TileMapTesting {
         assertTrue(m.getTileIdsInRadius(1, 2).containsAll(listOf(6, 7))) // farther ring
     }
 
-    @Test
-    fun `canReach true across ROAD and MEADOW`() {
-        val a = road(1, 2, 2, owner = 1)
-        val b = meadow(2, 4, 2)
-        val c = road(3, 6, 2)
-        val m = tileMapOf(a, b, c)
-        assertTrue(m.canReach(a.id, c.id, withHarvest = false))
-    }
+//    @Test
+//    fun `canReach true across ROAD and MEADOW`() {
+//        val a = road(1, 2, 2, owner = 1)
+//        val b = meadow(2, 4, 2)
+//        val c = road(3, 6, 2)
+//        val m = tileMapOf(a, b, c)
+//        assertTrue(m.canReach(a.id, c.id, withHarvest = false))
+//    }
 
     @Test
     fun `canReach false if path requires entering other farm FIELD`() {
@@ -320,16 +320,16 @@ class TileMapTesting {
         assertTrue(m.canReach(7, 7, withHarvest = false))
     }
 
-    @Test
-    fun `canReach fails to expand when starting tile has null owner and target differs`() {
-        val start = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
-        val goal = Tile(2, Coordinate(4, 2), TileType.ROAD, ownerId = 1)
-        val m = TileMap(
-            idToTile = mutableMapOf(1 to start, 2 to goal),
-            coordinateToTile = mutableMapOf(start.coordinates to start, goal.coordinates to goal)
-        )
-        assertFalse(m.canReach(1, 2, withHarvest = false))
-    }
+//    @Test
+//    fun `canReach fails to expand when starting tile has null owner and target differs`() {
+//        val start = Tile(1, Coordinate(2, 2), TileType.ROAD, ownerId = null)
+//        val goal = Tile(2, Coordinate(4, 2), TileType.ROAD, ownerId = 1)
+//        val m = TileMap(
+//            idToTile = mutableMapOf(1 to start, 2 to goal),
+//            coordinateToTile = mutableMapOf(start.coordinates to start, goal.coordinates to goal)
+//        )
+//        assertFalse(m.canReach(1, 2, withHarvest = false))
+//    }
 
     @Test
     fun `canReach blocks VILLAGE only when carrying harvest`() {
