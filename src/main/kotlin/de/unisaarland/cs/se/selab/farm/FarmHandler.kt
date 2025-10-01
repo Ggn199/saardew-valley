@@ -516,10 +516,13 @@ class FarmHandler(
         for (plantable in requiring) {
             val plant = plantable.plant ?: continue
             val suitableMachines = getSuitableMachinesOrdered(action, machines, plant.plantType)
-
+            // Precompute once: reachable set (no harvest) for each machine at its current position
+            val reachCache = machines.associateBy({ it.id }) { machine ->
+                computeReachableSetLikeCanReach(tilemap, machine.locatedTileId, withHarvest = false)
+            }
             // Pick the first machine that can reach this plantable
             val selectedMachine = suitableMachines.firstOrNull { machine ->
-                tilemap.canReach(machine.locatedTileId, plantable.id, machine.isCarryingHarvest)
+                plantable.id in reachCache[machine.id].orEmpty()
             } ?: continue // if none found, skip to next plantable
 
             val compatibleIds = if (action == ActionType.CUTTING) {
@@ -548,6 +551,31 @@ class FarmHandler(
                 )
             }
         }
+    }
+    private fun computeReachableSetLikeCanReach(
+        tileMap: TileMap,
+        startId: Int,
+        withHarvest: Boolean
+    ): Set<Int> {
+        val startTile = tileMap.getTileById(startId) ?: return emptySet()
+        val machineFarmId = startTile.ownerId ?: return setOf(startId)
+
+        val visited = mutableSetOf<Int>()
+        val q = ArrayDeque<Int>()
+        visited.add(startId)
+        q.add(startId)
+
+        while (q.isNotEmpty()) {
+            val curId = q.removeFirst()
+            val cur = tileMap.getTileById(curId) ?: continue
+            for (adj in tileMap.getAdjacentTiles(cur)) {
+                if (adj.id !in visited && tileMap.isValidStep(adj, machineFarmId, withHarvest)) {
+                    visited.add(adj.id)
+                    q.add(adj.id)
+                }
+            }
+        }
+        return visited
     }
 
     private fun helper(plantable: Plantable?): Boolean {
