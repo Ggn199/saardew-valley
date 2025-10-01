@@ -189,7 +189,7 @@ class PlantActionsTesting {
             machine = m,
             tileMap = map,
             plantableIds = mutableListOf(a.id, b.id, c.id),
-            actiontype = ActionType.HARVESTING,
+            actionType = ActionType.HARVESTING,
             plantType = FieldPlantType.WHEAT,
             farmsteadIds = listOf(a.id),
             currentTick = 50,
