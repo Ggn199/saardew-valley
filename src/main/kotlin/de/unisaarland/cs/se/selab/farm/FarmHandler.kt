@@ -439,7 +439,7 @@ class FarmHandler(
                 getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
 
             while (suitablePlantables.isNotEmpty() && suitableMachines.isNotEmpty()) {
-                // sorting machines according to duration then by id
+                // sorting machines according to duration the n by id
                 val machine = suitableMachines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList().first()
                 val unreachablePlantable = suitablePlantables.first()
                 machineController.runMachine(
@@ -458,7 +458,7 @@ class FarmHandler(
                 if (sowingPlan.completed) {
                     plansFulfilled.add(sowingPlan)
                 }
-                // Re-evaluate what’s left for the same plan (same as your code, but with the correct currentTick)
+                // Re-evaluate what’s left for the same plan
                 suitablePlantables = getSuitablePlantablesOrdered(
                     fieldsOfThisPlan,
                     sowingPlan.fieldPlantType,
