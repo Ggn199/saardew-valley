@@ -40,7 +40,7 @@ class DroughtIncident(
                         affectedIds += plantable.id
                     }
                 }
-                else -> { Unit }
+                else -> { }
             }
         }
 
