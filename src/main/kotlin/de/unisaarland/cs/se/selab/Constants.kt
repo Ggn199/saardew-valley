@@ -74,7 +74,10 @@ object Constants {
     const val ONE_TICK_AFTER_SOWING = 1
     const val TWO_TICKS_AFTER_SOWING = 2
     const val THREE_TICKS_AFTER_SOWING = 3
-    const val NINE_TICKS_AFTER_SOWING = 9
+
+    // const val NINE_TICKS_AFTER_SOWING = 9
+    const val TEN_TICKS_AFTER_SOWING = 10
+    const val FOUR_TICKS_AFTER_SOWING = 4
 
     // Generic penalty factors
     const val PENALTY_FULL_LOSS = 0.0
@@ -95,7 +98,7 @@ object Constants {
     )
     val POTATO_SOWING_WINDOW = listOf(APRIL_FIRST_HALF, APRIL_SECOND_HALF, MAY_FIRST_HALF, MAY_SECOND_HALF)
     val POTATO_WEEDING_TICKS = emptyList<Int>() // handled by step
-    const val POTATO_WEEDING_STEP = TWO_TICKS_AFTER_SOWING
+    const val POTATO_WEEDING_STEP = ONE_TICK_AFTER_SOWING
     val POTATO_POLLINATION = listOf(THREE_TICKS_AFTER_SOWING) // 3 ticks after sowing
     const val POTATO_MIN_MOISTURE = 500
     const val POTATO_MAX_SUNLIGHT = 130
@@ -108,7 +111,7 @@ object Constants {
     val WHEAT_SOWING_WINDOW = listOf(OCTOBER_FIRST_HALF, OCTOBER_SECOND_HALF)
     val WHEAT_WEEDING_STEP = null
     val WHEAT_POLLINATION = emptyList<Int>() // May self-pollinates
-    val WHEAT_WEEDING_TICKS = listOf(THREE_TICKS_AFTER_SOWING, NINE_TICKS_AFTER_SOWING)
+    val WHEAT_WEEDING_TICKS = listOf(FOUR_TICKS_AFTER_SOWING, TEN_TICKS_AFTER_SOWING)
     const val WHEAT_MIN_MOISTURE = 450
     const val WHEAT_MAX_SUNLIGHT = 90
     const val WHEAT_INITIAL_ESTIMATE = 1_500_000
