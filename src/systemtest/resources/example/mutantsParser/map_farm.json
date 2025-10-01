@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "name": "Sunshine Farm",
+      "farmsteads": [4],
+      "fields": [2],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 101,
+          "name": "Old Tractor",
+          "actions": ["SOWING", "HARVESTING"],
+          "plants": ["WHEAT"],
+          "duration": 5,
+          "location": 4
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

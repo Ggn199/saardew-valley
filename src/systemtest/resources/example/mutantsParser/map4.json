@@ -1,0 +1,46 @@
+{
+  "tiles": [
+    {
+      "id": 1,
+      "coordinates": { "x": 0, "y": 0 },
+      "category": "VILLAGE"
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 0, "y": 4 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 10,
+      "coordinates": { "x": 1, "y": 1 },
+      "category": "FARMSTEAD",
+      "farm": 1,
+      "shed": true,
+      "airflow": false
+    },
+    {
+      "id": 11,
+      "coordinates": { "x": 2, "y": 2 },
+      "category": "FIELD",
+      "farm": 1,
+      "airflow": false,
+      "capacity": 1000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 20,
+      "coordinates": { "x": 5, "y": 1 },
+      "category": "FARMSTEAD",
+      "farm": 2,
+      "shed": true,
+      "airflow": false
+    },
+    {
+      "id": 25,
+      "coordinates": { "x": 6, "y": 6 },
+      "category": "ROAD",
+      "airflow": false
+    }
+  ]
+}

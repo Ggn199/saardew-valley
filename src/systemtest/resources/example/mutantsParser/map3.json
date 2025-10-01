@@ -1,0 +1,53 @@
+{
+  "tiles": [
+    {
+      "id": 1,
+      "coordinates": { "x": 1, "y": 1 },
+      "category": "VILLAGE"
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 3, "y": 1 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 3,
+      "coordinates": { "x": 3, "y": 3 },
+      "category": "MEADOW",
+      "airflow": false
+    },
+    {
+      "id": 4,
+      "coordinates": { "x": 2, "y": 2 },
+      "category": "FIELD",
+      "farm": 1,
+      "airflow": false,
+      "capacity": 1000,
+      "possiblePlants": ["WHEAT"]
+    },
+    {
+      "id": 5,
+      "coordinates": { "x": 5, "y": 1 },
+      "category": "ROAD",
+      "airflow": false
+    },
+    {
+      "id": 6,
+      "coordinates": { "x": 4, "y": 2 },
+      "category": "PLANTATION",
+      "farm": 1,
+      "airflow": false,
+      "capacity": 1500,
+      "plant": "APPLE"
+    },
+    {
+      "id": 100,
+      "coordinates": { "x": 1, "y": 3 },
+      "category": "FARMSTEAD",
+      "farm": 1,
+      "shed": true,
+      "airflow": false
+    }
+  ]
+}

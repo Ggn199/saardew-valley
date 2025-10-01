@@ -1,0 +1,19 @@
+{
+  "clouds": [
+    {
+      "id": 1,
+      "location": 0,
+      "duration": -1,
+      "amount": 5000
+    }
+  ],
+  "incidents": [
+    {
+      "id": 1,
+      "type": "BROKEN_MACHINE",
+      "tick": 10,
+      "duration": 3,
+      "machineId": 101
+    }
+  ]
+}

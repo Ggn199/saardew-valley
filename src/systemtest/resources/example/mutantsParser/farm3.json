@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "name": "Validator Farm",
+      "farmsteads": [100],
+      "fields": [4],
+      "plantations": [6],
+      "machines": [
+        {
+          "id": 101,
+          "name": "Reliable Harvester",
+          "actions": ["HARVESTING"],
+          "plants": ["WHEAT", "APPLE"],
+          "duration": 4,
+          "location": 100
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

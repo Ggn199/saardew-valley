@@ -1,0 +1,55 @@
+{
+  "clouds": [
+    {
+      "id": 1,
+      "location": 4,
+      "duration": -1,
+      "amount": 5000
+    }
+  ],
+  "incidents": [
+    {
+      "id": 10,
+      "type": "BROKEN_MACHINE",
+      "tick": 5,
+      "duration": 2,
+      "machineId": 101
+    },
+    {
+      "id": 10,
+      "type": "DROUGHT",
+      "tick": 20,
+      "location": 4,
+      "radius": 0
+    },
+    {
+      "id": 20,
+      "type": "ANIMAL_ATTACK",
+      "tick": 15,
+      "location": 3,
+      "radius": 0
+    },
+    {
+      "id": 30,
+      "type": "CITY_EXPANSION",
+      "tick": 25,
+      "location": 6
+    },
+    {
+      "id": 40,
+      "type": "BROKEN_MACHINE",
+      "tick": 30,
+      "duration": 5,
+      "machineId": 999
+    },
+    {
+      "id": 50,
+      "type": "CLOUD_CREATION",
+      "tick": 2,
+      "location": 99,
+      "radius": 0,
+      "duration": 1,
+      "amount": 1000
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "tiles": [
+    {
+      "id": 0,
+      "coordinates": { "x": 0, "y": 0 },
+      "category": "VILLAGE"
+    },
+    {
+      "id": 1,
+      "coordinates": { "x": 1, "y": 1 },
+      "category": "ROAD",
+      "airflow": false
+    },
+    {
+      "id": 2,
+      "coordinates": { "x": 0, "y": 2 },
+      "category": "FIELD",
+      "farm": 1,
+      "airflow": false,
+      "capacity": 1000,
+      "possiblePlants": ["WHEAT", "POTATO"]
+    },
+    {
+      "id": 3,
+      "coordinates": { "x": 0, "y": 2 },
+      "category": "FOREST",
+      "airflow": false
+    },
+    {
+      "id": 4,
+      "coordinates": { "x": 2, "y": 2 },
+      "category": "FARMSTEAD",
+      "farm": 1,
+      "airflow": false,
+      "shed": true
+    },
+    {
+      "id": 5,
+      "coordinates": { "x": 3, "y": 4 },
+      "category": "MEADOW",
+      "airflow": false
+    }
+  ]
+}

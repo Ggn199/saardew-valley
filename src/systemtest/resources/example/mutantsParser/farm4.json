@@ -1,0 +1,38 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "name": "Cross-Validation Farm 1",
+      "farmsteads": [10],
+      "fields": [],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 101,
+          "name": "Machine A",
+          "actions": ["SOWING"],
+          "plants": ["WHEAT"],
+          "duration": 5,
+          "location": 10
+        }
+      ],
+      "sowingPlans": [
+        {
+          "id": 1,
+          "tick": 2,
+          "plant": "WHEAT",
+          "fields": [11]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Cross-Validation Farm 2",
+      "farmsteads": [20],
+      "fields": [11],
+      "plantations": [],
+      "machines": [],
+      "sowingPlans": []
+    }
+  ]
+}
