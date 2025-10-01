@@ -2,11 +2,18 @@
   "clouds": [],
   "incidents": [
     {
-      "id": 3,
+      "id": 5,
       "type": "ANIMAL_ATTACK",
-      "tick": 2,
+      "tick": 0,
       "location": 40,
-      "radius": 0
+      "radius": 3
+    },
+    {
+      "id": 6,
+      "type": "ANIMAL_ATTACK",
+      "tick": 0,
+      "location": 40,
+      "radius": 3
     }
   ]
 }

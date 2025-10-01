@@ -16,7 +16,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 2,
@@ -26,7 +26,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 3,
@@ -36,7 +36,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 5,
@@ -58,7 +58,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 9,
@@ -68,7 +68,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 10,
@@ -78,7 +78,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 11,
@@ -88,7 +88,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 12,
@@ -98,7 +98,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 5000,
-      "possiblePlants": ["POTATO"]
+      "possiblePlants": ["WHEAT"]
     },
     {
       "id": 14,
@@ -120,7 +120,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 6000,
-      "plant": "GRAPE"
+      "plant": "ALMOND"
     },
     {
       "id": 18,
@@ -130,7 +130,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 6000,
-      "plant": "GRAPE"
+      "plant": "ALMOND"
     },
     {
       "id": 19,
@@ -140,7 +140,7 @@
       "direction": "180",
       "farm": 1,
       "capacity": 6000,
-      "plant": "GRAPE"
+      "plant": "ALMOND"
     },
     {
       "id": 40,
@@ -150,7 +150,7 @@
     },
     {
       "id": 45,
-      "coordinates": { "x": 10, "y": 4 },
+      "coordinates": { "x": 10, "y": 2 },
       "category": "FIELD",
       "airflow": true,
       "direction": "180",
@@ -160,13 +160,13 @@
     },
     {
       "id": 46,
-      "coordinates": { "x": 10, "y": 2 },
+      "coordinates": { "x": 10, "y": 4 },
       "category": "PLANTATION",
       "airflow": true,
       "direction": "180",
       "farm": 1,
       "capacity": 6000,
-      "plant": "APPLE"
+      "plant": "ALMOND"
     }
   ]
 }
