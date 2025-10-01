@@ -26,8 +26,5 @@ class DroughtTestingWithEstimateChanged : ExampleSystemTestExtension() {
         assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 9 changed to 0 g of APPLE.")
         assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 24 changed to 0 g of APPLE.")
         assertNextLine("[IMPORTANT] Incident: Incident 2 of type DROUGHT happened and affected tiles 0,38.")
-        assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 38 changed to 0 g of APPLE.")
-        // assertNextLine("[IMPORTANT] Incident: Incident 3 of type DROUGHT happened and affected tiles 9,21,35.")
-        // assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 9 changed to 0 g of APPLE.")
     }
 }

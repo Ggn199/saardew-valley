@@ -1,10 +1,14 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyHarvestTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkin
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkinRest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkinRestPart
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest3
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest4
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
@@ -66,6 +70,10 @@ object SystemTestRegistration {
         testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(BeeHappyTesting())
         testSuite.registerTest(BeeHappyHarvestTesting())
+        testSuite.registerTest(BeeHappyPumpkin())
+        testSuite.registerTest(BeeHappyPumpkinRest())
+        testSuite.registerTest(BeeHappyPumpkinRestPart())
+        testSuite.registerTest(DroughtBeeHappyTest())
     }
 
     /**

@@ -1,0 +1,11 @@
+{
+  "tiles": [
+    { "id": 9,  "coordinates": { "x": 0,   "y": 0 },  "category": "PLANTATION", "airflow": true,  "direction": "270", "farm": 1, "capacity": 1000, "plant": "GRAPE"},
+    { "id": 20, "coordinates": { "x": 0,   "y": -2 }, "category": "ROAD",       "airflow": true,  "direction": "45"  },
+    { "id": 19, "coordinates": { "x": -1,   "y": 1 },  "category": "MEADOW",     "airflow": true,  "direction": "315" },
+    { "id": 26, "coordinates": { "x": 1,   "y": -1 },  "category": "MEADOW",     "airflow": true,  "direction": "225" },
+    { "id": 27, "coordinates": { "x": -1,   "y": -1 }, "category": "MEADOW",     "airflow": true,  "direction": "135" },
+    { "id": 15, "coordinates": { "x": 1,   "y": 1 }, "category": "MEADOW",     "airflow": true,  "direction": "135" },
+    { "id": 30, "coordinates": { "x": -1,   "y": -3 }, "category": "FARMSTEAD",  "airflow": false,  "farm": 1,"shed": true }
+  ]
+}
