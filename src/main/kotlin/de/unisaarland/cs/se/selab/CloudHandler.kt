@@ -234,11 +234,9 @@ class CloudHandler(
     private fun resetAllClouds() {
         // reduce duration by 1
         for (cloud in clouds) {
+            cloud.tileTraversalsLeft = MAX_TILE_TRAVERSALS
             if (cloud.duration == -1) continue
             cloud.duration -= 1
-        }
-        for (cloud in clouds) {
-            cloud.tileTraversalsLeft = MAX_TILE_TRAVERSALS
         }
     }
 
