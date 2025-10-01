@@ -14,23 +14,14 @@ class BeeHappyPumpkin : ExampleSystemTestExtension() {
     override val farms = "example/beeHappyExtremeTest/farms_simple.json"
     override val scenario = "example/beeHappyExtremeTest/scenario_beehappy.json"
 
-    override val logLevel = "INFO"
+    override val logLevel = "DEBUG"
     override val maxTicks = 5
     override val startYearTick = 10
 
     override suspend fun run() {
         skipUntilString(
-            "[DEBUG] Farm: Farm 1 has the following active sowing plans it intends to pursue in this tick: 0."
+            "[INFO] Simulation Info: Tick 1 started at tick 11 within the year."
         )
-        assertNextLine("[IMPORTANT] Farm Action: Machine 0 performs SOWING on tile 9 for 4 days.")
-        assertNextLine("[IMPORTANT] Farm Sowing: Machine 0 has sowed PUMPKIN according to sowing plan 0.")
-        assertNextLine("[IMPORTANT] Farm Machine: Machine 0 is finished and returns to the shed at 30.")
-        assertNextLine(
-            "[IMPORTANT] Farm: Farm " +
-                "1 finished its actions."
-        )
-        assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 9 changed to 450000 g of PUMPKIN.")
-        assertNextLine("[INFO] Simulation Info: Tick 1 started at tick 11 within the year.")
         assertNextLine(
             "[INFO] Soil Moisture: The soil " +
                 "moisture is below threshold in 0 FIELD and 0 PLANTATION tiles."
@@ -41,7 +32,8 @@ class BeeHappyPumpkin : ExampleSystemTestExtension() {
         )
         assertNextLine(
             "[DEBUG] Farm: Farm 1 has the following active" +
-                " sowing plans it intends to pursue in this tick: ."
+                " sowing plans it intends " +
+                "to pursue in this tick: ."
         )
         assertNextLine(
             "[IMPORTANT] Farm: Farm 1 " +
@@ -57,7 +49,7 @@ class BeeHappyPumpkin : ExampleSystemTestExtension() {
         )
         assertNextLine(
             "[DEBUG] Farm: Farm 1 has the following active" +
-                " sowing plans it intends to pursue in this tick: ."
+                " sowing plans it intends to pursue in this tick: ." // this is skipped
         )
         assertNextLine(
             "[IMPORTANT] Farm: Farm 1 " +

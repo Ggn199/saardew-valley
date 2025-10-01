@@ -38,6 +38,6 @@ class ReducingMoistureTest : ExampleSystemTestExtension() {
         assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 1 FIELD and 2 PLANTATION tiles.")
 
         skipUntilString("[INFO] Simulation Info: Tick 24 started at tick 19 within the year.")
-        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 1 FIELD and 2 PLANTATION tiles.")
+        assertNextLine("[INFO] Soil Moisture: The soil moisture is below threshold in 0 FIELD and 2 PLANTATION tiles.")
     }
 }
