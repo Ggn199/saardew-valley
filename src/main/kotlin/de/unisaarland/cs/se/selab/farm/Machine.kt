@@ -41,6 +41,6 @@ data class Machine(
      * @return true if the machine is available, false otherwise.
      */
     fun isAvailable(): Boolean {
-        return !used && brokenTicksLeft == 0 && dayCounter + duration <= Constants.DAYS_IN_TICK
+        return !used && brokenTicksLeft == 0 && dayCounter + duration <= Constants.DAYS_IN_TICK && !stuck
     }
 }
