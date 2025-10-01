@@ -25,14 +25,11 @@ class CityExpansionIncident(
             direction = null, // no airflow direction
             shed = false // no shed on a village tile
         )
-
         // Update both indices in TileMap
         map.idToTile[newVillageTile.id] = newVillageTile
         map.coordinateToTile[newVillageTile.coordinates] = newVillageTile
-
-        cloudHandler.isCloudInVillage()
-
         // Log the incident
         Logger.logIncident(id, "CITY_EXPANSION", listOf(location))
+        cloudHandler.isCloudInVillage() // Destroy cloud if it is on a village tile
     }
 }
