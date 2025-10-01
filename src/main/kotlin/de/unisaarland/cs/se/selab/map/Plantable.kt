@@ -63,7 +63,7 @@ class Plantable(
      * @param yearTick the current tick within the year
      * @return list of missed actions that should have been performed on the tile
      */
-    fun getMissedActions(currentTick: Int, yearTick: Int): MutableList<ActionType> {
+    fun getMissedActions(currentTick: Int, yearTick: Int, before: Int): MutableList<ActionType> {
         if (type != TileType.FIELD && type != TileType.PLANTATION) return mutableListOf()
         if (
             state == PlantableState.FALLOW ||
@@ -72,6 +72,7 @@ class Plantable(
         ) {
             return mutableListOf()
         }
+        if (before == 0) return mutableListOf()
         val currentPlant = plant ?: return mutableListOf()
 
         val actionsNeeded = mutableListOf<ActionType>()
@@ -104,22 +105,20 @@ class Plantable(
         yearTick: Int,
         currentPlant: Plant
     ) {
-        val harvestEstimate = currentPlant.harvestEstimate
-        if (harvestEstimate == 0) return
         val maxHarvestTick = currentPlant.plantType.harvestingWindow.maxOrNull()
         val penalties = currentPlant.plantType.harvestPenalties
         val lateHarvestWindowSize = penalties.size
         for (i in 0 until lateHarvestWindowSize) {
             if (yearTick == maxHarvestTick?.plus(i)) {
-                addPlantationHarvestIfDue(actionsNeeded, yearTick)
+                addPlantationHarvestIfDue(actionsNeeded, yearTick, true)
             }
+        }
+        if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
+            addIrrigatingIfNeeded(actionsNeeded)
         }
         val planta = currentPlant as? PlantationPlant ?: return
         if (yearTick == planta.plantType.cuttingWindow.last() && !planta.alreadyCut) {
             addPlantationCuttingIfDue(actionsNeeded, yearTick)
-        }
-        if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
-            addIrrigatingIfNeeded(actionsNeeded)
         }
         addPlantationMowingIfDue(actionsNeeded, yearTick)
     }
@@ -274,9 +273,10 @@ class Plantable(
 
     private fun addPlantationHarvestIfDue(
         actionsNeeded: MutableList<ActionType>,
-        yearTick: Int
+        yearTick: Int,
+        missed: Boolean = false
     ) {
-        if (plant?.harvestEstimate == 0) return
+        if (!missed && plant?.harvestEstimate == 0) return
         if (state != PlantableState.GROWING) return
         when (val pt = (plant?.plantType ?: error("null assertion message 1")) as PlantationPlantType) {
             PlantationPlantType.APPLE,

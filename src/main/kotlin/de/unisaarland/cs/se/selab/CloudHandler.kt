@@ -152,14 +152,14 @@ class CloudHandler(
                 Logger.logCloudMoveSunlight(oldTile.id, sunlight)
             }
         }
-        cloud.location = targetTileId
         cloud.tileTraversalsLeft -= 1
-        // Find if there is a cloud on the target til
+        // Find if there is a cloud on the target tile
         val mergingCloud = shouldMerge(cloud)
         if (mergingCloud != null) {
             mergeClouds(cloud, mergingCloud)
             return
         }
+        cloud.location = targetTileId
 
         if (targetTile?.type == TileType.VILLAGE) {
             Logger.logCloudGotStuck(cloud.id, cloud.location)
@@ -233,12 +233,12 @@ class CloudHandler(
 
     private fun resetAllClouds() {
         // reduce duration by 1
-        for (cloudId in clouds.map { it.id }) {
-            val c = clouds.firstOrNull { it.id == cloudId } ?: continue
-            if (c.duration != -1) {
-                c.duration -= 1
-            }
-            c.tileTraversalsLeft = MAX_TILE_TRAVERSALS
+        for (cloud in clouds) {
+            if (cloud.duration == -1) continue
+            cloud.duration -= 1
+        }
+        for (cloud in clouds) {
+            cloud.tileTraversalsLeft = MAX_TILE_TRAVERSALS
         }
     }
 

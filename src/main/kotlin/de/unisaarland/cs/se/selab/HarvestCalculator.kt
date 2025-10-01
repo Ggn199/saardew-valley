@@ -109,7 +109,6 @@ class HarvestCalculator(private var tilemap: TileMap) {
 
                 val plantable = tile as? Plantable ?: return@forEach
                 val plant = plantable.plant ?: return@forEach
-                printMissedActions(currentTick, yearTick, plantable)
                 if (plant.plantType is FieldPlantType) {
                     processFieldPlantable(plantable, plant, currentTick, yearTick)
                 } else {
@@ -144,9 +143,13 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyAnimalEffects(plantable)
 
         val after = plantable.plant?.harvestEstimate
-        if (after != null) {
-            printHarvestEstimatesChanged(plantable, before, after)
+        if (before != after) {
+            printMissedActions(currentTick, yearTick, plantable, before)
         }
+        if (after != null) {
+            printHarvestEstimatesChanged(plantable, before, after, yearTick)
+        }
+
         if (
             plant.harvestEstimate == 0 &&
             plantable.type == TileType.FIELD
@@ -165,12 +168,11 @@ class HarvestCalculator(private var tilemap: TileMap) {
         currentTick: Int,
         yearTick: Int
     ) {
-        val before = plant.harvestEstimate
-
         if (yearTick == Constants.NOVEMBER_FIRST_HALF) {
             if (plantable.state == PlantableState.DEAD) return
             plant.harvestEstimate = plant.plantType.initialHarvestEstimate
         }
+        val before = plant.harvestEstimate
 
         // Common effects
         checkAndApplySunlightEffects(plantable)
@@ -186,17 +188,24 @@ class HarvestCalculator(private var tilemap: TileMap) {
         checkAndApplyAnimalEffects(plantable)
 
         val after = plantable.plant?.harvestEstimate
+        if (before != after) {
+            printMissedActions(currentTick, yearTick, plantable, before)
+        }
         if (after != null) {
-            printHarvestEstimatesChanged(plantable, before, after)
+            printHarvestEstimatesChanged(plantable, before, after, yearTick)
         }
     }
 
     private fun printHarvestEstimatesChanged(
         plantable: Plantable,
         currentEstimate: Int,
-        estimateAfterEffects: Int
+        estimateAfterEffects: Int,
+        yearTick: Int
     ) {
-        if (currentEstimate != estimateAfterEffects) {
+        if (
+            currentEstimate != estimateAfterEffects ||
+            (yearTick == Constants.NOVEMBER_FIRST_HALF && plantable.type == TileType.PLANTATION)
+        ) {
             plantable.plant?.let { plant ->
                 Logger.logHarvestEstimateChanged(
                     plantable.id,
@@ -211,8 +220,8 @@ class HarvestCalculator(private var tilemap: TileMap) {
     //    if (plantable.plant == null && plantable.harvestedAmountInTick != 0) return
     // }
 
-    private fun printMissedActions(currentTick: Int, yearTick: Int, plantable: Plantable) {
-        val missedActions = plantable.getMissedActions(currentTick, yearTick)
+    private fun printMissedActions(currentTick: Int, yearTick: Int, plantable: Plantable, before: Int) {
+        val missedActions = plantable.getMissedActions(currentTick, yearTick, before)
         if (missedActions.isNotEmpty()) {
             val sortedMissedActions = missedActions.sortedBy { action ->
                 when (action) {
@@ -358,13 +367,9 @@ class HarvestCalculator(private var tilemap: TileMap) {
             val deficit = minMoist - moisture
             val steps = deficit / Constants.MOISTURE_PENALTY_HELPER
             if (steps > 0) {
-                val perStepPenalty = plant.plantType.moisturePenaltyInGrams.toDouble()
+                val perStepPenalty = plant.plantType.moisturePenaltyInGrams
                 val reduction = steps * perStepPenalty
-                plant.harvestEstimate =
-                    (
-                        plant.harvestEstimate -
-                            reduction
-                        ).coerceAtLeast(0.0).let { floor(it).toInt() }
+                plant.harvestEstimate += reduction
             }
         }
     }
