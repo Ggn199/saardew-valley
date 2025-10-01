@@ -301,13 +301,15 @@ class CloudHandler(
      * If a cloud is found in a village, it is destroyed and logged.
      */
     fun isCloudInVillage() {
+        val cloudsToRemove = mutableListOf<Cloud>()
         for (cloud in clouds) {
             val tile = tilemap.idToTile[cloud.location]
             if (tile?.type == TileType.VILLAGE) {
                 Logger.logCloudGotStuck(cloud.id, cloud.location)
-                destroyCloud(cloud)
+                cloudsToRemove.add(cloud)
             }
         }
+        cloudsToRemove.forEach { destroyCloud(it) }
     }
 
     /**
