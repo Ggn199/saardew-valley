@@ -323,7 +323,7 @@ class HarvestCalculatorTesting {
         val calc = HarvestCalculator(map)
 
         // Tick 22: 3 ticks after sowing → weeding required
-        calc.updateHarvestEstimates(currentTick = 10, yearTick = 23, farms = listOf(farm))
+        calc.updateHarvestEstimates(currentTick = 10, yearTick = 22, farms = listOf(farm))
 
         // Expect 10% penalty → 1,350,000
         assertEquals(90, wheat.harvestEstimate)

@@ -58,8 +58,8 @@ class PlantActionsTesting {
         val sowTick = Constants.OCTOBER_FIRST_HALF
         val field = fieldWithWheat(1, sowedAtTick = sowTick)
         val actions = field.getRequiredActions(
-            currentTick = sowTick,
-            yearTick = sowTick + 4
+            currentTick = sowTick + 3,
+            yearTick = Constants.NOVEMBER_SECOND_HALF
         )
         assertTrue(actions.contains(ActionType.WEEDING))
     }
@@ -70,7 +70,7 @@ class PlantActionsTesting {
         val field = fieldWithWheat(1, sowedAtTick = sowTick)
         val actions = field.getRequiredActions(
             currentTick = 3,
-            yearTick = 5
+            yearTick = 4
         )
         assertTrue(actions.contains(ActionType.WEEDING))
     }
@@ -83,7 +83,7 @@ class PlantActionsTesting {
         )
         val actions = field.getRequiredActions(
             currentTick = 10,
-            yearTick = Constants.MARCH_FIRST_HALF + 1
+            yearTick = Constants.MARCH_FIRST_HALF
         )
         assertTrue(actions.contains(ActionType.WEEDING))
     }

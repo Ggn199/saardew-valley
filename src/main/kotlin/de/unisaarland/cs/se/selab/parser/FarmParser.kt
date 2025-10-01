@@ -98,7 +98,7 @@ class FarmParser {
             .getOrElse { ex -> return Result.failure(ex) }
 
         val sowingPlansArray = farmObj.getJSONArray("sowingPlans")
-        val sowingPlans: List<SowingPlan> = parseSowingPlans(sowingPlansArray, tileMap, machines, fields)
+        val sowingPlans: List<SowingPlan> = parseSowingPlans(sowingPlansArray, tileMap, fields)
             .getOrElse { ex -> return Result.failure(ex) }
 
         return Result.success(
@@ -259,7 +259,6 @@ class FarmParser {
     private fun parseSowingPlans(
         sowingPlansArray: JSONArray,
         tileMap: TileMap,
-        machines: List<Machine>,
         fields: List<Int>
     ): Result<List<SowingPlan>> {
         val sowingPlans = mutableListOf<SowingPlan>()
@@ -272,7 +271,7 @@ class FarmParser {
                 return Result.failure(ParsingException("Duplicate sowing plan $id"))
             }
 
-            val plan = parseSowingPlan(obj, tileMap, machines, fields)
+            val plan = parseSowingPlan(obj, tileMap, fields)
                 .getOrElse { ex -> return Result.failure(ex) }
 
             sowingPlans += plan
@@ -292,7 +291,6 @@ class FarmParser {
     private fun parseSowingPlan(
         spObj: JSONObject,
         tileMap: TileMap,
-        machines: List<Machine>,
         farmFields: List<Int>
     ): Result<SowingPlan> {
         val sPSchemaPath = "classpath://schema/sowing-plan.schema"
@@ -334,8 +332,8 @@ class FarmParser {
             .mapNotNull { tileMap.getTileById(it) as? Plantable }
             .filter { it.possiblePlantTypes.contains(plant) }
             .map { it.id }
-        val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
-        if (sowingMachines.isEmpty() || validFieldsForPlant.isEmpty()) {
+        // val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
+        if (validFieldsForPlant.isEmpty()) {
             return Result.failure(ParsingException("Farm can't sow $plant"))
         }
         val id = spObj.getInt(Constants.ID)
