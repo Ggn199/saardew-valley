@@ -16,12 +16,17 @@ class AnimalAttackIncident(
     /** Execute the incident on the given TileMap */
     override fun execute(map: TileMap, yearTick: Int) {
         val affected = mutableListOf<Int>()
+        val processedTiles = mutableSetOf<Int>()
+
         for (tileId in tileIdsInRadius) {
             val tile = map.getTileById(tileId) ?: continue
             val affectedTiles = map.getAdjacentTiles(tile)
             val plantableTiles = affectedTiles.filterIsInstance<Plantable>()
             for (plantable in plantableTiles) {
-                handlePlantable(plantable, affected)
+                if (plantable.id !in processedTiles) {
+                    handlePlantable(plantable, affected)
+                    processedTiles.add(plantable.id)
+                }
             }
         }
         if (affected.isNotEmpty()) {
