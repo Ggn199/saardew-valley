@@ -464,7 +464,7 @@ class FarmHandler(
                 )
             }
 
-            var suitablePlantables = computePlantables()
+            var suitablePlantables: List<Plantable> = computePlantables()
 
             while (suitablePlantables.isNotEmpty()) {
                 val targetField = suitablePlantables.first()
@@ -481,7 +481,6 @@ class FarmHandler(
                 if (sowingPlan.completed) {
                     plansFulfilled.add(sowingPlan)
                 }
-
 
                 suitablePlantables = computePlantables()
             }
