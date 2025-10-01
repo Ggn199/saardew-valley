@@ -17,7 +17,7 @@ class FieldPlant(
      * @return true if the field is blooming, false otherwise
      */
     override fun isBlooming(yearTick: Int): Boolean {
-        val deficit = yearTick - sowedAtTick
+        val deficit = yearTick - sowedAtTick - 1
         return deficit in plantType.pollinationRelativeToSowing
     }
 }
