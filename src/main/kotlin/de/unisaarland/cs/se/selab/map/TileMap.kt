@@ -33,8 +33,8 @@ class TileMap(
      * @return true if a valid path exists, false otherwise
      */
     fun canReach(startingTileId: Int, targetTileId: Int, withHarvest: Boolean): Boolean {
-        val machineTile = idToTile[startingTileId]
-        val machineFarmId = machineTile?.ownerId
+        // val machineTile = idToTile[startingTileId]
+        val machineFarmId = targetTileId.let { idToTile[it]?.ownerId }
         val toVisit = ArrayDeque<Int>()
         val visited = mutableSetOf<Int>()
 

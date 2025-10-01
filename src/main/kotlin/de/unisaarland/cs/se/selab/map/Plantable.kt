@@ -185,7 +185,7 @@ class Plantable(
 
         val step = fieldPlantType.weedingStep
         val dueWeeding = if (step != null) {
-            // ✅ step-based periodic weeding (e.g., Potato every 2 ticks)
+            //  step-based periodic weeding (e.g., Potato every 2 ticks)
             val base = fieldPlant.lastWeededAt ?: fieldPlant.sowedAtTick
             val dif = (yearTick - base + Constants.MAX_YEAR_TICKS) % Constants.MAX_YEAR_TICKS
             dif > 0 && dif % step == 0 && fieldPlant.lastWeededAt != yearTick
@@ -205,7 +205,7 @@ class Plantable(
         val p = plant ?: return
 
         val fieldPlant = p as? FieldPlant ?: return
-        if (state != PlantableState.GROWING && p.harvestEstimate == 0) return // early-exit
+        if (state != PlantableState.GROWING || p.harvestEstimate == 0) return // early-exit
         when (val plantType = fieldPlant.plantType) {
             FieldPlantType.POTATO -> {
                 if (yearTick in fieldPlant.plantType.harvestingWindow) {
