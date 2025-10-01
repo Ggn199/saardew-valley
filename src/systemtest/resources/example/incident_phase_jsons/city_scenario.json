@@ -1,0 +1,62 @@
+{
+  "clouds": [],
+  "incidents": [{
+    "id": 1,
+    "type": "CLOUD_CREATION",
+    "tick": 0,
+    "location": 10,
+    "radius": 0,
+    "amount": 1000,
+    "duration": 1
+  },{
+    "id": 2,
+    "type": "CLOUD_CREATION",
+    "tick": 0,
+    "location": 11,
+    "radius": 0,
+    "amount": 1000,
+    "duration": 1
+  },{
+    "id": 3,
+    "type": "CLOUD_CREATION",
+    "tick": 0,
+    "location": 12,
+    "radius": 0,
+    "amount": 1000,
+    "duration": 1
+  },
+    {
+      "id": 4,
+      "type": "CLOUD_CREATION",
+      "tick": 0,
+      "location": 13,
+      "radius": 0,
+      "amount": 1000,
+      "duration": 1
+    },
+    {
+      "id": 5,
+      "type": "CITY_EXPANSION",
+      "tick": 0,
+      "location": 13
+    },
+    {
+      "id": 6,
+      "type": "CITY_EXPANSION",
+      "tick": 0,
+      "location": 12
+    },
+    {
+      "id": 7,
+      "type": "CITY_EXPANSION",
+      "tick": 0,
+      "location": 11
+    },
+    {
+      "id": 8,
+      "type": "CITY_EXPANSION",
+      "tick": 0,
+      "location": 10
+    }
+  ]
+}
