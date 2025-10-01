@@ -11,7 +11,6 @@ import de.unisaarland.cs.se.selab.Constants
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.farm.Machine
 import de.unisaarland.cs.se.selab.farm.SowingPlan
-import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.Tile
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
@@ -328,17 +327,17 @@ class FarmParser {
             )
         }
         val plant = FieldPlantType.valueOf(spObj.getString("plant"))
-        val validFieldsForPlant = belongingToThisFarm
-            .mapNotNull { tileMap.getTileById(it) as? Plantable }
-            .filter { it.possiblePlantTypes.contains(plant) }
-            .map { it.id }
+        // al validFieldsForPlant = belongingToThisFarm
+        //     .mapNotNull { tileMap.getTileById(it) as? Plantable }
+        //  .filter { it.possiblePlantTypes.contains(plant) }
+        //  .map { it.id }
         // val sowingMachines = machines.filter { it.actions.contains(ActionType.SOWING) && it.plants.contains(plant) }
-        if (validFieldsForPlant.isEmpty()) {
-            return Result.failure(ParsingException("Farm can't sow $plant"))
-        }
+        // if (validFieldsForPlant.isEmpty()) {
+        //  return Result.failure(ParsingException("Farm can't sow $plant"))
+        //  }
         val id = spObj.getInt(Constants.ID)
         val tick = spObj.getInt("tick")
-        return Result.success(SowingPlan(id, tick, plant, validFieldsForPlant))
+        return Result.success(SowingPlan(id, tick, plant, belongingToThisFarm))
     }
 
     private fun validateJsonAgainstSchema(

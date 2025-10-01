@@ -2,6 +2,9 @@ package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 
+/**
+ * System test to check if parsing works correctly
+ */
 class FarmParserTesting : ExampleSystemTestExtension() {
     override val name = "FarmParserTesting"
     override val description = "Ensure the farm file are fails because of logic validation"

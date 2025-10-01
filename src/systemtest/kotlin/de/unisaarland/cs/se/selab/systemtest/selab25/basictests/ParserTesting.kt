@@ -2,7 +2,10 @@ package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 
-class ParserTesting: ExampleSystemTestExtension() {
+/**
+ * System test to check if parsing works correctly
+ */
+class ParserTesting : ExampleSystemTestExtension() {
     override val name = "ParserTesting"
     override val description = "Ensure the main Parser are working"
 

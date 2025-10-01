@@ -38,13 +38,13 @@ class Parser {
         Logger.logParsedAndValidated(File(mapJsonFilePath).name)
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(farmJsonFilePath).name + e)
+            Logger.logInvalidFile(File(farmJsonFilePath).name)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(File(farmJsonFilePath).name)
 
         val (incidents, chandler) = parseScenario(scenarioJsonFile, tileMap, farms).getOrElse { e ->
-            Logger.logInvalidFile(File(scenarioJsonFilePath).name + e)
+            Logger.logInvalidFile(File(scenarioJsonFilePath).name)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(File(scenarioJsonFilePath).name)

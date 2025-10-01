@@ -1,6 +1,5 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkin
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
@@ -10,10 +9,12 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyT
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.DroughtTestingWithout
@@ -32,7 +33,6 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SpamHarvesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ValidateForestVillage
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 /**
  * Used for test registration
  */
@@ -77,7 +77,7 @@ object SystemTestRegistration {
         testSuite.registerTest(FarmParserTesting())
         testSuite.registerTest(ScenarioParserTesting())
         testSuite.registerTest(MapParserTesting())
-        testSuite.registerTest( ParserTesting())
+        testSuite.registerTest(ParserTesting())
     }
 
     /**
@@ -105,6 +105,7 @@ object SystemTestRegistration {
         testSuite.registerTest(BeeHappyTesting())
         testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(HarvesteEstimatePenalized())
+        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 
     /**

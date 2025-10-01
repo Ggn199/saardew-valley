@@ -2,6 +2,9 @@ package de.unisaarland.cs.se.selab.systemtest.selab25.basictests
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.utils.ExampleSystemTestExtension
 
+/**
+ * System test to check if parsing works correctly
+ */
 class ScenarioParserTesting : ExampleSystemTestExtension() {
     override val name = "ScenarioParserTesting"
     override val description = "Ensure the scenario file are fails because of logic validation"
