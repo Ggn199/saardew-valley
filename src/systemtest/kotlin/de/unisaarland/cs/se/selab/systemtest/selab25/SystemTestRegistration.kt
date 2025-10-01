@@ -8,8 +8,11 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest3
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest4
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
@@ -29,6 +32,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SpamHarvesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ValidateForestVillage
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 /**
  * Used for test registration
  */
@@ -70,6 +74,10 @@ object SystemTestRegistration {
         testSuite.registerTest(BeeHappyHarvestTesting())
         testSuite.registerTest(BeeHappyPumpkin())
         testSuite.registerTest(DroughtBeeHappyTest())
+        testSuite.registerTest(FarmParserTesting())
+        testSuite.registerTest(ScenarioParserTesting())
+        testSuite.registerTest(MapParserTesting())
+        testSuite.registerTest( ParserTesting())
     }
 
     /**
