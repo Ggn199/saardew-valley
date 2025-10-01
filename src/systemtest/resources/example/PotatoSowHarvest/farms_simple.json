@@ -1,0 +1,45 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "name": "Very Cool Farm",
+      "farmsteads": [24,1,41,21,28],
+      "fields": [20,22,23,25,50,27,29,30,10,11,40,51],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 22,
+          "name": "Tractor1",
+          "actions": ["SOWING"],
+          "plants": ["POTATO", "APPLE"],
+          "duration": 1,
+          "location": 24
+        },
+        {
+          "id": 33,
+          "name": "Tractor2",
+          "actions": ["SOWING"],
+          "plants": ["POTATO", "APPLE"],
+          "duration": 2,
+          "location": 24
+        },
+        {
+          "id": 11,
+          "name": "Tractor3",
+          "actions": ["SOWING"],
+          "plants": ["POTATO", "APPLE"],
+          "duration": 2,
+          "location": 24
+        }
+      ],
+      "sowingPlans": [
+        {
+          "id": 100,
+          "tick": 0,
+          "plant": "POTATO",
+          "fields": [20,22,23,25,50,27,29,30,10,11,40,51]
+        }
+      ]
+    }
+  ]
+}

@@ -418,7 +418,6 @@ class FarmHandler(
      * @param currentTick The current tick in the game.
      * @param yearTick The current tick within the year (0-23).
      */
-
     private fun startSowing(
         plantables: MutableList<Plantable>,
         activeSowingPlans: MutableList<SowingPlan>,
@@ -426,26 +425,36 @@ class FarmHandler(
         farmsteadIds: MutableList<Int>,
         currentTick: Int,
         yearTick: Int,
-        farm: Farm // <-- new
+        farm: Farm
     ) {
         val plansFulfilled = mutableSetOf<SowingPlan>()
 
         for (sowingPlan in activeSowingPlans) {
             val fieldsOfThisPlan = plantables.filter { it.id in sowingPlan.fields }.toMutableList()
+            val banned = mutableSetOf<Int>()
 
-            var suitablePlantables: List<Plantable> =
+            fun computePlantables(): MutableList<Plantable> =
                 getSuitablePlantablesOrdered(fieldsOfThisPlan, sowingPlan.fieldPlantType, currentTick, yearTick)
-            var suitableMachines: List<Machine> =
-                getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
+                    .filter { helper(it) }
+                    .filter { it.id !in banned }
+                    .toMutableList()
 
-            while (suitablePlantables.isNotEmpty() && suitableMachines.isNotEmpty()) {
-                // sorting machines according to duration the n by id
-                val machine = suitableMachines.sortedWith(compareBy({ it.duration }, { it.id })).toMutableList().first()
-                val unreachablePlantable = suitablePlantables.first()
+            fun findReachableMachine(targetFieldId: Int): Machine? =
+                getSuitableMachinesOrdered(ActionType.SOWING, machines, sowingPlan.fieldPlantType)
+                    .firstOrNull { machine ->
+                        val reach = computeReachableSetLikeCanReach(
+                            tilemap,
+                            machine.locatedTileId,
+                            machine.isCarryingHarvest
+                        )
+                        targetFieldId in reach
+                    }
+
+            fun runSowing(machine: Machine, targets: List<Plantable>) {
                 machineController.runMachine(
                     machine,
                     tilemap,
-                    suitablePlantables.map { it.id }.toMutableList(),
+                    targets.map { it.id }.toMutableList(),
                     ActionType.SOWING,
                     sowingPlan.fieldPlantType,
                     farmsteadIds,
@@ -453,36 +462,35 @@ class FarmHandler(
                     yearTick,
                     sowingPlan
                 )
-                // If we reached here, at least one SOWING happened for this plan
-                // (your doSowing() marks plan.completed = true too) → count as fulfilled.
+            }
+
+            var suitablePlantables = computePlantables()
+
+            while (suitablePlantables.isNotEmpty()) {
+                val targetField = suitablePlantables.first()
+                val machine = findReachableMachine(targetField.id)
+
+                if (machine == null) {
+                    banned += targetField.id
+                    suitablePlantables = computePlantables()
+                    continue
+                }
+
+                runSowing(machine, suitablePlantables)
+
                 if (sowingPlan.completed) {
                     plansFulfilled.add(sowingPlan)
                 }
-                // Re-evaluate what’s left for the same plan
-                suitablePlantables = getSuitablePlantablesOrdered(
-                    fieldsOfThisPlan,
-                    sowingPlan.fieldPlantType,
-                    currentTick,
-                    yearTick
-                ).filter { !it.operatedOnCurrentTick }.toMutableList()
 
-                if (suitablePlantables.isNotEmpty() && suitablePlantables.first() == unreachablePlantable) {
-                    suitablePlantables.removeAt(0)
-                }
-                suitableMachines = getSuitableMachinesOrdered(
-                    ActionType.SOWING,
-                    machines,
-                    sowingPlan.fieldPlantType
-                )
+
+                suitablePlantables = computePlantables()
             }
         }
 
         if (plansFulfilled.isNotEmpty()) {
-            // Replace the Farm object in FarmHandler.farms with a copy that has the filtered plans.
             val idx = farms.indexOfFirst { it.id == farm.id }
             if (idx >= 0) {
                 val filteredPlans = farm.sowingPlans.filter { it !in plansFulfilled }
-                // Requires Farm to be a data class with copy(sowingPlans = ...).
                 farms[idx] = farm.copy(sowingPlans = filteredPlans)
             }
         }
