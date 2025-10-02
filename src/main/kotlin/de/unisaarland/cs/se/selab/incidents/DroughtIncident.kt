@@ -21,7 +21,6 @@ class DroughtIncident(
 
             when (plantable.type) {
                 TileType.FIELD -> {
-                    plantable.plant?.harvestEstimate = 0
                     plantable.moisture = 0
                     if (plantable.plant != null) {
                         setFallowIfGrowing(plantable)
@@ -30,7 +29,6 @@ class DroughtIncident(
                 }
                 TileType.PLANTATION -> {
                     plantable.moisture = 0
-                    plantable.plant?.harvestEstimate = 0
                     if (plantable.plant != null) {
                         plantable.state = PlantableState.DEAD
                     }
