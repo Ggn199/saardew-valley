@@ -25,6 +25,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.DroughtTestingWithout
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ExampleSystemTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.HarvesteEstimatePenalized
+import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.LateSowingBrokenMachineTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovement
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovementOther
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.OneCloudMovementRainBefore5K
@@ -50,6 +51,7 @@ object SystemTestRegistration {
      * the same as their reference implementation)
      */
     fun registerSystemTestsForReferenceImplementation(testSuite: SELab25TestSuite) {
+        testSuite.registerTest(LateSowingBrokenMachineTest())
         testSuite.registerTest(SystemTestFarmHandlerSowing())
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())

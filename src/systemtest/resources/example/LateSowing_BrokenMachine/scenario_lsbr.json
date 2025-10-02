@@ -1,0 +1,26 @@
+{
+  "clouds": [
+    {
+      "id": 1,
+      "location": 20,
+      "duration": 3,
+      "amount": 1000
+    }
+  ],
+  "incidents": [
+    {
+      "id": 0,
+      "type": "BROKEN_MACHINE",
+      "tick": 1,
+      "machineId": 2,
+      "duration": 5
+    },
+    {
+      "id": 1,
+      "type": "ANIMAL_ATTACK",
+      "tick": 0,
+      "location": 3,
+      "radius": 1
+    }
+  ]
+}
