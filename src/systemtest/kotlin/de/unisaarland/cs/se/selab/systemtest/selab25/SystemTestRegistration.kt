@@ -13,6 +13,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingAfterD
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingBees
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MachineBack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionCloudEventsTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionIncidentsTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionMoistureReduction
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
@@ -46,6 +47,8 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SpamHarvesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestFarmHandlerSowing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.SystemTestForParsing
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.ValidateForestVillage
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SoilMoistureLowww
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.IncidentMadnessTest
 /**
  * Used for test registration
  */
@@ -58,6 +61,9 @@ object SystemTestRegistration {
      * the same as their reference implementation)
      */
     fun registerSystemTestsForReferenceImplementation(testSuite: SELab25TestSuite) {
+        testSuite.registerTest(IncidentMadnessTest())
+        testSuite.registerTest(MadCityExpansionIncidentsTest())
+        testSuite.registerTest(SoilMoistureLowww())
         testSuite.registerTest(HarvestingAfterDroughtTest())
         testSuite.registerTest(LateSowingBrokenMachineTest())
         testSuite.registerTest(InvalidFarmsteadAdjoinsFieldTest())
