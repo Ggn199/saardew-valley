@@ -4,25 +4,25 @@
     {
       "id": 3,
       "type": "BEE_HAPPY",
-      "tick": 1,
-      "location": 9,
+      "tick": 10,
+      "location": 28,
       "radius": 3,
       "effect": 50
     },
     {
       "id": 1,
       "type": "BEE_HAPPY",
-      "tick": 1,
-      "location": 11,
-      "radius": 2,
+      "tick": 11,
+      "location": 22,
+      "radius": 6,
       "effect": 50
     },
     {
       "id": 2,
       "type": "BEE_HAPPY",
-      "tick": 1,
-      "location": 30,
-      "radius": 2,
+      "tick": 9,
+      "location": 32,
+      "radius": 9,
       "effect": 50
     }
   ]

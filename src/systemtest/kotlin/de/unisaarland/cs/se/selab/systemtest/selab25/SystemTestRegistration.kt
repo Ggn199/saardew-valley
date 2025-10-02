@@ -8,6 +8,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtMutantCat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmActionsAndCloudsTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingBees
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MachineBack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
@@ -89,6 +90,7 @@ object SystemTestRegistration {
         testSuite.registerTest(FarmActionsAndCloudsTesting())
         testSuite.registerTest(BrokenMachine())
         testSuite.registerTest(MachineBack())
+        testSuite.registerTest(HarvestingBees())
     }
 
     /**
