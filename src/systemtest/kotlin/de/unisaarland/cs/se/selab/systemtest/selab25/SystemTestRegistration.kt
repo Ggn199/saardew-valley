@@ -16,6 +16,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTe
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamAnimalTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamBee
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansion
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamWheat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
@@ -84,6 +85,7 @@ object SystemTestRegistration {
         testSuite.registerTest(SpamCityExpansion())
         testSuite.registerTest(SpamAnimalTesting())
         testSuite.registerTest(SpamBee())
+        testSuite.registerTest(SpamWheat())
     }
 
     /**
