@@ -48,7 +48,7 @@ class MachineController {
         val (carryingStart, reachNoHarvest, reachWithHarvest) =
             prepareReachability(machine, tileMap)
 
-        val initialReach = reachWithHarvest ?: reachNoHarvest
+        val initialReach = reachNoHarvest
         val plantables = preparePlantables(tileMap, plantableIds, initialReach)
         if (plantables.isEmpty()) return
 
