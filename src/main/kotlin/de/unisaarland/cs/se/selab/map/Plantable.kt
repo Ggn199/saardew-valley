@@ -77,7 +77,10 @@ class Plantable(
                         addFieldHarvestIfDue(actionsNeeded, yearTick, true)
                     }
                 }
-                if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
+                if (
+                    moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED &&
+                    state == PlantableState.GROWING
+                ) {
                     addIrrigatingIfNeeded(actionsNeeded)
                 }
                 addFieldWeedingIfDue(actionsNeeded, currentTick, yearTick)
@@ -103,7 +106,7 @@ class Plantable(
                 addPlantationHarvestIfDue(actionsNeeded, yearTick, true)
             }
         }
-        if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED) {
+        if (moisture <= currentPlant.plantType.minMoisture - Constants.HUNDRED && state == PlantableState.GROWING) {
             addIrrigatingIfNeeded(actionsNeeded)
         }
         val planta = currentPlant as? PlantationPlant ?: return

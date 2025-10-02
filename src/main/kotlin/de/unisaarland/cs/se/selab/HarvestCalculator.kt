@@ -412,9 +412,10 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param farms The list of farms to calculate statistics for.
      */
     fun calculateStatistics(farms: List<Farm>) {
-        // 1. Log per-farm totals from HarvestArchive
-        for ((farmId, total) in HarvestArchive.farmToHarvestEstimate) {
-            Logger.logStatisticsForEachFarm(farmId, total)
+        // 1. Log per-farm totals for all farms, even those with zero harvest
+        for (farm in farms.sortedBy { it.id }) {
+            val total = HarvestArchive.farmToHarvestEstimate[farm.id] ?: 0
+            Logger.logStatisticsForEachFarm(farm.id, total)
         }
 
         // 2. Log every plant type, even those with zero harvest
