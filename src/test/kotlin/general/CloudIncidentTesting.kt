@@ -325,4 +325,41 @@ class CloudIncidentTesting {
         assertEquals(60, newCloud.amount)
         assertEquals(4, newCloud.duration)
     }
+
+    @Test
+    fun `test created cloud duration should start next tick not this one`() {
+        CloudHandler.MAX_CLOUD_ID = 40
+
+        // Existing cloud with duration 1
+        val existingCloud = Cloud(id = 25, location = 200, amount = 100, duration = 1)
+
+        // New creation with duration 1 on same tile → should merge
+        val incident = CloudCreationIncident(
+            id = 13,
+            tick = 60,
+            cloudHandler = cloudHandler,
+            tileIdsInRadius = listOf(200),
+            amount = 50,
+            duration = 1
+        )
+
+        val tile = mock(Tile::class.java)
+        whenever(tile.type).thenReturn(TileType.MEADOW)
+        whenever(tileMap.getTileById(200)).thenReturn(tile)
+        whenever(cloudHandler.getCloudOnTile(200)).thenReturn(existingCloud)
+
+        incident.execute(tileMap, 60)
+
+        val cloudCaptor = argumentCaptor<Cloud>()
+        verify(cloudHandler).addCloud(cloudCaptor.capture())
+
+        val mergedCloud = cloudCaptor.firstValue
+        // According to spec: duration counts NEXT tick for new clouds,
+        // so union min(1,1) = 1. If bug exists, we'd wrongly see 2.
+        assertEquals(
+            1,
+            mergedCloud.duration,
+            "Created cloud duration must start next tick; merge result should be 1 not 2"
+        )
+    }
 }
