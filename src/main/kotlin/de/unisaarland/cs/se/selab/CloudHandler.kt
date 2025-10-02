@@ -27,12 +27,10 @@ class CloudHandler(
      */
     fun moveClouds() {
         var previousCloudId = -1
-
         while (clouds.any { it.id > previousCloudId }) {
             val currentCloud = getNextCloudToProcess(previousCloudId)
             previousCloudId = processCloud(currentCloud)
         }
-
         resetAllClouds()
         reduceSunlightAtTheEnd()
     }
@@ -63,7 +61,7 @@ class CloudHandler(
         if (canRain5000L(cloud) && clouds.contains(cloud)) {
             rain(cloud)
         }
-        if (cloud.duration == 1 && clouds.contains(cloud)) {
+        if (cloud.duration == 1 && clouds.contains(cloud)) { // here
             Logger.logCloudDestroyed(cloud.id, cloud.location)
             destroyCloud(cloud)
         }
