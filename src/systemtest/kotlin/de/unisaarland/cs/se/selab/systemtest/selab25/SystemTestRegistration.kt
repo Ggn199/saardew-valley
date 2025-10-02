@@ -126,6 +126,7 @@ object SystemTestRegistration {
         testSuite.registerTest(FarmActionsAndCloudsTesting())
         testSuite.registerTest(SpamWheat())
         testSuite.registerTest(LateSowingBrokenMachineTest())
+        testSuite.registerTest(HarvestingBees())
     }
 
     /**
@@ -147,5 +148,6 @@ object SystemTestRegistration {
         testSuite.registerTest(FarmActionsAndCloudsTesting())
         testSuite.registerTest(SpamWheat())
         testSuite.registerTest(LateSowingBrokenMachineTest())
+        testSuite.registerTest(HarvestingBees())
     }
 }
