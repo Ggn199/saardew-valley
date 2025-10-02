@@ -8,10 +8,8 @@ import de.unisaarland.cs.se.selab.map.TileType
 import de.unisaarland.cs.se.selab.plant.FieldPlant
 import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.Plant
-import de.unisaarland.cs.se.selab.plant.PlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
-import kotlin.collections.forEach
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.sequences.forEach
@@ -414,31 +412,24 @@ class HarvestCalculator(private var tilemap: TileMap) {
      * @param farms The list of farms to calculate statistics for.
      */
     fun calculateStatistics(farms: List<Farm>) {
-// 1. Calculate per-farm totals
-        for (farm in farms.sortedBy { it.id }) {
-            val farmHarvestedTotal = (farm.fields + farm.plantations)
-                .mapNotNull { tilemap.getTileById(it) as? Plantable }
-                .sumOf { it.harvestedAmountInSimulation.values.sum() }
-            Logger.logStatisticsForEachFarm(farm.id, farmHarvestedTotal)
+        // 1. Log per-farm totals from HarvestArchive
+        for ((farmId, total) in HarvestArchive.farmToHarvestEstimate) {
+            Logger.logStatisticsForEachFarm(farmId, total)
         }
 
-        val allPlantables = farms.flatMap { it.fields + it.plantations }
-            .mapNotNull { tilemap.getTileById(it) as? Plantable }
-
-        val plantTypeTotals = mutableMapOf<PlantType, Int>().apply {
-            FieldPlantType.entries.forEach { this[it] = 0 }
-            PlantationPlantType.entries.forEach { this[it] = 0 }
+        // 2. Log every plant type, even those with zero harvest
+        FieldPlantType.entries.forEach { type ->
+            val total = HarvestArchive.plantTypeToHarvestEstimate[type] ?: 0
+            Logger.logStatisticsTotalHarvestedAmountForEachPlantType(type, total)
         }
-        for (plantable in allPlantables) {
-            for ((type, amount) in plantable.harvestedAmountInSimulation) {
-                plantTypeTotals[type] = (plantTypeTotals[type] ?: 0) + amount
-            }
-        }
-        for ((type, total) in plantTypeTotals) {
+        PlantationPlantType.entries.forEach { type ->
+            val total = HarvestArchive.plantTypeToHarvestEstimate[type] ?: 0
             Logger.logStatisticsTotalHarvestedAmountForEachPlantType(type, total)
         }
 
-// 3. Calculate total harvest estimate still in fields and plantations
+        // 3. Calculate total harvest estimate still in fields and plantations
+        val allPlantables = farms.flatMap { it.fields + it.plantations }
+            .mapNotNull { tilemap.getTileById(it) as? Plantable }
         val totalHarvestEstimate = allPlantables.sumOf { it.plant?.harvestEstimate ?: 0 }
         Logger.logStatisticsTotalHarvestEstimateInMap(totalHarvestEstimate)
     }

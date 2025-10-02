@@ -2,6 +2,7 @@ package de.unisaarland.cs.se.selab.farm
 
 import de.unisaarland.cs.se.selab.ActionType
 import de.unisaarland.cs.se.selab.Constants
+import de.unisaarland.cs.se.selab.HarvestArchive
 import de.unisaarland.cs.se.selab.Logger
 import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
@@ -490,7 +491,10 @@ class MachineController {
 
         // record both per-tick and per-simulation
         plantable.addHarvest(plantable.harvestedAmountInTick, harvestedType, amount)
-        plantable.addHarvest(plantable.harvestedAmountInSimulation, harvestedType, amount)
+        HarvestArchive.addHarvest(harvestedType, amount)
+        if (plantable.ownerId != null) {
+            HarvestArchive.addHarvest(plantable.ownerId, amount)
+        }
 
         if (plantable.type == TileType.FIELD) {
             plantable.plant = null

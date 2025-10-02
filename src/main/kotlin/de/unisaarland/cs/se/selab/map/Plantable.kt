@@ -22,7 +22,6 @@ import kotlin.collections.MutableMap
  * @property fallowForTicks number of ticks the tile has been fallow, if applicable
  * @property operatedOnCurrentTick flag indicating if an action has been performed on this tile in the current tick
  * @property harvestedAmountInTick map tracking harvested amounts by plant type for the current tick
- * @property harvestedAmountInSimulation map tracking total harvested amounts by plant type for the entire simulation
  * @property harvestedAtYearTick the year tick when the last harvest occurred, if applicable
  */
 class Plantable(
@@ -41,7 +40,6 @@ class Plantable(
     var fallowForTicks: Int? = null
     var operatedOnCurrentTick: Boolean = false
     val harvestedAmountInTick: MutableMap<PlantType, Int> = mutableMapOf()
-    val harvestedAmountInSimulation: MutableMap<PlantType, Int> = mutableMapOf()
     var harvestedAtYearTick: Int? = null
 
     /**

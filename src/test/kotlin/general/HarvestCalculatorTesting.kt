@@ -1,5 +1,6 @@
 package general
 
+import de.unisaarland.cs.se.selab.HarvestArchive
 import de.unisaarland.cs.se.selab.HarvestCalculator
 import de.unisaarland.cs.se.selab.farm.Farm
 import de.unisaarland.cs.se.selab.map.Coordinate
@@ -199,7 +200,7 @@ class HarvestCalculatorTesting {
         val plantable = createFieldPlantable(id = 1, plant = plant)
 
         // Set up harvested amounts and late harvesting
-        plantable.harvestedAmountInSimulation[FieldPlantType.POTATO] = 1000
+        HarvestArchive.plantTypeToHarvestEstimate[FieldPlantType.POTATO] = 1000
         plantable.harvestedAtYearTick = 300 // Late harvest
         backing[1] = plantable
 
@@ -270,14 +271,14 @@ class HarvestCalculatorTesting {
         // Set up field with harvested amounts
         val fieldPlant = createFieldPlant(FieldPlantType.POTATO, harvestEstimate = 500)
         val field = createFieldPlantable(id = 1, plant = fieldPlant)
-        field.harvestedAmountInSimulation[FieldPlantType.POTATO] = 800
-        field.harvestedAmountInSimulation[FieldPlantType.WHEAT] = 200
+        HarvestArchive.plantTypeToHarvestEstimate[FieldPlantType.POTATO] = 800
+        HarvestArchive.plantTypeToHarvestEstimate[FieldPlantType.WHEAT] = 200
         backing[1] = field
 
         // Set up plantation with harvested amounts
         val plantationPlant = createPlantationPlant(PlantationPlantType.APPLE, harvestEstimate = 300)
         val plantation = createPlantationPlantable(id = 2, plant = plantationPlant)
-        plantation.harvestedAmountInSimulation[PlantationPlantType.APPLE] = 400
+        HarvestArchive.plantTypeToHarvestEstimate[PlantationPlantType.APPLE] = 400
         backing[2] = plantation
 
         val farm = createFarm(id = 1, fields = listOf(1), plantations = listOf(2))
@@ -290,12 +291,12 @@ class HarvestCalculatorTesting {
     fun `calculate statistics handles multiple farms`() {
         // Farm 1
         val field1 = createFieldPlantable(id = 1, plant = createFieldPlant(FieldPlantType.POTATO))
-        field1.harvestedAmountInSimulation[FieldPlantType.POTATO] = 500
+        HarvestArchive.plantTypeToHarvestEstimate[FieldPlantType.POTATO] = 500
         backing[1] = field1
 
         // Farm 2
         val field2 = createFieldPlantable(id = 2, plant = createFieldPlant(FieldPlantType.WHEAT))
-        field2.harvestedAmountInSimulation[FieldPlantType.WHEAT] = 300
+        HarvestArchive.plantTypeToHarvestEstimate[FieldPlantType.WHEAT] = 300
         backing[2] = field2
 
         val farm1 = createFarm(id = 1, fields = listOf(1))
