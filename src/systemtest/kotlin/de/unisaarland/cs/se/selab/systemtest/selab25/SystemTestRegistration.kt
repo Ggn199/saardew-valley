@@ -3,6 +3,7 @@ package de.unisaarland.cs.se.selab.systemtest.selab25
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkin
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BrokenMachine
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudStack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtMutantCatcher
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
@@ -103,6 +104,7 @@ object SystemTestRegistration {
         testSuite.registerTest(MachineBack())
         testSuite.registerTest(HarvestingBees())
         testSuite.registerTest(SpamPotato())
+        testSuite.registerTest(CloudStack())
     }
 
     /**
