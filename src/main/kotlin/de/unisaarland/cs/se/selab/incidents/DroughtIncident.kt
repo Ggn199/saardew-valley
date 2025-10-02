@@ -5,7 +5,6 @@ import de.unisaarland.cs.se.selab.map.Plantable
 import de.unisaarland.cs.se.selab.map.PlantableState
 import de.unisaarland.cs.se.selab.map.TileMap
 import de.unisaarland.cs.se.selab.map.TileType
-import de.unisaarland.cs.se.selab.plant.PlantationPlant
 
 /** An incident representing the drought */
 class DroughtIncident(

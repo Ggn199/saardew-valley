@@ -101,7 +101,7 @@ class HarvestCalculatorTesting {
 
     private fun createPlantationPlant(
         plantType: PlantationPlantType = PlantationPlantType.APPLE,
-        harvestEstimate: Int = plantType.initialHarvestEstimate.toInt()
+        harvestEstimate: Int = plantType.initialHarvestEstimate
     ): PlantationPlant {
         val plant = PlantationPlant(plantType)
         plant.harvestEstimate = harvestEstimate
