@@ -10,6 +10,8 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmActionsAndCl
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingBees
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MachineBack
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionCloudEventsTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionMoistureReduction
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
@@ -21,6 +23,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansio
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamPotato
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamWheat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
+import de.unisaarland.cs.se.selab.systemtest.selab25.invalidmaptests.InvalidFarmsteadAdjoinsFieldTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.CloudPhaseTest
@@ -54,6 +57,9 @@ object SystemTestRegistration {
      */
     fun registerSystemTestsForReferenceImplementation(testSuite: SELab25TestSuite) {
         testSuite.registerTest(LateSowingBrokenMachineTest())
+        testSuite.registerTest(InvalidFarmsteadAdjoinsFieldTest())
+        testSuite.registerTest(MadCityExpansionMoistureReduction())
+        testSuite.registerTest(MadCityExpansionCloudEventsTest())
         testSuite.registerTest(SystemTestFarmHandlerSowing())
         testSuite.registerTest(SystemTestForParsing())
         testSuite.registerTest(ExampleSystemTest())

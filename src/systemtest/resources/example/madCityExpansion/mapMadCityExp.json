@@ -1,0 +1,18 @@
+{
+  "tiles": [
+
+    { "id": 2, "coordinates": { "x": 0, "y": 0 },  "category": "FIELD",      "airflow": true, "direction": "90", "farm": 0, "capacity": 600, "possiblePlants": ["WHEAT","POTATO","OAT"]   },
+    { "id": 4,  "coordinates": { "x": 2, "y": 0 },  "category": "ROAD",     "airflow": true, "direction": "90" },
+    { "id": 20,  "coordinates": { "x": 4, "y": 2 },  "category": "ROAD",     "airflow": false },
+    { "id": 6,  "coordinates": { "x": 4,  "y": 0 },  "category": "FIELD",      "airflow": false, "farm": 0, "capacity": 100, "possiblePlants": ["POTATO","OAT"] },
+    { "id": 8,  "coordinates": { "x": 6,  "y": 0 },  "category": "PLANTATION", "airflow": false,  "farm": 0, "capacity": 2000, "plant": "GRAPE"  },
+    { "id": 5,  "coordinates": { "x": 8,  "y": 0 },  "category": "FIELD",      "airflow": false, "farm": 0, "capacity": 80, "possiblePlants": ["WHEAT","POTATO","OAT"] },
+    { "id": 15,  "coordinates": { "x": 2,  "y": 2 },  "category": "FIELD",      "airflow": false, "farm": 1, "capacity": 80, "possiblePlants": ["WHEAT","POTATO","OAT"] },
+    { "id": 12,  "coordinates": { "x": 7,  "y": 1 },  "category": "FARMSTEAD",      "airflow": false, "farm": 0, "shed": true },
+    { "id": 7,  "coordinates": { "x": 0,  "y": 2 },  "category": "PLANTATION",      "airflow": false, "farm": 0, "capacity": 2000, "plant": "CHERRY"  },
+    { "id": 10,  "coordinates": { "x": 3,  "y": 3 },  "category": "FARMSTEAD",      "airflow": false, "farm": 1, "shed": true },
+    { "id": 11,  "coordinates": { "x": 1,  "y": 5 },  "category": "FARMSTEAD",      "airflow": false, "farm": 0, "shed": true },
+    { "id": 0,  "coordinates": { "x": 5,  "y": 1 },  "category": "VILLAGE" },
+    { "id": 9,  "coordinates": { "x": 0,  "y": 4 },  "category": "FIELD",      "airflow": false, "farm": 0, "capacity": 1000000, "possiblePlants": ["WHEAT","POTATO","OAT"] }
+  ]
+}
