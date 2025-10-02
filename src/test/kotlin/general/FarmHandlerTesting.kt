@@ -508,7 +508,7 @@ class FarmHandlerTesting {
             sowingPlans = emptyList()
         )
 
-        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 11)
+        FarmHandler(tileMap, mutableListOf(farm)).startFarmPhase(currentTick = 10, yearTick = 15)
 
         assertEquals(PlantableState.FALLOW, wheatField1.state)
         assertEquals(PlantableState.FALLOW, wheatField2.state)

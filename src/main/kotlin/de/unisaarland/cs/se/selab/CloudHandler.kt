@@ -27,11 +27,13 @@ class CloudHandler(
      */
     fun moveClouds() {
         var previousCloudId = -1
+
         while (clouds.any { it.id > previousCloudId }) {
             val currentCloud = getNextCloudToProcess(previousCloudId)
             previousCloudId = processCloud(currentCloud)
         }
-        resetAllClouds()
+
+        resetTraversalsForNextTick()
         reduceSunlightAtTheEnd()
     }
 
@@ -44,12 +46,26 @@ class CloudHandler(
     private fun processCloud(cloud: Cloud): Int {
         if (!canMoveCloud(cloud)) {
             handleStationaryCloud(cloud)
+            finalizeDuration(cloud)
             return cloud.id
         }
 
         moveCloudUntilStopped(cloud)
         handleEndOfMovement(cloud)
+        finalizeDuration(cloud)
         return cloud.id
+    }
+
+    /** Apply duration decrement/destruction after each cloud finishes its tick */
+    private fun finalizeDuration(cloud: Cloud) {
+        if (!clouds.contains(cloud)) return // merged or destroyed
+        if (cloud.duration == -1) return // infinite
+        if (cloud.duration == 1) {
+            Logger.logCloudDestroyed(cloud.id, cloud.location)
+            destroyCloud(cloud)
+        } else {
+            cloud.duration -= 1
+        }
     }
 
     private fun handleStationaryCloud(cloud: Cloud) {
@@ -60,10 +76,6 @@ class CloudHandler(
         }
         if (canRain5000L(cloud) && clouds.contains(cloud)) {
             rain(cloud)
-        }
-        if (cloud.duration == 1 && clouds.contains(cloud)) { // here
-            Logger.logCloudDestroyed(cloud.id, cloud.location)
-            destroyCloud(cloud)
         }
     }
 
@@ -79,7 +91,7 @@ class CloudHandler(
             val direction = tile?.direction ?: return
             val targetTileId = tilemap.getTileIdInDirection(cloud.location, direction) ?: return
             moveCloudTo(cloud, targetTileId)
-            if (!clouds.contains(cloud)) { break }
+            if (!clouds.contains(cloud)) break
         }
     }
 
@@ -87,13 +99,14 @@ class CloudHandler(
         if (canRain5000L(cloud) && clouds.contains(cloud)) {
             rain(cloud)
         }
-
-        if (cloud.duration == 1 && clouds.contains(cloud)) {
-            Logger.logCloudDestroyed(cloud.id, cloud.location)
-            destroyCloud(cloud)
-        }
     }
 
+/**
+     * Handles the raining process for a cloud, affecting the tile it is currently over.
+     * If the cloud has enough water (at least 5000L), it will attempt to rain on the tile.
+     * If the tile is plantable and can accept more moisture, it will increase its moisture level.
+     * If the tile is not plantable or cannot accept more moisture, the cloud will dissipate after raining.
+     */
     private fun rain(cloud: Cloud) { // cloud.amount >= 5000L
         val tile = tilemap.idToTile[cloud.location]
 
@@ -115,7 +128,6 @@ class CloudHandler(
                 }
                 return
             }
-
             return
         }
 
@@ -125,18 +137,23 @@ class CloudHandler(
         destroyCloud(cloud)
     }
 
+/**
+     * Checks if the soil moisture of the given plantable tile is below its capacity.
+     */
     private fun canRainSoilMoistureBelowCapacity(tile: Plantable): Boolean {
         return tile.moisture < tile.moistureCapacity
     }
 
-//    private fun canRainBigDifferenceMoisture(cloud: Cloud, tile: Plantable): Boolean {
-    //       return tile.moistureCapacity - tile.moisture > cloud.amount
-    //   }
-
+/**
+     * Checks if the cloud has enough water to rain (at least 5000L).
+     */
     private fun canRain5000L(cloud: Cloud): Boolean {
         return cloud.amount >= MINIMUM_WATER_FOR_RAIN
     }
 
+/**
+     * Moves the cloud to the target tile, handling sunlight reduction, merging, and destruction if necessary.
+     */
     private fun moveCloudTo(cloud: Cloud, targetTileId: Int) {
         val oldTile = tilemap.idToTile[cloud.location]
         val targetTile = tilemap.idToTile[targetTileId]
@@ -165,17 +182,22 @@ class CloudHandler(
         }
     }
 
+/**
+     * Determines if the given cloud can move based on its properties and the tile it is on.
+     */
     private fun canMoveCloud(cloud: Cloud): Boolean {
-        var ret = true // default return value
-        if (cloud.tileTraversalsLeft == 0) ret = false
         val tile = tilemap.idToTile[cloud.location] ?: return false
-        if (tile.type == TileType.VILLAGE) ret = false // Cloud get stuck here and destroyed in the end of the tick
-        if (tile.direction == null) ret = false
-        if (tile.direction != null && tilemap.getTileIdInDirection(cloud.location, tile.direction) == null) ret = false
 
-        return ret
+        return cloud.tileTraversalsLeft > 0 &&
+            tile.type != TileType.VILLAGE &&
+            tile.direction != null &&
+            tilemap.getTileIdInDirection(cloud.location, tile.direction) != null
     }
 
+    /**
+     * Determines if the given cloud can merge with another cloud in its movement direction.
+     * Returns the other cloud if a merge is possible, otherwise returns null.
+     */
     private fun shouldMerge(cloud1: Cloud): Cloud? {
         val tile = tilemap.idToTile[cloud1.location]
         if (tile != null && tile.direction != null) {
@@ -192,14 +214,7 @@ class CloudHandler(
 
     /**
      * Merges two clouds into a new cloud with combined properties.
-     * The new cloud's ID is incremented from the maximum existing cloud ID.
-     * The new cloud's amount is the sum of both clouds' amounts.
-     * The new cloud's duration is the minimum of both clouds' durations, unless one is -1 (infinite).
-     * The new cloud's location is the location of the second cloud.
-     * The new cloud's tile traversals left is the maximum of both clouds' tile traversals left.
-     * Both original clouds are destroyed after merging.
-     * @param cloud1 The first cloud to merge.
-     * @param cloud2 The second cloud to merge.
+     * Duration is clamped to at least 1.
      */
     fun mergeClouds(cloud1: Cloud, cloud2: Cloud) {
         val newAmount = cloud1.amount + cloud2.amount
@@ -208,15 +223,15 @@ class CloudHandler(
         } else if (cloud2.duration == -1) {
             cloud1.duration
         } else {
-            minOf(cloud1.duration, cloud2.duration)
+            maxOf(1, minOf(cloud1.duration, cloud2.duration)) // clamp to >= 1
         }
         val newLocation = cloud2.location
         val newTileTraversalsLeft = maxOf(cloud1.tileTraversalsLeft, cloud2.tileTraversalsLeft)
-        // update maxCloudId for all clouds
+
         MAX_CLOUD_ID += 1
         val maxId = MAX_CLOUD_ID
         val newCloud = Cloud(maxId, newLocation, newAmount, newDuration, newTileTraversalsLeft)
-        // add newCloud to clouds
+
         Logger.logCloudUnion(
             Pair(cloud1.id, cloud2.id),
             newCloud.id,
@@ -224,22 +239,25 @@ class CloudHandler(
             newCloud.duration,
             newCloud.location
         )
+
         destroyCloud(cloud1)
         destroyCloud(cloud2)
         clouds.add(newCloud)
     }
 
-    private fun resetAllClouds() {
-        // reduce duration by 1
+/**
+     * Resets the tile traversal count for all clouds at the start of the tick.
+     */
+    private fun resetTraversalsForNextTick() {
         for (cloud in clouds) {
             cloud.tileTraversalsLeft = MAX_TILE_TRAVERSALS
-            if (cloud.duration == -1) continue
-            cloud.duration -= 1
         }
     }
 
+/**
+     * Reduces sunlight on all plantable tiles under clouds at the end of the tick.
+     */
     private fun reduceSunlightAtTheEnd() {
-        // Sort clouds by location
         clouds.sortBy { it.location }
         for (cloud in clouds) {
             val tile = tilemap.idToTile[cloud.location]
@@ -255,46 +273,43 @@ class CloudHandler(
         }
     }
 
+/**
+     * Removes a cloud from the handler without logging.
+     */
     private fun destroyCloud(cloud: Cloud) {
         clouds.remove(cloud)
     }
 
-    /**
-     * Get the cloud located on a specific tile.
-     * @param tileId The ID of the tile to check for a cloud.
-     * @return The cloud on the specified tile, or null if no cloud is present.
+/**
+     * Returns the cloud located on the specified tile, or null if no cloud is present.
      */
     fun getCloudOnTile(tileId: Int): Cloud? {
         return clouds.firstOrNull { it.location == tileId }
     }
 
-    /**
-     * Adds a new cloud to the cloud handler.
-     * @param cloud The cloud to be added.
+/**
+     * Adds a new cloud to the handler.
      */
     fun addCloud(cloud: Cloud) {
         clouds.add(cloud)
     }
 
-    /**
-     * Removes a cloud from the cloud handler.
-     * @param cloud The cloud to be removed.
+/**
+     * Removes a cloud from the handler.
      */
     fun removeCloud(cloud: Cloud) {
         clouds.remove(cloud)
     }
 
-    /**
-     * Checks if there are no clouds in the cloud handler.
-     * @return True if there are no clouds, false otherwise.
+/**
+     * Checks if there are no clouds currently managed by the handler.
      */
     fun isEmpty(): Boolean {
         return clouds.isEmpty()
     }
 
-    /**
-     * Checks if any cloud is currently located in a village tile.
-     * If a cloud is found in a village, it is destroyed and logged.
+/**
+     * Checks if any cloud is currently located over a village tile and removes it if so.
      */
     fun isCloudInVillage() {
         val cloudsToRemove = mutableListOf<Cloud>()
@@ -308,8 +323,8 @@ class CloudHandler(
         cloudsToRemove.forEach { destroyCloud(it) }
     }
 
-    /**
-     * Set the maximum cloud ID.
+/**
+     * Calculates a new unique cloud ID.
      */
     fun setMaxCloudId(id: Int) {
         MAX_CLOUD_ID = id

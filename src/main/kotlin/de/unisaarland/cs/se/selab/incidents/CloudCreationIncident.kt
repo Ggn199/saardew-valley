@@ -17,8 +17,7 @@ class CloudCreationIncident(
 ) : Incident {
 
     /** Data class to log cloud unions */
-    private
-    data class UnionLog(
+    private data class UnionLog(
         val fromId: Int, // existing cloud on the tile
         val movingId: Int, // the would-be ID for the created cloud this tick
         val newId: Int, // the merged cloud's new ID
@@ -55,7 +54,7 @@ class CloudCreationIncident(
     ) {
         // Merge immediately upon creation → new cloud with new id
         val mergedAmount = existing.amount + amount
-        val mergedDuration = mergeDuration(existing.duration, duration)
+        val mergedDuration = mergeDuration(existing.duration, duration) // ← back to plain rule
 
         val movingIdCloud = CloudHandler.MAX_CLOUD_ID + 1
         val newId = CloudHandler.MAX_CLOUD_ID + 2
@@ -82,9 +81,7 @@ class CloudCreationIncident(
     }
 
     private fun handleCloudCreation(tileId: Int, affected: MutableList<Int>) {
-        // Create a brand-new cloud with next ID
         val newId = calculateNewCloudId()
-
         val newCloud = Cloud(
             id = newId,
             location = tileId,
@@ -96,14 +93,11 @@ class CloudCreationIncident(
         affected.add(tileId)
     }
 
-    private fun calculateNewCloudId(): Int {
-        return CloudHandler.MAX_CLOUD_ID + 1
-    }
+    private fun calculateNewCloudId(): Int = CloudHandler.MAX_CLOUD_ID + 1
 
     private fun logResults(affected: List<Int>, unionsToLog: List<UnionLog>) {
         if (affected.isNotEmpty()) {
             Logger.logIncident(id, "CLOUD_CREATION", affected)
-
             for (u in unionsToLog) {
                 Logger.logCloudUnion(
                     pair = Pair(u.movingId, u.fromId),
@@ -116,6 +110,7 @@ class CloudCreationIncident(
         }
     }
 
+    // Same merge rule as movement-time merge (min; -1 is “infinite”)
     private fun mergeDuration(existing: Int, incoming: Int): Int {
         return if (existing == -1) {
             incoming
