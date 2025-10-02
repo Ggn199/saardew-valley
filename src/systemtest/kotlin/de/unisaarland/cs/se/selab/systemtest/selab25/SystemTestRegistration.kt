@@ -107,6 +107,11 @@ object SystemTestRegistration {
         testSuite.registerTest(SpamCityExpansion())
         testSuite.registerTest(SpamAnimalTesting())
         testSuite.registerTest(BeeHappyHarvestTesting())
+        testSuite.registerTest(MachineBack())
+        testSuite.registerTest(DroughtMutantCatcher())
+        testSuite.registerTest(FarmActionsAndCloudsTesting())
+        testSuite.registerTest(SpamWheat())
+        testSuite.registerTest(SpamBee())
     }
 
     /**
@@ -123,5 +128,10 @@ object SystemTestRegistration {
         testSuite.registerTest(SpamCityExpansion())
         testSuite.registerTest(SpamAnimalTesting())
         testSuite.registerTest(BeeHappyHarvestTesting())
+        testSuite.registerTest(MachineBack())
+        testSuite.registerTest(DroughtMutantCatcher())
+        testSuite.registerTest(FarmActionsAndCloudsTesting())
+        testSuite.registerTest(SpamWheat())
+        testSuite.registerTest(SpamBee())
     }
 }
