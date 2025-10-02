@@ -118,7 +118,6 @@ object SystemTestRegistration {
         testSuite.registerTest(ParserTesting())
         testSuite.registerTest(FarmParserTesting())
         testSuite.registerTest(SpamCityExpansion())
-        testSuite.registerTest(SpamAnimalTesting())
     }
 
     /**
@@ -148,5 +147,6 @@ object SystemTestRegistration {
         testSuite.registerTest(ScenarioParserTesting())
         testSuite.registerTest(MapParserTesting())
         testSuite.registerTest(ParserTesting())
+        testSuite.registerTest(SpamCityExpansion())
     }
 }

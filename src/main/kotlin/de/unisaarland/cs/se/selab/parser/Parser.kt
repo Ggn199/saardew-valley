@@ -38,7 +38,7 @@ class Parser {
         Logger.logParsedAndValidated(File(mapJsonFilePath).name)
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(farmJsonFilePath).name + e)
+            Logger.logInvalidFile(File(farmJsonFilePath).name)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(File(farmJsonFilePath).name)
