@@ -23,6 +23,8 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamAnimalTestin
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamBee
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansion
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamPotato
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamPotato2
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamPotato3
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamWheat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.invalidmaptests.InvalidFarmsteadAdjoinsFieldTest
@@ -104,6 +106,8 @@ object SystemTestRegistration {
         testSuite.registerTest(MachineBack())
         testSuite.registerTest(HarvestingBees())
         testSuite.registerTest(SpamPotato())
+        testSuite.registerTest(SpamPotato2())
+        testSuite.registerTest(SpamPotato3())
         testSuite.registerTest(CloudStack())
     }
 
