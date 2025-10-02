@@ -520,7 +520,7 @@ class FarmHandler(
             yearTick
         ).sortedBy { it.id }.toMutableList()
 
-        for (plantable in requiring) {
+        for (plantable in requiring.filter { !it.operatedOnCurrentTick }) {
             val plant = plantable.plant ?: continue
             val suitableMachines = getSuitableMachinesOrdered(action, machines, plant.plantType)
             // Precompute once: reachable set (no harvest) for each machine at its current position
@@ -534,12 +534,12 @@ class FarmHandler(
 
             val compatibleIds = if (action == ActionType.CUTTING) {
                 requiring
-                    .filter { it.plant?.plantType in selectedMachine.plants }
+                    .filter { it.plant?.plantType in selectedMachine.plants && !it.operatedOnCurrentTick }
                     .map { it.id }
                     .toMutableList()
             } else {
                 requiring
-                    .filter { it.plant?.plantType == plant.plantType }
+                    .filter { it.plant?.plantType == plant.plantType && !it.operatedOnCurrentTick }
                     .map { it.id }
                     .toMutableList()
             }
