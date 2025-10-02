@@ -118,6 +118,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ParserTesting())
         testSuite.registerTest(FarmParserTesting())
         testSuite.registerTest(SpamCityExpansion())
+        testSuite.registerTest(SpamAnimalTesting())
         testSuite.registerTest(SpamBee())
     }
 
