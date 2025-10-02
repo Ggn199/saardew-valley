@@ -4,7 +4,6 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkin
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BrokenMachine
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudCreationCity
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudStack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtMutantCatcher
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
