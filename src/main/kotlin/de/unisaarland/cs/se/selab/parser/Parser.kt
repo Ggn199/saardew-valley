@@ -38,7 +38,7 @@ class Parser {
         Logger.logParsedAndValidated(File(mapJsonFilePath).name)
 
         val farms = parseFarm(tileMap, farmJsonFile).getOrElse { e ->
-            Logger.logInvalidFile(File(farmJsonFilePath).name)
+            Logger.logInvalidFile(File(farmJsonFilePath).name + e)
             return Result.failure(e)
         }
         Logger.logParsedAndValidated(File(farmJsonFilePath).name)
@@ -207,23 +207,18 @@ class Parser {
     fun crossValidationCityExpMap(
         incidents: List<Incident>,
         tileMap: TileMap
-    ): Result<
-        MutableMap<
-            Int,
-            Pair<Int, Int>
-            >
-        > {
+    ): Result<MutableMap<Int, MutableList<Pair<Int, Int>>>> {
         val cityExps = incidents.filterIsInstance<CityExpansionIncident>().sortedWith(
             compareBy<CityExpansionIncident> { it.tick }.thenBy { it.id }
         )
-        val tickLocation = mutableMapOf<Int, Pair<Int, Int>>()
+        val tickIdLocation = mutableMapOf<Int, MutableList<Pair<Int, Int>>>()
 
         for (cityExp in cityExps) {
             val tick = cityExp.tick
             val tile = tileMap.getTileById(cityExp.location) ?: return Result.failure(
                 ValidationException("CityExpansionIncident ${cityExp.id} references invalid tile ID.")
             )
-            if (cityExp.location in tickLocation.values.map { it.second }) {
+            if (cityExp.location in tickIdLocation.values.flatten().map { it.second }) {
                 return Result.failure(
                     ValidationException("Multiple CityExpansionIncidents expand to the same tile ${cityExp.location}.")
                 )
@@ -241,7 +236,8 @@ class Parser {
             }
 
             if (neighbourTiles.none { it.type == TileType.VILLAGE }) {
-                if (neighbourTiles.none { it.id in tickLocation.values.map { pair -> pair.second } }) {
+                val expandedTiles = tickIdLocation.values.flatten().map { it.second }
+                if (neighbourTiles.none { it.id in expandedTiles }) {
                     return Result.failure(
                         ValidationException(
                             "CityExpansionIncident ${cityExp.id} is not adjacent to a village or previous expansion."
@@ -249,9 +245,10 @@ class Parser {
                     )
                 }
             }
-            tickLocation[tick] = Pair(cityExp.id, cityExp.location)
+            tickIdLocation.computeIfAbsent(tick) { mutableListOf() }
+                .add(Pair(cityExp.id, cityExp.location))
         }
-        return Result.success(tickLocation)
+        return Result.success(tickIdLocation)
     }
 
     /**
@@ -259,15 +256,19 @@ class Parser {
      * or cloud creation incident are affected by city expansion incidents.
      */
     fun crossValidateCityExpIncidents(
-        cityExpTickLocation: MutableMap<Int, Pair<Int, Int>>,
+        cityExpTickLocation: MutableMap<Int, MutableList<Pair<Int, Int>>>,
         incidents: List<Incident>
     ): Result<Boolean> {
         for (incident in incidents) {
             val incidentTick = incident.tick
-            val cityExpLocationsUpToTick = cityExpTickLocation.filter { it.key <= incidentTick }.values.toSet()
-            val cityExpLocationsUpToIncident = cityExpLocationsUpToTick.filter {
-                it.first < incident.id
-            }.map { it.second }.toSet()
+            val cityExpLocationsUpToIncident = cityExpTickLocation
+                .flatMap { (tick, expansions) ->
+                    expansions.filter { (expId, _) ->
+                        tick < incidentTick || (tick == incidentTick && expId < incident.id)
+                    }
+                }
+                .map { it.second }
+                .toSet()
             if (incident is CloudCreationIncident) {
                 if (incident.tileIdsInRadius.all { it in cityExpLocationsUpToIncident }) {
                     return Result.failure(
