@@ -29,9 +29,7 @@ class AnimalAttackIncident(
                 }
             }
         }
-        if (affected.isNotEmpty()) {
-            Logger.logIncident(id, "ANIMAL_ATTACK", affected.distinct().sorted())
-        }
+        Logger.logIncident(id, "ANIMAL_ATTACK", affected.distinct().sorted())
     }
 
     private fun handlePlantable(plantable: Plantable, affected: MutableList<Int>) {
