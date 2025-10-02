@@ -25,7 +25,7 @@ data class Machine(
     val actions: List<ActionType>,
     var duration: Int,
     val plants: List<PlantType>,
-    val homeFarmsteadTileId: Int,
+    var homeFarmsteadTileId: Int,
     var locatedTileId: Int = homeFarmsteadTileId,
     var used: Boolean = false,
     var dayCounter: Int = 0,

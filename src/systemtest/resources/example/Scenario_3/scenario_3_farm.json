@@ -1,0 +1,22 @@
+{
+  "farms": [
+    {
+      "id": 2,
+      "name": "Farm2",
+      "farmsteads": [30],
+      "fields": [17, 18, 150],
+      "plantations": [],
+      "machines": [
+        {
+          "id": 4,
+          "name": "Harvester",
+          "actions": ["HARVESTING"],
+          "plants": ["WHEAT"],
+          "duration": 1,
+          "location": 30
+        }
+      ],
+      "sowingPlans": []
+    }
+  ]
+}

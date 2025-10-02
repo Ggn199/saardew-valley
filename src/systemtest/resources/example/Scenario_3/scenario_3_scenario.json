@@ -1,0 +1,38 @@
+{
+  "clouds": [
+    {
+      "id": 3,
+      "location": 23,
+      "duration": 1,
+      "amount": 4000
+    },
+    {
+      "id": 5,
+      "location": 18,
+      "duration": 1,
+      "amount": 2000
+    },
+    {
+      "id": 9,
+      "location": 12,
+      "duration": 1,
+      "amount": 4500
+    }
+  ],
+  "incidents": [
+    {
+      "id": 2,
+      "tick": 44,
+      "type": "ANIMAL_ATTACK",
+      "location": 19,
+      "radius": 2
+    },
+    {
+      "id": 3,
+      "tick": 44,
+      "type": "BEE_HAPPY",
+      "location": 120,
+      "radius": 1
+    }
+  ]
+}

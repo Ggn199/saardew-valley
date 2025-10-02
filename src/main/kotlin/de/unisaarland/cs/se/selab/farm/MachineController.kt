@@ -598,6 +598,7 @@ class MachineController {
         if (targetId != null) {
             moveMachineTo(machine, tileMap.getTileById(targetId))
             machine.isCarryingHarvest = false
+            machine.homeFarmsteadTileId = machine.locatedTileId
             Logger.logFarmMachineReturned(machine.id, machine.locatedTileId)
 
             val sumOfHarvest = plantablesVisited
