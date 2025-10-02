@@ -18,6 +18,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTe
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamAnimalTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamBee
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansion
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamPotato
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamWheat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
@@ -93,6 +94,7 @@ object SystemTestRegistration {
         testSuite.registerTest(BrokenMachine())
         testSuite.registerTest(MachineBack())
         testSuite.registerTest(HarvestingBees())
+        testSuite.registerTest(SpamPotato())
     }
 
     /**
@@ -115,7 +117,6 @@ object SystemTestRegistration {
         testSuite.registerTest(DroughtMutantCatcher())
         testSuite.registerTest(FarmActionsAndCloudsTesting())
         testSuite.registerTest(SpamWheat())
-        testSuite.registerTest(SpamBee())
         testSuite.registerTest(LateSowingBrokenMachineTest())
     }
 
@@ -137,7 +138,6 @@ object SystemTestRegistration {
         testSuite.registerTest(DroughtMutantCatcher())
         testSuite.registerTest(FarmActionsAndCloudsTesting())
         testSuite.registerTest(SpamWheat())
-        testSuite.registerTest(SpamBee())
         testSuite.registerTest(LateSowingBrokenMachineTest())
     }
 }
