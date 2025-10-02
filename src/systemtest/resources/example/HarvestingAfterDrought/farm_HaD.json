@@ -1,0 +1,44 @@
+{
+  "farms": [
+    {
+      "id": 0,
+      "name": "Very Cool Farm",
+      "farmsteads": [7,8,18],
+      "fields": [4,0],
+      "plantations": [1,9,19],
+      "machines": [
+        {
+          "id": 0,
+          "name": "Tractor",
+          "actions": ["HARVESTING", "SOWING"],
+          "plants": ["APPLE", "WHEAT"],
+          "duration": 4,
+          "location": 18
+        },
+        {
+          "id": 1,
+          "name": "Harvester",
+          "actions": ["HARVESTING"],
+          "plants": ["WHEAT"],
+          "duration": 2,
+          "location": 7
+        },
+        {
+          "id": 2,
+          "name": "Seeder",
+          "actions": ["SOWING"],
+          "plants": ["POTATO"],
+          "duration": 3,
+          "location": 8
+        }
+      ],"sowingPlans": [
+      {
+        "id": 0,
+        "tick": 0,
+        "plant": "POTATO",
+        "fields": [0]
+      }
+    ]
+    }
+  ]
+}

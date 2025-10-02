@@ -8,6 +8,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtMutantCat
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmActionsAndCloudsTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingAfterDroughtTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.HarvestingBees
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MachineBack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MadCityExpansionCloudEventsTest
@@ -56,6 +57,7 @@ object SystemTestRegistration {
      * the same as their reference implementation)
      */
     fun registerSystemTestsForReferenceImplementation(testSuite: SELab25TestSuite) {
+        testSuite.registerTest(HarvestingAfterDroughtTest())
         testSuite.registerTest(LateSowingBrokenMachineTest())
         testSuite.registerTest(InvalidFarmsteadAdjoinsFieldTest())
         testSuite.registerTest(MadCityExpansionMoistureReduction())
