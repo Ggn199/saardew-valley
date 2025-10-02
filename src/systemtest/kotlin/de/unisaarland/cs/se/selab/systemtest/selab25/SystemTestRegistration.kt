@@ -14,6 +14,7 @@ import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoisture
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureTest
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ScenarioParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamAnimalTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamBee
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SpamCityExpansion
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.SystemTestForParsingMaxTickZero
 import de.unisaarland.cs.se.selab.systemtest.selab25.passingtests.BeeHappyHarvestTesting
@@ -82,6 +83,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ParserTesting())
         testSuite.registerTest(SpamCityExpansion())
         testSuite.registerTest(SpamAnimalTesting())
+        testSuite.registerTest(SpamBee())
     }
 
     /**
@@ -116,7 +118,7 @@ object SystemTestRegistration {
         testSuite.registerTest(ParserTesting())
         testSuite.registerTest(FarmParserTesting())
         testSuite.registerTest(SpamCityExpansion())
-        testSuite.registerTest(SpamAnimalTesting())
+        testSuite.registerTest(SpamBee())
     }
 
     /**
@@ -146,5 +148,6 @@ object SystemTestRegistration {
         testSuite.registerTest(ScenarioParserTesting())
         testSuite.registerTest(MapParserTesting())
         testSuite.registerTest(ParserTesting())
+        testSuite.registerTest(SpamCityExpansion())
     }
 }

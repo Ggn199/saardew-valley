@@ -15,7 +15,7 @@ class BrokenMachineIncident(
         if (duration == -1) {
             machine.brokenTicksLeft = -1 // Permanently broken
         } else {
-            machine.brokenTicksLeft = duration + 1
+            machine.brokenTicksLeft = duration
         }
 
         val affectedTiles = listOf(machine.locatedTileId)

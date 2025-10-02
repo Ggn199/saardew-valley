@@ -20,10 +20,12 @@ class SpamAnimalTesting : ExampleSystemTestExtension() {
     override suspend fun run() {
         skipUntilString("[IMPORTANT] Farm: Farm 1 finished its actions.")
         assertNextLine(
-            "[IMPORTANT] Incident: Incident 5 of type ANIMAL_ATTACK happened and affected tiles 17,18,19,46."
+            "[IMPORTANT] Incident: Incident 5 of type ANIMAL_ATTACK " +
+                "happened and affected tiles 1,2,9,10,11,17,18,19,45,46."
         )
         assertNextLine(
-            "[IMPORTANT] Incident: Incident 6 of type ANIMAL_ATTACK happened and affected tiles 17,18,19,46."
+            "[IMPORTANT] Incident: Incident 6 of type ANIMAL_ATTACK " +
+                "happened and affected tiles 1,2,9,10,11,17,18,19,45,46."
         )
         assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 17 changed to 648000 g of ALMOND.")
         assertNextLine("[INFO] Harvest Estimate: Harvest estimate on tile 18 changed to 648000 g of ALMOND.")

@@ -1,0 +1,29 @@
+{
+  "clouds": [],
+  "incidents": [
+    {
+      "id": 3,
+      "type": "BEE_HAPPY",
+      "tick": 2,
+      "location": 50,
+      "radius": 0,
+      "effect": 10
+    },
+    {
+      "id": 4,
+      "type": "BEE_HAPPY",
+      "tick": 2,
+      "location": 50,
+      "radius": 0,
+      "effect": 10
+    },
+    {
+      "id": 5,
+      "type": "BEE_HAPPY",
+      "tick": 2,
+      "location": 50,
+      "radius": 0,
+      "effect": 10
+    }
+  ]
+}
