@@ -22,7 +22,7 @@ class BeeHappyIncident(
 
         val plantableTilesInRadius2 = meadowTiles
             .flatMap { meadow ->
-                map.getTileIdsInRadius(meadow.id, 2)
+                map.getAllTileIdsInRadius(meadow.id, 2)
                     .mapNotNull { map.getTileById(it) }
             }
             .filter { it.type == TileType.FIELD || it.type == TileType.PLANTATION }

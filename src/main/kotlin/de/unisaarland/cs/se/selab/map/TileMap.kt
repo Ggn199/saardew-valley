@@ -285,32 +285,63 @@ class TileMap(
     }
 
     /**
-     * Finds all tiles reachable from a starting tile considering movement rules.
-     * @param startId The ID of the starting tile
-     * @param withHarvest Whether the machine is in harvest mode
-     * @return Set of reachable tile IDs
+     * Gets the lattice neighbors of a coordinate.
+     * Used for radius calculations in getAllTileIdsInRadius.
      */
-    fun reachableFrom(startId: Int, withHarvest: Boolean): Set<Int> {
-        val startTile = idToTile[startId] ?: return emptySet()
-        val machineFarmId = startTile.ownerId
+    private fun latticeNeighbors(coord: Coordinate): List<Coordinate> {
+        val (x, y) = coord
+        return if (x % 2 != 0 && y % 2 != 0) {
+            listOf(
+                Coordinate(x - 1, y - 1),
+                Coordinate(x + 1, y - 1),
+                Coordinate(x - 1, y + 1),
+                Coordinate(x + 1, y + 1)
+            )
+        } else {
+            listOf(
+                Coordinate(x, y - 2),
+                Coordinate(x + 2, y),
+                Coordinate(x, y + 2),
+                Coordinate(x - 2, y),
+                Coordinate(x + 1, y - 1),
+                Coordinate(x + 1, y + 1),
+                Coordinate(x - 1, y + 1),
+                Coordinate(x - 1, y - 1)
+            )
+        }
+    }
 
-        val visited = mutableSetOf<Int>()
-        val queue = ArrayDeque<Int>()
-        visited.add(startId)
-        queue.add(startId)
+    /**
+     * Gets all tile IDs within a specified lattice radius from a center tile,
+     * ignoring map connectivity (holes won’t block the search).
+     */
+    fun getAllTileIdsInRadius(tileId: Int, radius: Int): List<Int> {
+        val start = idToTile[tileId] ?: return emptyList()
+
+        val visited = mutableSetOf<Coordinate>()
+        val queue = ArrayDeque<Pair<Coordinate, Int>>()
+        val coordsInRadius = mutableSetOf<Coordinate>()
+
+        val startCoord = start.coordinates
+        visited.add(startCoord)
+        queue.add(startCoord to 0)
+        coordsInRadius.add(startCoord)
 
         while (queue.isNotEmpty()) {
-            val curId = queue.removeFirst()
-            val curTile = idToTile[curId] ?: continue
-            for (adj in getAdjacentTiles(curTile)) {
-                if (adj.id !in visited &&
-                    isValidStep(adj, machineFarmId, withHarvest)
-                ) {
-                    visited.add(adj.id)
-                    queue.add(adj.id)
+            val (cur, dist) = queue.removeFirst()
+            if (dist >= radius) continue
+
+            for (nbr in latticeNeighbors(cur)) {
+                if (visited.add(nbr)) {
+                    queue.add(nbr to dist + 1)
+                    coordsInRadius.add(nbr)
                 }
             }
         }
-        return visited
+
+        // Keep only coordinates that actually have a tile in the map
+        return coordsInRadius.mapNotNull { coordinateToTile[it]?.id }
+            .distinct()
+            .sorted()
     }
 }

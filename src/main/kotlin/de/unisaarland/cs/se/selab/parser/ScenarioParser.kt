@@ -168,7 +168,7 @@ class ScenarioParser {
             }
 
         val tileTypeMap = if (radius != -1) {
-            val tileIdsInRadius = tileMap.getTileIdsInRadius(location, radius)
+            val tileIdsInRadius = tileMap.getAllTileIdsInRadius(location, radius)
             tileMap.idToTile.filterKeys { it in tileIdsInRadius }.mapValues { it.value.type }
         } else {
             emptyMap()

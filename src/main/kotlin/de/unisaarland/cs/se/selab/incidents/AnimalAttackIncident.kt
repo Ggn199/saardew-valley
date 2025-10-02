@@ -33,12 +33,13 @@ class AnimalAttackIncident(
     }
 
     private fun handlePlantable(plantable: Plantable, affected: MutableList<Int>) {
-        val plant = plantable.plant ?: return
-        val penalty = plant.plantType.animalAttackPenalty
-        plant.animalEffects.add(penalty)
+        plantable.plant?.let { plant ->
+            val penalty = plant.plantType.animalAttackPenalty
+            plant.animalEffects.add(penalty)
 
-        if (plantable.type == TileType.PLANTATION && plantable.plant?.plantType != PlantationPlantType.GRAPE) {
-            (plant as? PlantationPlant)?.let { it.needToBeMowedAfter = 2 }
+            if (plantable.type == TileType.PLANTATION && plant.plantType != PlantationPlantType.GRAPE) {
+                (plant as? PlantationPlant)?.needToBeMowedAfter = 2
+            }
         }
         affected.add(plantable.id)
     }

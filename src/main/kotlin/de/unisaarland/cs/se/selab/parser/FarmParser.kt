@@ -315,7 +315,7 @@ class FarmParser {
                 }
             } else {
                 val fields =
-                    tileMap.getTileIdsInRadius(spObj.getInt(Constants.LOCATION), spObj.getInt(Constants.RADIUS))
+                    tileMap.getAllTileIdsInRadius(spObj.getInt(Constants.LOCATION), spObj.getInt(Constants.RADIUS))
                 fields.filter { tileMap.getTileById(it)?.type == TileType.FIELD }
             }
         val belongingToThisFarm = fieldsValFil.filter {
