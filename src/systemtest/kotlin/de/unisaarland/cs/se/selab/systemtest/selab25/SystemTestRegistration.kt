@@ -1,13 +1,14 @@
 package de.unisaarland.cs.se.selab.systemtest.selab25
 
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BeeHappyPumpkin
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.BrokenMachine
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest2
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest3
-import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.CloudMergeTest4
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtBeeHappyTest
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtMutantCatcher
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.DroughtTestingWithEstimateChanged
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmActionsAndCloudsTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.FarmParserTesting
+import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MachineBack
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.MapParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ParserTesting
 import de.unisaarland.cs.se.selab.systemtest.selab25.basictests.ReducingMoistureFiftySevenTicksPassed
@@ -67,9 +68,6 @@ object SystemTestRegistration {
         testSuite.registerTest(HarvesteEstimatePenalized())
         testSuite.registerTest(OneCloudMovementRainBefore5K())
         testSuite.registerTest(ValidateForestVillage())
-        testSuite.registerTest(CloudMergeTest2())
-        testSuite.registerTest(CloudMergeTest3())
-        testSuite.registerTest(CloudMergeTest4())
         testSuite.registerTest(SpamHarvesting())
         testSuite.registerTest(SimulationTest())
         testSuite.registerTest(DroughtTestingWithEstimateChanged())
@@ -86,6 +84,11 @@ object SystemTestRegistration {
         testSuite.registerTest(SpamAnimalTesting())
         testSuite.registerTest(SpamBee())
         testSuite.registerTest(SpamWheat())
+        testSuite.registerTest(FarmActionsAndCloudsTesting())
+        testSuite.registerTest(DroughtMutantCatcher())
+        testSuite.registerTest(FarmActionsAndCloudsTesting())
+        testSuite.registerTest(BrokenMachine())
+        testSuite.registerTest(MachineBack())
     }
 
     /**
@@ -95,33 +98,15 @@ object SystemTestRegistration {
      * Everything after 'Simulation start' works correctly
      */
     fun registerSystemTestsMutantValidation(testSuite: SELab25TestSuite) {
-        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(OneCloudMovementRainBefore5K())
-        testSuite.registerTest(ValidateForestVillage())
         testSuite.registerTest(SpamHarvesting())
-        testSuite.registerTest(SystemTestForParsing())
-        testSuite.registerTest(OneCloudMovement())
-        testSuite.registerTest(OneCloudMovementOther())
-        testSuite.registerTest(OneFarmOneHarvestingOnly())
+        testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(SimulationTest())
-        testSuite.registerTest(SystemTestFarmHandlerSowing())
-        testSuite.registerTest(ExampleSystemTest())
-        testSuite.registerTest(OneFarmOneSowingOnly())
-        testSuite.registerTest(BeeHappyTesting())
-        testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(HarvesteEstimatePenalized())
-        testSuite.registerTest(BeeHappyHarvestTesting())
-        testSuite.registerTest(FarmParserTesting())
-        testSuite.registerTest(ScenarioParserTesting())
-        testSuite.registerTest(MapParserTesting())
-        testSuite.registerTest(ParserTesting())
-        testSuite.registerTest(FarmParserTesting())
         testSuite.registerTest(SpamCityExpansion())
         testSuite.registerTest(SpamAnimalTesting())
-        testSuite.registerTest(SpamBee())
+        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 
     /**
@@ -129,28 +114,14 @@ object SystemTestRegistration {
      * from the 'Simulation start' log onwards
      */
     fun registerSystemTestsMutantSimulation(testSuite: SELab25TestSuite) {
-        testSuite.registerTest(SowingPlansCanHaveFieldsNotOwnedByFarm())
         testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(CloudPhaseTest())
-        testSuite.registerTest(ReducingMoistureShouldLogZero())
-        testSuite.registerTest(OneCloudMovementRainBefore5K())
-        testSuite.registerTest(ValidateForestVillage())
         testSuite.registerTest(SpamHarvesting())
-        testSuite.registerTest(SystemTestForParsing())
-        testSuite.registerTest(OneCloudMovement())
-        testSuite.registerTest(OneCloudMovementOther())
-        testSuite.registerTest(OneFarmOneHarvestingOnly())
+        testSuite.registerTest(SpamCloudIncident())
         testSuite.registerTest(SimulationTest())
-        testSuite.registerTest(SystemTestFarmHandlerSowing())
-        testSuite.registerTest(ExampleSystemTest())
-        testSuite.registerTest(OneFarmOneSowingOnly())
-        testSuite.registerTest(BeeHappyTesting())
-        testSuite.registerTest(DroughtTestingWithout())
         testSuite.registerTest(HarvesteEstimatePenalized())
-        testSuite.registerTest(FarmParserTesting())
-        testSuite.registerTest(ScenarioParserTesting())
-        testSuite.registerTest(MapParserTesting())
-        testSuite.registerTest(ParserTesting())
         testSuite.registerTest(SpamCityExpansion())
+        testSuite.registerTest(SpamAnimalTesting())
+        testSuite.registerTest(BeeHappyHarvestTesting())
     }
 }

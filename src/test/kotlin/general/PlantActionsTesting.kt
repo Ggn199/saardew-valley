@@ -17,6 +17,7 @@ import de.unisaarland.cs.se.selab.plant.FieldPlantType
 import de.unisaarland.cs.se.selab.plant.PlantationPlant
 import de.unisaarland.cs.se.selab.plant.PlantationPlantType
 import org.junit.jupiter.api.Test
+import kotlin.collections.get
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 // import de.unisaarland.cs.se.selab.farm.MachineController
