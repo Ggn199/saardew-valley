@@ -1,0 +1,161 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+skinparam linetype polyline
+
+[*] --> ParsingStarted : parse(filenames : List<String>)
+ParsingStarted --> TileMapParsed: parseMap(filename : JSONString)
+ParsingStarted --> [*] : Parsing Failed
+TileMapParsed --> FarmsParsed : parseFarm(filename: JSONString, map : TileMap)
+TileMapParsed --> [*] : Parsing Failed
+FarmsParsed --> ScenarioParsed : parseScenario(filename: JSONString, map : TileMap, farms : List<Farm>)
+ScenarioParsed --> ScenarioParsed : CloudHandler(tilemap, clouds)
+FarmsParsed --> [*] : Parsing Failed
+ScenarioParsed --> SimulationDataCreated : SimulationData(map : Map, farms : List<Farm>, incidents : List<Incident>, clouds : List<Cloud>)
+ScenarioParsed --> [*] : Parsing Failed
+
+SimulationDataCreated -->  EnvironmentHandlerCreated : EnvironmentHandler(simData : SimulationData, sunlightPerTick : Map<Int, Int>)
+EnvironmentHandlerCreated --> MachineControllerCreated : MachineController()
+MachineControllerCreated --> FarmHandlerCreated : FarmHandler(farms:List<Farm>, machineController: MachineController)
+FarmHandlerCreated --> IncidentHandlerCreated : IncidentHandler(simData : SimulationData)
+IncidentHandlerCreated -> SimulationCreated : Simulation(yearTick: Int, simData : SimulationData, environmentHandler : EnvironmentHandler, farmHandler : FarmHandler)
+SimulationCreated --> SimulationRunning : run()
+SimulationRunning --> SimulationCanRun : canTick() [true]
+SimulationRunning --> SimulationEnded : canTick() [false]
+SimulationEnded --> SimulationStatisticsCalculatedAndLogged : calculateStatistics()
+SimulationStatisticsCalculatedAndLogged --> [*]
+SimulationCanRun --> SimulationNewTick : startTick()
+SimulationNewTick --> SunlightsUpdated : setSunlightForTick()
+SunlightsUpdated --> ReducedMoisture : reduceSoilMoisture()
+ReducedMoisture --> MovingClouds : moveClouds()
+MovingClouds --> CloudInMove : moveCloudTo() [cloud can move]
+CloudInMove --> CloudInMove : moveCloudTo(), mergeClouds(), rain()
+
+ReducedMoisture --> FarmingPhaseStarted : startFarmPhase() [no clouds exist]
+'FARMING PHASE STARTING
+MovingClouds --> FarmingPhaseStarted : startFarmPhase() [cloud cannnot move]
+CloudInMove --> FarmingPhaseStarted : startFarmPhase() [cloud cannnot move]
+FarmingPhaseStarted -->  StartHandlingIncidents : handleIncidents() [there are no farms]
+
+'FOR EACH FARM
+FarmingPhaseStarted -->  FarmingForEachFarm : startFarming(farm:Farm) [there are farms]
+Farming --> StartHandlingIncidents : handleIncidents() [no more farms are left]
+FarmingForEachFarm --> MachinesReset : resetAllMachines(farm.machines)
+MachinesReset --> SowingPhase : startSowing(farm.sowingPlans:List<sowingPlan>)
+
+SowingPhase --> ActiveSowingPlansOrdered : filterAndOrderActivePlans(farm.sowingPlans)
+'sowingPlans is empty
+SowingPhase --> FilteredPlantables : skip to harvesting [no sowingPlan exist]
+ActiveSowingPlansOrdered --> SortedPlantablesOfThePlan : sortPlantablesByAscendingId(SOWING, prioritySowingPlan.fields)
+SortedPlantablesOfThePlan --> FilteredPlantables : filterPlantablesThatareOfPlantType(sp.PlantType, sorted_plantables)
+FilteredPlantables --> MachinesForFilteredPlantables : getSuitableMachinesOrdered(SOWING, farm.machines)
+MachinesForFilteredPlantables --> MachinesForFilteredPlantables : sortMachinesByDurationAndAscendingId(MutableListOf(Machine_1))
+
+MachinesForFilteredPlantables --> MachinesRanForPlantables : runMachine(machine,tilemap, filtered_plantables, SOWING, type, farm.farmsteads)
+MachinesForFilteredPlantables --> SowingPhase : looping
+
+FilteredPlantables --> FoundBestMachineSowingTileCombination : [a combination exists and canReach()]
+FilteredPlantables --> HarvestPlantation : startOperation(HARVESTING, farm.plantations) [no suitable machine for sowing]
+FoundBestMachineSowingTileCombination --> MachineReadyToPerform : moveMachineTo(plantable:Plantable)
+
+MachineReadyToPerform-->ActionDone :  doAction(machine,action,planttype)
+ActionDone --> MachineCanContinueAction: [canContinue()]
+'ActionDone --> MachineReturnsToAnotherShed : machine.was_used=true [!canContinue() & !canReach(homeshed)]
+ActionDone --> MachineReturnsToHomeshed : returnToFarmstead[!canContinue() & canReach(List<farmStead>)]
+ActionDone --> MachineStuck : returnToFarmstead[!canContinue() & !canReach(List<farmStead>)]
+MachineReturnsToShed --> Sowing: , startSowing(farm.sowingPlans:List<sowingPlan>)
+'MachineStays --> Sowing: startSowing(farm.sowingPlans:List<sowingPlan>)
+MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
+'MachineCanContinueAction --> MachineReadyToPerform : moveMachineTo(getNextTileInRange(machine.location)) [getNextTileInRange(machine.location)!=null]
+
+HarvestPlantation --> PlantablesFilteredOrdered : getSuitablePlantablesOrdered(HARVESTING, farm.plantations)
+PlantablesFilteredOrdered --> MachinesFilteredOrderedForPlantables : getSuitableMachinesOrdered(HARVESTING, farm.plantations)
+MachinesFilteredOrderedForPlantables --> FoundBestMachineHarvestPlantationTileCombination : [a combination exists and canReach()]
+MachinesFilteredOrderedForPlantables --> HarvestFields : startOperation(HARVESTING, farm.fields) [no suitable combination for harvesting plantations]
+FoundBestMachineHarvestPlantationTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+
+HarvestFields --> FilteredFields : filterPlantablesThatRequire(HARVESTING, farm.fields).sort()
+PriorityOfHarvestField --> PriorityOfMachinesHarvestFieldPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(HARVESTING, machines)))
+PriorityOfMachinesHarvestFieldPlant --> FoundBestMachineHarvestFieldTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesHarvestFieldPlant --> CuttingPlantation : startOperation(CUTTING, farm.plantations)[no suitable combination for harvesting fields]
+FoundBestMachineHarvestFieldTileCombination --> MachineReadyToPerform : moveMachineTo(field)
+
+
+CuttingPlantation --> PriorityOfCuttingPlantation : filterPlantablesThatRequire(CUTTING, farm.plantations).sort()
+PriorityOfCuttingPlantation --> PriorityOfMachinesCuttingPlantationPlant : sortMachinesByDurationAndAscendingId(filterMachinesThatCanWorkWith(plantType, filterForAvailableMachinesThatCanDo(CUTTING, machines)))
+PriorityOfMachinesCuttingPlantationPlant --> FoundBestMachineCuttingPlantationTileCombination : [a combination exists and canReach()]
+PriorityOfMachinesCuttingPlantationPlant --> DecideOnMachineLevel : [no suitable combination for cutting]
+FoundBestMachineCuttingPlantationTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+
+DecideOnMachineLevel --> BestRemainingActionFound : findBestActionThatRemainingMachinesCanDo() [the best action exists]
+DecideOnMachineLevel --> Farming : findBestActionThatRemainingMachinesCanDo() [the best action doesn't exist]
+BestRemainingActionFound --> SuitableMachineFound : getSuitableMachinesOrdered(action)
+SuitableMachineFound --> FoundBestRemainingMachineTileCombination : getSuitablePlantablesOrdered(action, plantables, machine.plants)
+SuitableMachineFound --> DecideOnMachineLevel : machine.was_used=true [no suitable combination for this machine]
+FoundBestRemainingMachineTileCombination --> MachineReadyToPerform : moveMachineTo(plantation)
+MachineReadyToPerform : moveMachineTo(plantable:Plantable)
+
+'StartHandlingIncidents --> StartHandlingIncidents : incident.execute(map) [there are suitabale incidents left]
+StartHandlingIncidents --> BrokenMachine : incident.execute() [incident is BrokenMachineIncident and is suitable]
+BrokenMachine --> BrokenTicksLeftUpdated : setBrokenTicksLeft(maxOf(duration, machine.getBrokenTicksLeft()))
+BrokenTicksLeftUpdated --> StartHandlingIncidents
+
+
+StartHandlingIncidents --> CloudCreation : incident.execute() [incident is CloudCreation and is suitable]
+CloudCreation --> CloudCreation : Cloud(tile_id, amount, duration) [there are tileIdsInRadius left]
+CloudCreation --> StartHandlingIncidents : [no more clouds should be created]
+
+
+StartHandlingIncidents --> BeeHappy : incident.execute() [incident is BeeHappy and is suitable]
+BeeHappy --> BeeHappy : plant.setPollinatedEffects(plant.getPollinatedEffects()) [there are plants left to pollinate]
+BeeHappy --> StartHandlingIncidents :  [no plants to pollinate left]
+
+
+StartHandlingIncidents --> Drought : incident.execute() [incident is Drought and is suitable]
+Drought --> DryThingOut : SoilMoistureTo0()
+DryThingOut --> DryThingOut : DestroyPlant()
+DryThingOut --> StartHandlingIncidents 
+
+
+
+StartHandlingIncidents --> CityExpansion : incident.execute() [incident is CityExpansion and is suitable]
+CityExpansion --> StartHandlingIncidents
+CityExpansion --> PlaceCutOff: createVILLAGE()
+PlaceCutOff --> PlaceCutOff : DestroyPlant() [there are plants on tile] 
+PlaceCutOff --> StartHandlingIncidents 
+
+StartHandlingIncidents --> AnimalAttack : incident.execute() [incident is AnimalAttack and is suitable]
+AnimalAttack --> AffectedByAnimal: ReduceHarvest()
+AffectedByAnimal --> AffectedByAnimal : ResetMowing() [plantation tiles]
+
+
+StartHandlingIncidents --> StartUpdatingHarvestEstimates :  updateHarvestEstimates(currentTick, yearTick, plantables)[no more incidents left]
+StartUpdatingHarvestEstimates --> MissedMowingApplied : checkAndApplyMissedMowingEffects(yearTick)
+
+
+MissedMowingApplied --> MissedCuttingApplied : checkAndApplyMissedCuttingEffects(currentTick, yearTick)
+MissedCuttingApplied --> MissedWeedingApplied:checkAndApplyMissedWeedingEffects(currentTick, yearTick)
+MissedWeedingApplied --> MissedHarvestingApplied : checkAndApplyLateHarvestingEffects(currentTick, yearTick)
+MissedHarvestingApplied --> SunlightProblemsApplied:checkAndApplySunlightEffects(currentTick, yearTick)
+SunlightProblemsApplied --> MoistureProblemsApplied:checkAndApplyMoistureEffects(currentTick, yearTick)
+MoistureProblemsApplied --> LateSowingApplied:checkAndApplyLateSowingEffects(currentTick, yearTick)
+LateSowingApplied --> PollinationApplied : checkAndApplyPollinationEffects(currentTick, yearTick)
+PollinationApplied --> AnimalsApplied : checkAndApplyAnimalEffects(currentTick, yearTick)
+AnimalsApplied --> CalculatingStatisticsTick: calculateStatistics(plantables)
+CalculatingStatisticsTick --> CalculatingStatisticsTick : [there are plantables left to update]
+CalculatingStatisticsTick --> TickStatisticsCalculated: [no more plantables to update]
+
+TickStatisticsCalculated --> SimulationRunning
+
+
+
+
+
+
+
+
+
+
+
+
+@enduml

@@ -1,0 +1,840 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant log as "log : Logger"
+participant Simulation as "sim : Simulation"
+participant EnvironmentHandler as "envHandler : EnvironmentHandler"
+participant FarmHandler as "fh : FarmHandler"
+participant MachineController as "mc : MachineController"
+participant Farm as "FarmHandler : Farm"
+participant SowingPlan as "sp : SowingPlan"
+
+
+participant Field_1 as "field_40 : Field"
+participant Field_2 as "field_42 : Field"
+participant Field_3 as "field_43 : Field"
+participant Field_4 as "field_44 : Field"
+participant Field_5 as "field_46 : Field"
+participant Field_6 as "field_48 : Field"
+participant Field_7 as "field_50 : Field"
+participant Field_8 as "field_52 : Field"
+participant Field_9 as "field_54 : Field"
+
+participant Machine_1 as "machine_1 : Machine"
+participant Machine_2 as "machine_2 : Machine"
+participant Machine_3 as "machine_3 : Machine"
+
+participant CloudHandler as "cloudHandler : CloudHandler"
+
+activate Simulation
+'Simulation -> log : LogSimStart(32)
+'activate log
+'log --> Simulation
+'deactivate log
+Simulation -> Simulation: canTick()
+activate Simulation
+Simulation --> Simulation: true
+deactivate Simulation
+Simulation -> Simulation: startTick()
+activate Simulation
+Simulation -> Simulation: currentTick++
+activate Simulation
+Simulation --> Simulation
+deactivate Simulation
+Simulation -> Simulation: yearTick++
+activate Simulation
+Simulation --> Simulation
+deactivate Simulation
+Simulation --> Simulation
+deactivate Simulation
+
+Simulation -> log : logTickStartedInYearTick(currentTick, yearTick)
+activate log
+log --> Simulation
+deactivate log
+
+Simulation -> EnvironmentHandler: setSunlightForTick(currentTick, tiles)
+activate EnvironmentHandler
+loop for all plantable tiles in map
+    EnvironmentHandler -> Field_1: setSunlight(112)
+    activate Field_1
+    Field_1 --> EnvironmentHandler
+    deactivate Field_1
+end
+
+EnvironmentHandler --> Simulation
+deactivate EnvironmentHandler
+Simulation -> EnvironmentHandler: reduceSoilMoisture()
+activate EnvironmentHandler
+loop for all plantable tiles in map
+    alt plant exists
+        EnvironmentHandler -> Field_1: getPlant()
+        activate Field_1
+        Field_1 --> EnvironmentHandler: Pumpkin
+        deactivate Field_1
+        EnvironmentHandler -> EnvironmentHandler: adjustMoisture(plantable, -100)
+        activate EnvironmentHandler
+        EnvironmentHandler -> Field_1: getMoisture()
+        activate Field_1
+        Field_1 --> EnvironmentHandler: moistureLevel
+        deactivate Field_1
+        EnvironmentHandler -> Field_1: setMoisture(moistureLevel - 100)
+        activate Field_1
+        Field_1 --> EnvironmentHandler
+        deactivate Field_1
+        EnvironmentHandler --> EnvironmentHandler
+        deactivate EnvironmentHandler
+    else no plant exists
+        EnvironmentHandler -> Field_2: getPlant()
+        activate Field_2
+        Field_2 --> EnvironmentHandler: NULL
+        deactivate Field_2
+        EnvironmentHandler -> EnvironmentHandler: adjustMoisture(plantable, -70)
+        activate EnvironmentHandler
+        EnvironmentHandler -> Field_2: getMoisture()
+        activate Field_2
+        Field_2 --> EnvironmentHandler : moistureLevel
+        deactivate Field_2
+        EnvironmentHandler -> Field_2: setMoisture(moistureLevel - 70)
+        activate Field_2
+        Field_2 --> EnvironmentHandler
+        deactivate Field_2
+        EnvironmentHandler --> EnvironmentHandler
+        deactivate EnvironmentHandler
+    end
+end
+
+EnvironmentHandler -> log : logInfoSoilMoisture(4, 0)
+activate log
+log --> EnvironmentHandler
+deactivate log
+
+EnvironmentHandler --> Simulation
+deactivate EnvironmentHandler
+Simulation -> CloudHandler: moveClouds()
+activate CloudHandler
+CloudHandler --> Simulation
+deactivate CloudHandler
+
+Simulation -> FarmHandler: startFarmPhase()
+activate FarmHandler
+loop for each farm in farms
+
+    FarmHandler -> FarmHandler: startFarming(farm)
+    activate FarmHandler
+
+    FarmHandler -> log : logFarmStart(34)
+    activate log
+    log --> FarmHandler
+    deactivate log
+
+    FarmHandler -> FarmHandler: resetAllMachines(farm.machines)
+    activate FarmHandler
+    loop for each machine in farm.machines
+        FarmHandler -> Machine_1: setUsed(false)
+        activate Machine_1
+        Machine_1 --> FarmHandler
+        deactivate Machine_1
+    end
+    FarmHandler --> FarmHandler
+    deactivate FarmHandler
+    FarmHandler -> FarmHandler: startSowing(farm.sowingPlans)
+    activate FarmHandler
+    FarmHandler -> log : logFarmSowingPlans(34, list_plans)
+    activate log
+    log --> FarmHandler
+    deactivate log
+    FarmHandler -> FarmHandler: filterAndOrderActivePlans(farm.sowingPlans)
+    activate FarmHandler
+    FarmHandler --> FarmHandler: ListOf(sp)
+    deactivate FarmHandler
+    loop for each sp in ListOf(sp)
+        FarmHandler -> FarmHandler: sortPlantablesByAscendingId(sp.fields)
+        activate FarmHandler
+        FarmHandler --> FarmHandler: ListOf(Field_40, Field_43, Field_44, Field_48,Field_52)
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: filterPlantablesThatAreOfPlantType(sp.PlantType, ListOf(Field_40, Field_43, Field_44, Field_48, Field_52))
+        activate FarmHandler
+        FarmHandler --> FarmHandler: MutableListOf(Field_40, Field_44, Field_48, Field_52)
+        deactivate FarmHandler
+
+        loop for each field in ListOf(Field_40, Field_44, Field_48, Field_52)
+            FarmHandler -> Field_40: getIsOperatedOnCurrentTick()
+            activate Field_40
+            Field_40 --> FarmHandler: false
+            deactivate Field_40
+            FarmHandler -> FarmHandler : getSuitableMachinesOrdered(SOWING, farm.machines)
+            activate FarmHandler
+            FarmHandler -> FarmHandler: filterForAvailableMachinesThatCanDo(SOWING, farm.machines)
+            activate FarmHandler
+            loop for each machine in farm.machines
+                FarmHandler -> Machine_1: isAvailable(machine)
+                activate Machine_1
+                Machine_1 --> FarmHandler: true
+                deactivate Machine_1
+                FarmHandler -> Machine_1: getActions()
+                activate Machine_1
+                Machine_1 --> FarmHandler: MutableListOf(SOWING, IRRIGATING)
+                deactivate Machine_1
+                FarmHandler -> FarmHandler : MutableListOf(SOWING, IRRIGATING).contains(SOWING)
+                activate FarmHandler
+                FarmHandler --> FarmHandler : true
+                deactivate FarmHandler
+                FarmHandler -> FarmHandler: MutableListOf().add(machine)
+                activate FarmHandler
+                FarmHandler --> FarmHandler : MutableListOf(Machine_1)
+                deactivate FarmHandler
+            end
+            FarmHandler --> FarmHandler : MutableListOf(Machine_1)
+            deactivate FarmHandler
+
+
+
+
+
+
+        FarmHandler -> FarmHandler: filterMachinesThatCanWorkWith(sp.PlantType, MutableListOf(Machine_1))
+        activate FarmHandler
+        loop for each machine in MutableListOf(Machine_1)
+            FarmHandler -> Machine_1: getPlants()
+            activate Machine_1
+            Machine_1 --> FarmHandler: MutableListOf(WHEAT, PUMPKIN)
+            deactivate Machine_1
+            FarmHandler -> FarmHandler : MutableListOf(WHEAT, PUMPKIN).contains(WHEAT)
+            activate FarmHandler
+            FarmHandler --> FarmHandler : true
+            deactivate FarmHandler
+            FarmHandler --> FarmHandler: MutableListOf(Machine_1)
+            deactivate FarmHandler
+        end
+        FarmHandler --> FarmHandler: MutableListOf(Machine_1)
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: sortMachinesByDurationAndAscendingId(MutableListOf(Machine_1))
+        activate FarmHandler
+        FarmHandler --> FarmHandler: MutableListOf(Machine_1)
+        deactivate FarmHandler
+        FarmHandler --> FarmHandler : MutableListOf(Machine_1)
+        deactivate FarmHandler
+        loop for each machine in MutableListOf(Machine_1)
+            FarmHandler -> MachineController: runMachine(machine_1, tilemap, MutableListOf(Field_40, Field_44, Field_52), SOWING, WHEAT, farm.Farmsteads)
+            activate MachineController
+            MachineController -> TileMap : canReach(machine_1.location, Field_40.id, machine_1.isCarryingHarvest)
+            activate TileMap
+            TileMap --> MachineController : true
+            deactivate TileMap
+            MachineController -> MachineController : moveMachineTo(machine_1, Field_40)
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : doAction(machine_1, SOWING, WHEAT, Field_40)
+            activate MachineController
+            MachineController -> Field_40 : setPlant(FieldPlant(Wheat, NULL, 32, Wheat.initialHarvestEstimate, NULL, NULL))
+            activate Field_40
+            Field_40 --> MachineController
+            deactivate Field_40
+            MachineController -> log : logFarmAction(1, SOWING, 40, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+            MachineController -> Field_40 : setOperatedOnCurrentTick(true)
+            activate Field_40
+            Field_40 --> MachineController
+            deactivate Field_40
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : canContinue(machine_1)
+            activate MachineController
+            MachineController --> MachineController : true
+            deactivate MachineController
+            MachineController -> TileMap : getNextTileInRange(machine.location, MutableListOf(Field_40, Field_44, Field_52))
+            activate TileMap
+            TileMap --> MachineController : Field_44
+            deactivate TileMap
+            MachineController -> TileMap : canReach(machine.location, Field_44.id, machine.isCarryingHarvest)
+            activate TileMap
+            TileMap --> MachineController : true
+            deactivate TileMap
+            MachineController -> MachineController : moveMachineTo(machine_1, Field_44)
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : doAction(machine_1, SOWING, WHEAT, Field_44)
+            activate MachineController
+            MachineController -> Field_44 : setPlant(FieldPlant(Wheat, NULL, 32, Wheat.initialHarvestEstimate, NULL, NULL))
+            activate Field_44
+            Field_44 --> MachineController
+            deactivate Field_44
+            MachineController -> log : logFarmAction(Machine_1, SOWING, 40, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+            MachineController -> Field_44 : setOperatedOnCurrentTick(true)
+            activate Field_44
+            Field_44 --> MachineController
+            deactivate Field_44
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : canContinue(machine_1)
+            activate MachineController
+            MachineController --> MachineController : true
+            deactivate MachineController
+            MachineController -> TileMap : getNextTileInRange(machine_1, tilemap)
+            activate TileMap
+            TileMap --> MachineController : NULL
+            deactivate TileMap
+            MachineController -> MachineController : moveMachineTo(machine_1, tilemap.getTileById(homeFarmStead))
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+
+            MachineController -> log : logFarmMachineReturned(1)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController --> FarmHandler: true
+            deactivate MachineController
+        end
+    end
+end
+        FarmHandler -> FarmHandler: startOperation(HARVESTING)
+        activate FarmHandler
+        FarmHandler -> FarmHandler: getSuitablePlantablesOrdered(HARVESTING, farm.plantations)
+        activate FarmHandler
+        FarmHandler --> FarmHandler: MutableListOf()
+        deactivate FarmHandler
+        FarmHandler --> FarmHandler
+        deactivate FarmHandler
+
+        FarmHandler -> FarmHandler: startOperation(HARVESTING, farm.fields)
+        activate FarmHandler
+        FarmHandler -> FarmHandler: getSuitablePlantablesOrdered(HARVESTING, farm.fields)
+        activate FarmHandler
+        FarmHandler -> FarmHandler: filterPlantablesThatRequire(HARVESTING, farm.fields)
+        activate FarmHandler
+        loop for each field in farm.fields
+            FarmHandler -> Field_2: getRequiredActions()
+            activate Field_2
+            FarmHandler --> FarmHandler: list_3
+            deactivate Field_2
+            FarmHandler -> FarmHandler : list_3.contains(HARVESTING)
+            activate FarmHandler
+            FarmHandler --> FarmHandler : false
+            deactivate FarmHandler
+            FarmHandler -> Field_2: getRequiredActions()
+            activate Field_2
+            Field_2 --> FarmHandler: list_4
+            deactivate Field_2
+            FarmHandler -> FarmHandler : list_4.contains(HARVESTING)
+            activate FarmHandler
+            FarmHandler --> FarmHandler : true
+            deactivate FarmHandler
+            FarmHandler -> FarmHandler: MutableListOf().add(Field_42)
+            activate FarmHandler
+            FarmHandler --> FarmHandler
+            deactivate FarmHandler
+        end
+        FarmHandler --> FarmHandler: MutableListOf(Field_42, Field_46, Field_50, Field_54)
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler : sortPlantablesByAscendingId(MutableListOf(Field_42, Field_46, Field_50, Field_54))
+        activate FarmHandler
+        FarmHandler --> FarmHandler: MutableListOf(Field_42, Field_46, Field_50, Field_54)
+        deactivate FarmHandler
+
+
+        FarmHandler --> FarmHandler : MutableListOf(Field_42, Field_46, Field_50, Field_54)
+        deactivate FarmHandler
+
+        FarmHandler -> FarmHandler: getSuitableMachinesOrdered(HARVESTING)
+        activate FarmHandler
+        FarmHandler -> FarmHandler: filterForAvailableMachinesThatCanDo(HARVESTING, farm.machines)
+        activate FarmHandler
+        loop for each machine in farm.machines
+            alt machine not available
+                FarmHandler -> Machine_1: isAvailable()
+                activate Machine_1
+                Machine_1 --> FarmHandler: false
+                deactivate Machine_1
+            else machine available
+                FarmHandler -> Machine_2: isAvailable()
+                activate Machine_2
+                Machine_2 --> FarmHandler: true
+                deactivate Machine_2
+                FarmHandler -> Machine_2: getActions()
+                activate Machine_2
+                Machine_2 --> FarmHandler: MutableListOf(HARVESTING)
+                deactivate Machine_2
+                FarmHandler -> FarmHandler : MutableListOf(HARVESTING).contains(HARVESTING)
+                activate FarmHandler
+                FarmHandler --> FarmHandler : true
+                deactivate FarmHandler
+                FarmHandler -> FarmHandler: MutableListOf().add(Machine_2)
+                activate FarmHandler
+                FarmHandler --> FarmHandler
+                deactivate FarmHandler
+        end
+        FarmHandler --> FarmHandler : MutableListOf(Machine_2)
+        deactivate FarmHandler
+        end
+        FarmHandler --> FarmHandler : MutableListOf(Machine_2)
+        deactivate FarmHandler
+
+             loop for each tile in MutableListOf(Field_42, Field_46, Field_50, Field_54)
+
+                     FarmHandler -> Field_2 : getIsOperatedOnCurrentTick()
+                     activate Field_2
+                     Field_2 --> FarmHandler : false
+                     deactivate Field_2
+
+                     FarmHandler -> Field_2: getPlant()
+                     activate Field_2
+                     Field_2 --> FarmHandler: plant_1
+                     deactivate Field_2
+                     FarmHandler -> FarmHandler : plant_1.getPlantType()
+                     activate FarmHandler
+                     FarmHandler --> FarmHandler : PUMPKIN
+                     deactivate FarmHandler
+
+
+                     FarmHandler -> FarmHandler: filterMachinesThatCanWorkWith(PUMPKIN, MutableListOf(Machine_2))
+                     activate FarmHandler
+                     loop for each machine in MutableListOf(Machine_2)
+                        FarmHandler -> Machine_2: getPlants()
+                        activate Machine_2
+                        Machine_2 --> FarmHandler: MutableListOf(PUMPKIN, OAT)
+                        deactivate Machine_2
+                        FarmHandler -> FarmHandler : MutableListOf().contains(PUMPKIN)
+                        activate FarmHandler
+                        FarmHandler --> FarmHandler : true
+                        deactivate FarmHandler
+                     end
+                    FarmHandler --> FarmHandler: MutableListOf(Machine_2)
+                    deactivate FarmHandler
+
+                     FarmHandler -> FarmHandler: sortMachinesByDurationAndAscendingId(MutableListOf(Machine_2))
+                    activate FarmHandler
+                    FarmHandler --> FarmHandler: MutableListOf(Machine_2)
+                    deactivate FarmHandler
+
+
+
+
+                    FarmHandler -> TileMap : canReach(machine_2.location, Field_42,machine_2.isCarryingHarvest)
+                    activate TileMap
+                    TileMap --> FarmHandler : true
+                    deactivate TileMap
+                    FarmHandler -> MachineController : runMachine(machine_2, map : TileMap, MutableListOf(Field_42, Field_46, Field_50, Field_54), HARVESTING, farm.Farmsteads)
+                    activate MachineController
+                    MachineController -> MachineController : moveMachineTo(machine, Field_42)
+                    activate MachineController
+                    MachineController --> MachineController
+                    deactivate MachineController
+                    MachineController -> MachineController : doAction(machine_2, HARVESTING, PUMPKIN, Field_42)
+                    activate MachineController
+
+                    MachineController -> Field_42 : getPlant()
+                    activate Field_42
+                    Field_42 --> MachineController : plant
+                    deactivate Field_42
+
+                    MachineController -> plant : getHarvestEstimate()
+                    activate plant
+                    plant --> MachineController : 320850
+                    deactivate plant
+
+                    MachineController -> Field_42 : setHarvestedAmount(320850)
+                    activate Field_42
+                    Field_42 --> MachineController
+                    deactivate Field_42
+
+                    MachineController -> Machine_2 : setCarryingHarvest(true)
+                    activate Machine_2
+                    Machine_2 --> MachineController
+                    deactivate Machine_2
+
+
+                    MachineController -> Field_42 : setOperatedOnCurrentTick(true)
+                    activate Field_42
+                    Field_42 --> MachineController
+                    deactivate Field_42
+                    MachineController --> MachineController
+                    deactivate MachineController
+
+                    MachineController -> log : logFarmAction(2, HARVESTING, 42, 10)
+                    activate log
+                    log --> MachineController
+                    deactivate log
+
+                    MachineController -> log : logFarmHarvest(2, 320850, PUMPKIN)
+                    activate log
+                    log --> MachineController
+                    deactivate log
+
+                    MachineController -> MachineController : canContinue()
+                    activate MachineController
+                    MachineController --> MachineController : false
+                    deactivate MachineController
+                    MachineController -> MachineController : moveMachineTo(machine_1, tilemap.getTileById(homeFarmStead))
+                    activate MachineController
+                    MachineController --> MachineController
+                    deactivate MachineController
+            MachineController -> log : logFarmMachineReturned(2)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController -> log : logMachineHarvested(2, 320850, PUMPKIN)
+            activate log
+            log --> MachineController
+            deactivate log
+
+
+                    MachineController --> FarmHandler
+                    deactivate MachineController
+
+            end
+
+
+    FarmHandler --> FarmHandler
+    deactivate FarmHandler
+    FarmHandler --> FarmHandler
+    deactivate FarmHandler
+
+
+
+    FarmHandler -> FarmHandler: startOperation(CUTTING)
+    activate FarmHandler
+    FarmHandler -> FarmHandler: getSuitablePlantablesOrdered(CUTTING, farm.plantations)
+    activate FarmHandler
+    FarmHandler --> FarmHandler: MutableListOf()
+    deactivate FarmHandler
+    FarmHandler --> FarmHandler
+    deactivate FarmHandler
+    FarmHandler -> FarmHandler: findBestActionThatRemainingMachinesCanDo(farm.machines)
+    activate FarmHandler
+    FarmHandler --> FarmHandler: IRRIGATING
+    deactivate FarmHandler
+    FarmHandler -> FarmHandler: startOperation(IRRIGATING)
+    activate FarmHandler
+    FarmHandler -> FarmHandler: getSuitablePlantablesOrdered(IRRIGATING, farm.fields)
+    activate FarmHandler
+    FarmHandler -> FarmHandler: filterPlantablesThatRequire(IRRIGATING, farm.fields)
+    activate FarmHandler
+    loop for each field in farm.fields
+        FarmHandler -> Field_1: getRequiredActions()
+        activate Field_5
+        Field_1 --> FarmHandler: list_1
+        deactivate Field_5
+        FarmHandler -> FarmHandler : list_5.contains(IRRIGATING)
+        activate FarmHandler
+        FarmHandler --> FarmHandler : true
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: MutableListOf().add(Field_46)
+        activate FarmHandler
+        FarmHandler --> FarmHandler
+        deactivate FarmHandler
+        FarmHandler -> Field_7: getRequiredActions()
+        activate Field_7
+        Field_2 --> FarmHandler: list_2
+        deactivate Field_7
+        FarmHandler -> FarmHandler : list_2.contains(IRRIGATING)
+        activate FarmHandler
+        FarmHandler --> FarmHandler : true
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: MutableListOf().add(Field_52)
+        activate FarmHandler
+        FarmHandler --> FarmHandler
+        deactivate FarmHandler
+        FarmHandler -> Field_9: getRequiredActions()
+        activate Field_9
+        Field_9 --> FarmHandler: list_3
+        deactivate Field_9
+        FarmHandler -> FarmHandler : list_3.contains(IRRIGATING)
+        activate FarmHandler
+        FarmHandler --> FarmHandler : true
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: MutableListOf().add(Field_54)
+        activate FarmHandler
+        FarmHandler --> FarmHandler
+        deactivate FarmHandler
+    end
+        FarmHandler --> FarmHandler: MutableListOf(Field_46, Field_52, Field_54)
+        deactivate FarmHandler
+        FarmHandler -> FarmHandler: sortPlantablesByAscendingId(MutableListOf(Field_46, Field_52, Field_54))
+        activate FarmHandler
+        FarmHandler --> FarmHandler : MutableListOf(Field_46, Field_52, Field_54)
+        deactivate FarmHandler
+        FarmHandler --> FarmHandler : MutableListOf(Field_46, Field_52, Field_54)
+        deactivate FarmHandler
+
+
+        FarmHandler -> FarmHandler: getSuitableMachinesOrdered(IRRIGATING)
+        activate FarmHandler
+
+        FarmHandler -> FarmHandler: filterForAvailableMachinesThatCanDo(IRRIGATING,farm.machines)
+        activate FarmHandler
+        loop for each machine in farm.machines
+                FarmHandler -> Machine_1: isAvailable()
+                activate Machine_1
+                Machine_1 --> FarmHandler: false
+                deactivate Machine_1
+                FarmHandler -> Machine_2: isAvailable()
+                activate Machine_2
+                Machine_2 --> FarmHandler: false
+                deactivate Machine_2
+                FarmHandler -> Machine_3: isAvailable()
+                activate Machine_3
+                Machine_3 --> FarmHandler: true
+                deactivate Machine_3
+                FarmHandler -> Machine_3: getActions()
+                activate Machine_3
+                Machine_3 --> FarmHandler: MutableListOf(WEEDING, IRRIGATING)
+                deactivate Machine_3
+                FarmHandler -> FarmHandler : MutableListOf(WEEDING, IRRIGATING).contains(IRRIGATING)
+                activate FarmHandler
+                FarmHandler --> FarmHandler : true
+                deactivate FarmHandler
+                FarmHandler -> FarmHandler: MutableListOf().add(Machine_3)
+                activate FarmHandler
+                FarmHandler --> FarmHandler
+                deactivate FarmHandler
+        end
+        FarmHandler --> FarmHandler : MutableListOf(Machine_3)
+        deactivate FarmHandler
+
+
+
+        FarmHandler -> FarmHandler : SortMachinesByDurationAndAscendingId(MutableListOf(Machine_3))
+        activate FarmHandler
+        FarmHandler --> FarmHandler: MutableListOf(Machine_3)
+        deactivate FarmHandler
+
+    FarmHandler --> FarmHandler: MutableListOf(Machine_3)
+    deactivate FarmHandler
+    loop for each field in MutableListOf(Field_46, Field_52, Field_54)
+            FarmHandler -> Field_5 : getIsOperatedOnCurrentTick()
+            activate Field_5
+            Field_5 --> FarmHandler : false
+            deactivate Field_5
+            FarmHandler -> Field_5: getPlant()
+            activate Field_5
+            Field_5 --> FarmHandler: plant_2
+            deactivate Field_5
+            FarmHandler -> FarmHandler : plant_2.getPlantType()
+            activate FarmHandler
+            FarmHandler --> FarmHandler : Pumpkin
+            deactivate FarmHandler
+            FarmHandler -> FarmHandler: filterMachinesThatCanWorkWith(PUMPKIN, MutableListOf(Machine_3))
+            activate FarmHandler
+            loop for each machine in MutableListOf(Machine_3)
+                FarmHandler -> Machine_3: getPlantTypes()
+                activate Machine_3
+                Machine_3 --> FarmHandler: MutableListOf(PUMPKIN, OAT)
+                deactivate Machine_3
+                FarmHandler -> FarmHandler : MutableListOf(PUMPKIN, OAT).contains
+                activate FarmHandler
+                FarmHandler --> FarmHandler : true
+                deactivate FarmHandler
+            end
+            FarmHandler --> FarmHandler: MutableListOf(Machine_3)
+            deactivate FarmHandler
+            FarmHandler -> FarmHandler: sortMachinesByDurationAndAscendingId(MutableListOf(Machine_3))
+            activate FarmHandler
+            FarmHandler --> FarmHandler : MutableListOf(Machine_3)
+            deactivate FarmHandler
+            FarmHandler -> TileMap : canReach(machine_3.location, Field_46.id, machine_1.isCarryingHarvest)
+            activate TileMap
+            TileMap --> FarmHandler : true
+            deactivate TileMap
+            FarmHandler -> MachineController : runMachine(machine_3, MutableListOf(Field_46, Field_52, Field_54), IRRIGATING, farm.Farmsteads)
+            activate MachineController
+            MachineController -> MachineController : moveMachineTo(machine_3, Field_46)
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : doAction(IRRIGATING)
+            activate MachineController
+            MachineController -> Field_5 : setOperatedOnCurrentTick(true)
+            activate Field_5
+            Field_5 --> MachineController
+            deactivate Field_5
+            MachineController -> log : logFarmAction(3, IRRIGATING, 46, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : canContinue()
+            activate MachineController
+            MachineController --> MachineController : true
+            deactivate MachineController
+            MachineController -> MachineController : getNextTileInRange()
+            activate MachineController
+            MachineController --> MachineController : Field_50
+            deactivate MachineController
+            MachineController -> MachineController : moveMachineTo(machine_3, Field_50)
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : doAction(IRRIGATING)
+            activate MachineController
+            MachineController -> Field_5 : setOperatedOnCurrentTick(true)
+            activate Field_5
+            Field_5 --> MachineController
+            deactivate Field_5
+
+            MachineController -> log : logFarmAction(3, IRRIGATING, 52, 4)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController --> MachineController
+            deactivate MachineController
+            MachineController -> MachineController : canContinue()
+            activate MachineController
+            MachineController --> MachineController : true
+            deactivate MachineController
+            MachineController -> MachineController : getNextTileInRange()
+            activate MachineController
+            MachineController --> MachineController : NULL
+            deactivate MachineController
+            MachineController -> MachineController : moveMachineTo(machine_3, tilemap.getTileById(homeFarmStead))
+            activate MachineController
+            MachineController --> MachineController
+            deactivate MachineController
+
+            MachineController -> log : logFarmMachineReturned(3)
+            activate log
+            log --> MachineController
+            deactivate log
+
+            MachineController --> FarmHandler
+            deactivate MachineController
+        FarmHandler --> FarmHandler
+        deactivate FarmHandler
+
+        FarmHandler -> log : logFarmFinished(34)
+        activate log
+        log --> FarmHandler
+        deactivate log
+end
+end
+FarmHandler --> Simulation
+deactivate FarmHandler
+
+Simulation -> IncidentHandler: handleIncidents(currentTick)
+activate IncidentHandler
+IncidentHandler --> Simulation
+deactivate IncidentHandler
+
+Simulation -> HarvestCalculator: updateHarvestEstimates(32, 19, plantables)
+activate HarvestCalculator
+loop for each plantable in plantables
+
+HarvestCalculator -> log : logActionNotPerformed(plantable.id, plantable.getRequiredActions(currentTick, yearTick))
+activate log
+log --> HarvestCalculator
+deactivate log
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyLateSowingEffects(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplySunlightEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMoistureEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedMowingEffect(19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedCuttingEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyMissedWeedingEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyLateHarvestingEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyPollinationEffect(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> HarvestCalculator: checkAndApplyAnimalEffects(32, 19)
+    activate HarvestCalculator
+    HarvestCalculator --> HarvestCalculator
+    deactivate HarvestCalculator
+
+    HarvestCalculator -> log : logActionNotPerformed(plantable.id, plantable.getRequiredActions())
+    activate log
+    log --> HarvestCalculator
+    deactivate log
+
+    HarvestCalculator -> log : logHarvestEstimateChanged(plantable.id, plantable.plant.harvestEstimate, plantable.plant.plantType)
+    activate log
+    log --> HarvestCalculator
+    deactivate log
+
+end
+
+HarvestCalculator -> log : logStatisticsCalculated()
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsForEachFarm(farm.id, total_harvest_per_farm_per_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestedAmountForEachPlantType(plantType, total_harvest_per_plant_per_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestEstimateInMap(amount_for_tick)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsForEachFarm(farm.id, total_harvest_per_farm_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+
+HarvestCalculator -> log : logStatisticsTotalHarvestedAmountForEachPlantType(plantType, total_harvest_per_plant_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+HarvestCalculator -> log : logStatisticsTotalHarvestEstimateInMap(amount_for_simulation)
+activate log
+log --> HarvestCalculator
+deactivate log
+
+
+HarvestCalculator --> Simulation
+deactivate HarvestCalculator
+
+
+
+
+
+@enduml

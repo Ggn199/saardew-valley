@@ -1,0 +1,402 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+
+actor main
+activate main
+
+main -> main : validateArgs(args)
+activate main
+main --> main : true
+deactivate main
+
+main -> main : createLogger(log_level : String, out : String)
+activate main
+create Logger
+main -> Logger : Logger(log_level : String, out : String)
+activate Logger
+Logger --> main : logger
+deactivate Logger
+main --> main
+deactivate main
+
+create Parser
+main -> Parser: Parser()
+activate Parser
+Parser --> main
+deactivate Parser
+
+
+main -> main: startParsing(mapJsonFile : String, farmsJsonFile : String, scenarioJsonFile : String)
+activate main
+main -> Parser : parse(mapJsonFile : String, farmsJsonFile : String, scenarioJsonFile : String)
+activate Parser
+
+
+Parser -> Parser : parseMap(mapJsonFile)
+activate Parser
+create MapParser
+Parser -> MapParser : MapParser()
+activate MapParser
+MapParser --> Parser: mapParser
+deactivate MapParser
+Parser -> MapParser: parse(mapJsonFile)
+activate MapParser
+MapParser -> MapParser: parseTiles(tiles: JSONArray)
+activate MapParser
+
+loop for tile : JSONObject in tiles
+    MapParser -> MapParser: validateAndCreateTile(tile: JSONObject)
+    activate MapParser
+    MapParser -> MapParser : validateParameters(tile : JSONObject)
+    activate MapParser
+    MapParser --> MapParser : true
+    deactivate MapParser
+    MapParser -> MapParser : validateLocationAndCategory(tile : JSONObject)
+    activate MapParser
+    MapParser --> MapParser : true
+    deactivate MapParser
+    MapParser -> MapParser: checkCategory(tile: JSONObject)
+    activate MapParser
+    MapParser --> MapParser: "PLANTATION"
+    deactivate MapParser
+    MapParser -> MapParser: checkPlantType(tile: JSONObject)
+    activate MapParser
+    MapParser --> MapParser: APPLE : String
+    deactivate MapParser
+    create Apple
+    MapParser -> Apple : PlantationPlant(Apple, False, null, 0)
+    activate Apple
+    Apple --> MapParser: apple
+    deactivate Apple
+
+    MapParser -> MapParser : checkCoordinate(tile : JSONObject)
+    activate MapParser
+    MapParser --> MapParser : (3,3) : Tuple<Int,Int>
+    deactivate MapParser
+    create Coordinate
+    MapParser -> Coordinate : Coordinate(3: Int, 3: Int)
+    activate Coordinate
+    Coordinate --> MapParser: coordinate
+    deactivate Coordinate
+
+
+    create Plantation
+    MapParser -> Plantation : Plantation(GROWING,id, coordinate, direction, airflow, apple, APPLE, null, capacity, null, false, 0)
+    activate Plantation
+    Plantation --> MapParser: plantation
+    deactivate MapParser
+    deactivate Plantation
+    MapParser --> MapParser : List<Tile>
+    deactivate MapParser
+end
+create TileMap
+MapParser -> TileMap : TileMap(MutableMap<Int, Tile>, MutableMap<Coordinate, Tile>)
+activate TileMap
+TileMap--> MapParser : tilemap
+deactivate TileMap
+
+MapParser --> Parser : tilemap
+deactivate MapParser
+Parser --> Parser : tilemap
+deactivate Parser
+
+Parser -> Logger : LogParsedAndValidated(mapJsonFile)
+activate Logger
+Logger --> Parser
+deactivate Logger
+
+Parser -> Parser : parseFarms(farmsJsonFile, tilemap)
+activate Parser
+create FarmParser
+Parser -> FarmParser : FarmParser()
+activate FarmParser
+FarmParser --> Parser: farmParser
+deactivate FarmParser
+Parser -> FarmParser: parse(farmsJsonFile, tilemap)
+activate FarmParser
+FarmParser -> FarmParser: parseFarms(farms: JSONArray)
+activate FarmParser
+
+
+
+
+loop for farm : JSONObject in farms
+    FarmParser -> FarmParser: validateAndCreateFarm(farm: JSONObject)
+    activate FarmParser
+
+    FarmParser -> FarmParser : validateParameters(farm : JSONObject)
+    activate FarmParser
+    FarmParser --> FarmParser : true
+    deactivate FarmParser
+
+    FarmParser -> FarmParser : validateFarmHasAtLeastFarmstead(farm : JSONObject)
+    activate FarmParser
+    FarmParser --> FarmParser : true
+    deactivate FarmParser
+
+    FarmParser -> FarmParser: parseSowingPlans(sowingPlans: JSONArray)
+    activate FarmParser
+
+    loop for sowingPlan : JSONObject in farm.sowingPlans
+        FarmParser -> FarmParser: validateAndCreateSowingPlan(sowingPlan: JSONObject)
+        activate FarmParser
+        FarmParser -> FarmParser : validateParameters(sowingPlan : JSONObject)
+        activate FarmParser
+        FarmParser --> FarmParser : true
+        deactivate FarmParser
+        FarmParser -> FarmParser : validateAtLeastOneFieldExistInSowingPlan(sowingPlan : JSONObject)
+        activate FarmParser
+        FarmParser --> FarmParser : true
+        deactivate FarmParser
+        create SowingPlan
+        FarmParser -> SowingPlan : SowingPlan(id, tick, fieldplantType, fields, location, radius)
+        activate SowingPlan
+        SowingPlan --> FarmParser: sowingPlan
+        deactivate SowingPlan
+        FarmParser --> FarmParser
+        deactivate FarmParser
+    end
+
+
+    FarmParser --> FarmParser: sowingPlans : List<SowingPlan>
+    deactivate FarmParser
+    FarmParser -> FarmParser: validateAtLeastOneMachineExistInFarm(farm: JSONObject)
+    activate FarmParser
+    FarmParser --> FarmParser : true
+    deactivate FarmParser
+
+    FarmParser -> FarmParser: parseMachines(machines: JSONArray)
+    activate FarmParser
+    loop for machine : JSONObject in farm.machines
+        FarmParser -> FarmParser : validateAndCreateMachine(machine: JSONObject)
+        FarmParser -> FarmParser : validateParameters(machine : JSONObject)
+        activate FarmParser
+        FarmParser --> FarmParser : true
+        deactivate
+        FarmParser -> FarmParser : validateAtLeastOneActionExistInMachine(machine : JSONObject)
+        activate FarmParser
+        FarmParser --> FarmParser : true
+        deactivate FarmParser
+        FarmParser -> FarmParser : validateInitialLocationFarmstead(machine : JSONObject, tilemap)
+        activate FarmParser
+        FarmParser --> FarmParser : true
+        deactivate FarmParser
+        create Machine
+        FarmParser -> Machine : Machine(id, name, actions, duration, plants, location, location)
+        activate Machine
+        Machine --> FarmParser: machine
+        deactivate Machine
+        FarmParser --> FarmParser
+        deactivate FarmParser
+    end
+
+
+
+
+    FarmParser --> FarmParser: validateAtLeastOneMachineExistForSowingPlan(farm)
+    activate FarmParser
+    FarmParser --> FarmParser : true
+    deactivate FarmParser
+
+
+    create Farm
+    FarmParser -> Farm : Farm(id, name, farmsteads, fields, plantations, machines : List<Machine>)
+    activate Farm
+    Farm --> FarmParser: Farm
+    deactivate Farm
+    FarmParser --> FarmParser
+    deactivate FarmParser
+end
+FarmParser -> FarmParser : validateFarmsAndMachines(farms : List<Farm>)
+activate FarmParser
+FarmParser --> FarmParser : true
+deactivate FarmParser
+FarmParser --> FarmParser: farms : List<Farm>
+deactivate FarmParser
+FarmParser --> Parser : farms : List<Farm>
+deactivate FarmParser
+Parser --> Parser : farms : List<Farm>
+deactivate Parser
+
+Parser -> Logger : LogParsedAndValidated(farmJsonFile)
+activate Logger
+Logger --> Parser
+deactivate Logger
+
+Parser -> Parser : parseScenario(scenarioJsonFile, tilemap, farms)
+activate Parser
+create ScenarioParser
+Parser -> ScenarioParser : ScenarioParser()
+activate ScenarioParser
+ScenarioParser --> Parser: scenarioParser
+deactivate ScenarioParser
+
+Parser -> ScenarioParser: parse(scenarioJsonFile, tilemap, farms)
+activate ScenarioParser
+ScenarioParser -> ScenarioParser: parseClouds(clouds: JSONArray)
+activate ScenarioParser
+loop for cloud : JSONObject in clouds
+    ScenarioParser -> ScenarioParser: validateAndCreateCloud(cloud: JSONObject)
+    activate ScenarioParser
+    ScenarioParser -> ScenarioParser : validateParameters(cloud : JSONObject)
+    activate ScenarioParser
+    ScenarioParser --> ScenarioParser : true
+    deactivate ScenarioParser
+    create Cloud
+    ScenarioParser -> Cloud : Cloud(id, location, amount, duration)
+    activate Cloud
+    Cloud --> ScenarioParser: Cloud
+    deactivate Cloud
+    ScenarioParser --> ScenarioParser
+    deactivate ScenarioParser
+end
+ScenarioParser --> ScenarioParser: clouds : List<Cloud>
+deactivate ScenarioParser
+
+ScenarioParser -> ScenarioParser : validateSingleCloudOnSameTile(clouds: List<Cloud>)
+activate ScenarioParser
+ScenarioParser --> ScenarioParser : true
+deactivate ScenarioParser
+
+ScenarioParser -> ScenarioParser : createCloudHandler(clouds: List<Cloud>, tilemap : TileMap)
+activate ScenarioParser
+create CloudHandler
+ScenarioParser -> CloudHandler : CloudHandler(clouds, tilemap)
+activate CloudHandler
+CloudHandler --> ScenarioParser: cloudHandler
+deactivate CloudHandler
+ScenarioParser --> ScenarioParser : cloudHandler
+deactivate ScenarioParser
+
+
+
+ScenarioParser -> ScenarioParser: parseIncidents(incidents: JSONArray)
+activate ScenarioParser
+loop for incident : JSONObject in incidents
+    ScenarioParser -> ScenarioParser: validateAndCreateIncident(incident: JSONObject)
+    activate ScenarioParser
+    ScenarioParser -> ScenarioParser : validateParameters(incident : JSONObject)
+    activate ScenarioParser
+    ScenarioParser --> ScenarioParser : true
+    deactivate ScenarioParser
+    ScenarioParser -> tilemap :getTileIdsInRadius(incident.location, incident.radius) : List<Int>
+    activate tilemap
+    tilemap --> ScenarioParser : tilesIdsEffected
+    deactivate tilemap
+    create CloudCreationIncident
+    ScenarioParser -> CloudCreationIncident : CloudCreationIncident(cloudHandler, tilesIdsEffected, duration, amount)
+    activate CloudCreationIncident
+    CloudCreationIncident --> ScenarioParser: CloudCreationIncident
+    deactivate CloudCreationIncident
+    ScenarioParser --> ScenarioParser
+    deactivate ScenarioParser
+end
+ScenarioParser --> ScenarioParser: incidents : List<Incident>
+deactivate ScenarioParser
+ScenarioParser --> Parser : clouds : List<Cloud>, incidents : List<Incident>
+deactivate ScenarioParser
+Parser -> Logger : LogParsedAndValidated(scenarioJsonFile)
+activate Logger
+Logger --> Parser
+deactivate Logger
+
+create SimulationData
+Parser -> SimulationData : SimulationData(map, farms, clouds, incidents)
+activate SimulationData
+SimulationData --> Parser: simulationData
+deactivate SimulationData
+Parser --> Parser : Tuple<List<Incident>, CloudHandler>
+deactivate Parser
+
+Parser -> Parser : crossValidationOnTiles(TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationOnFarms(TileMap, farms)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationAdjacentTilesCategory(TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationOnFarmsAndTiles(TileMap, farms)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationBrokenMachineExistInFarms(farms, incidents)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationFarmsAndTheirSowingPlans()
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationIncidents(incidents)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser -> Parser : crossValidationIncidentsAndMap(incidents, TileMap)
+activate Parser
+Parser --> Parser
+deactivate Parser
+
+Parser --> main : simulationData
+deactivate Parser
+
+main --> main : simulationData
+deactivate main
+
+
+create Simulation
+main -> Simulation : Simulation(simulationData, maxTicks, yearTick, cloudHandler)
+activate Simulation
+create EnvironmentHandler
+Simulation -> EnvironmentHandler : EnvironmentHandler(map, clouds, Map<Int, Int>)
+activate EnvironmentHandler
+EnvironmentHandler --> Simulation: environmentHandler
+deactivate EnvironmentHandler
+create IncidentHandler
+Simulation -> IncidentHandler : IncidentHandler(map,incidents)
+activate IncidentHandler
+IncidentHandler --> Simulation: incidentHandler
+deactivate IncidentHandler
+create FarmHandler
+Simulation -> FarmHandler : FarmHandler(tilemap, farms)
+activate FarmHandler
+create MachineController
+FarmHandler -> MachineController : MachineController(tilemap)
+activate MachineController
+MachineController --> FarmHandler : machineController
+deactivate MachineController
+FarmHandler --> Simulation: farmHandler
+deactivate FarmHandler
+Simulation --> main
+deactivate Simulation
+main -> Simulation : run()
+activate Simulation
+Simulation -> Logger : LogSimStart(yearTick)
+activate Logger
+Logger --> Simulation
+deactivate Logger
+Simulation -> Simulation : canTick()
+activate Simulation
+Simulation --> Simulation : false
+deactivate Simulation
+Simulation --> main
+
+
+
+
+
+
+
+@enduml

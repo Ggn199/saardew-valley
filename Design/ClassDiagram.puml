@@ -1,0 +1,590 @@
+ @startuml
+'https://plantuml.com/class-diagram
+
+skinparam linetype ortho
+
+class Main {
+    + main(args: Array<String>) : Unit
+    - validateArgs(args) : Boolean
+    - createLogger(logLevel: String, out: String) : Unit
+    - startParsing(mapJsonFile: String, farmsJsonFile : String, scenarioJsonFile: String) : Tuple<SimulationData, CloudHandler>
+}
+
+Simulation <-.- Main : calls
+
+enum PlantableState {
+    GROWING
+    FALLOW
+    EMPTY
+    DEAD
+}
+together{
+class Tile {
+    -id: Int
+    -type: TileType
+    -coordinates : Coordinate
+    -direction: Direction?
+    -airflow: Boolean = false
+    -ownerId : Int?
+    -shed : Boolean = false
+
+}
+Tile o-- TileType
+enum TileType {
+    FIELD
+    PLANTATION
+    FARMSTEAD
+    VILLAGE
+    MEADOW
+    ROAD
+    FOREST
+}
+
+
+Tile <|-- Plantable
+Plantable o-- Plant
+Plantable o-- PlantableState
+class Plantable {
+    -state : PlantableState
+    -plant : Plant?
+    -possiblePlantTypes : List<PlantType>
+    -sunlight :  Int? {0 < sunlight} = NULL
+    -moistureCapacity : Const Int
+    -moisture : Int = moistureCapacity
+    -fallowForTicks : Int? = NULL
+    -operatedOnCurrentTick : Boolean = false
+
+    -harvestedAmountInTick : Int = 0
+    -harvestedAmountInSimulation : Int = 0
+
+
+    +getRequiredActions(currentTick : Int, yearTick: Int): List<ActionType>
+
+}
+abstract class Plant {
+    -plantType : PlantType
+
+    -harvestEstimate : Int
+    -pollinatedEffects : List<Int>
+    -animalEffects : List<Int>
+
+
+
+    {abstract}+isBlooming(tick : Int) : Boolean
+ }
+
+Plant <|-- PlantationPlant
+class PlantationPlant {
+     -plantType : PlantationPlantType
+     -alreadyCut : Boolean = false
+     -cutAtTick : Int?
+     -needToBeMowedAfter : Int = 0
+
+     +isBlooming(yearTick : Int) : Boolean
+}
+
+Plant <|-- FieldPlant
+class FieldPlant {
+    -plantType : FieldPlantType
+    -lastWeededAt : Int?
+    -sowedAtTick : Int
+
+    +isBlooming(currentTick : Int) : Boolean
+}
+
+
+
+
+'Plantable <|-- Field
+'class Field {
+'    -type : TileType = FIELD
+'    -possiblePlantTypes : List<FieldPlantType>
+'    +applyDrought(): Unit
+'}
+
+'Plantable <|-- Plantation
+'class Plantation {
+'    -type : TileType = PLANTATION
+'    -growablePlant : PlantationPlantType
+'    applyDrought(): Unit
+'}
+
+}
+
+
+
+
+class HarvestCalculator{
+     - tileMap : TileMap
+
+     + updateHarvestEstimates(currentTick : Int, yearTick: Int, plantables : List<Plantable>) : Unit
+     - checkAndApplyMissedMowingEffects(yearTick: Int) : Unit
+     - checkAndApplyMissedCuttingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyMissedWeedingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyLateHarvestingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplySunlightEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyMoistureEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyLateSowingEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyPollinationEffects(currentTick : Int, yearTick: Int) : Unit
+     - checkAndApplyAnimalEffects(currentTick : Int, yearTick: Int) : Unit
+     - calculateStatistics(plantables : List<Plantable>) : unit
+
+}
+
+HarvestCalculator o-- TileMap
+
+EnvironmentHandler o-- TileMap
+
+IncidentHandler o-- TileMap
+
+enum LOG_LEVEL {
+    DEBUG = 2,
+    INFO = 1,
+    IMPORTANT = 0
+}
+
+Logger o-- LOG_LEVEL
+
+class Logger <<object>> {
+    -out : String = "stdout"
+    -logLevel : LOG_LEVEL
+
+    -log(messageLogLevel : LOG_LEVEL, message : String) : Unit
+    +logParsedAndValidated(filename : String) : Unit
+    +logInvalidFilename(filename: String) : Unit
+    +logSimStart(yearTick : Int) : Unit
+    +logSimEnd(tick : Int) : Unit
+    +logTickStartedInYearTick(currentTick : Int, yeartick : Int) : Unit
+    +logInfoSoilMoisture(amountField : Int, amountPlantation : Int) : Unit
+    +logRain(cloudId: Int, tileId : Int, amount : Int) : Unit
+    +logCloudMoved(cloudId : Int,amountFluid : Int,  fromTileId : Int, toTileId : Int) : Unit
+    +logCloudMoveSunlight(startTileId : Int, amountSunlight : Int) : Unit
+    +logCloudUnion(cloudIDFromTile : Int, cloudIDToTile : Int, newCloudID : Int, newAmount : Int, newDuration : Int) : Unit
+    +logCloudGotStuck(cloudId : Int, tileId : Int) : Unit
+    +logCloudDestroyed(cloudId : Int, tileId : Int) : Unit
+    +logCloudPosition(cloudId : Int, tileId : Int, amountSunlight : Int) : Unit
+    +logFarmStart(farmId : Int) : Unit
+    +logFarmSowingPlans(farmId : Int, sowingPlanIds: List<Int>) : Unit
+    +logFarmAction(machineId : Int, action : ActionType, tileId : Int, duration : Int) : Unit
+    +logFarmSowing(machineId : Int, type : PlantType, sowingPlanId : Int) : Unit
+    +logFarmHarvest(machineId : Int, amount : Int, plantType : PlantType) : Unit
+    +logFarmMachineReturned(machineId : Int, tileId : Int) : Unit
+    +logFarmMachineDidNotReturn(machineId : Int) : Unit
+    +logMachineHarvested(machineId : Int, amount : Int, type : PlantType) : Unit
+    +logFarmFinished(farmId: Int) : Unit
+    +logIncident(incidentId: Int, incidentType : String, tileIds: List<Int>) : Unit
+    +logActionNotPerformed(tileId : Int, action : List<ActionType>) : Unit
+    +logHarvestEstimateChanged(tileId : Int, amount : Int, plantType : PlantType) : Unit
+    +logStatisticsCalculated() : Unit
+    +logStatisticsForEachFarm(farmId : Int, amount : Int) : Unit
+    +logStatisticsTotalHarvestedAmountForEachPlantType(plantType : PlantType, amount : Int) : Unit
+    +logStatisticsTotalHarvestEstimateInMap(amount : Int) : Unit
+
+
+
+}
+
+interface PlantType{
+        -harvestingWindow : List<Int>
+        -minMoisture : Int
+        -maxSunlight : Int
+        -initialHarvestEstimate : Int
+        -harvestPenalties : List<Double>
+        -sunlightPenalty : Double = 0.9
+        -moisturePenaltyInGrams : Int = -50
+        -animalAttackPenalty : Double
+}
+
+FieldPlantType -.-> PlantType : implements
+PlantationPlantType -.-> PlantType : implements
+
+enum FieldPlantType{
+    -sowingWindow : List<Int>
+
+    -weedingTicks : List<Int>
+    -weedingStep : Int?
+    -pollinationRelativeToSowing : List<Int>
+    -weedingPenalty : Double = 0.9
+    -lateSowingPenalty : Double = 0.8
+
+
+    POTATO([7,8,9,10], [17,18,19,20], 500, 130, 1'000'000, NULL, 2, []])
+    WHEAT()
+    OAT()
+    PUMPKIN()
+}
+
+PlantationPlant o-- PlantationPlantType
+
+enum PlantationPlantType{
+    -cuttingWindow : List<Int>
+    -mowingWindow : List<Int>
+    -pollinationWindow: List<Int>
+    -mowingPenalty : Double = 0.9
+    -cuttingPenalty : Double = 0.5
+
+    APPLE([...], [...], ..., ..., ..., [11,17])
+    GRAPE([...], [...], ..., ..., ..., [7,13])
+    ALMOND([...], [...], ..., ..., ..., [11,17])
+    CHERRY([...], [...], ..., ..., ..., [11])
+}
+
+
+FieldPlant o-- FieldPlantType
+
+together {
+class Parser {
+    +parse(mapJsonFile: String, FarmsJsonFile : String, ScenarioJsonFile: String) : Tuple<SimulationData, CloudHandler>
+
+    -parseMap(jsonString: String) : TileMap
+    -parseFarms(jsonString: String, tileMap : TileMap) : List<Farm>
+    -parseScenario(jsonString: String, TileMap, List<Farm>) : Tuple<List<Incident>, cloudHandler : CloudHandler>
+
+    -crossValidationOnTiles(tileMap : TileMap) : Boolean
+    -crossValidationOnFarms(tileMap : TileMap, farms : List<Farm>) : Boolean
+    -crossValidationAdjacentTilesCategory(tileMap : TileMap) : Boolean
+    -crossValidationOnFarmsAndTiles(tileMap : TileMap, farms : List<Farm>) : Boolean
+    -crossValidationBrokenMachineExistInFarms(farms : List<Farm>, incidents : List<Incident>) : Boolean
+    -crossValidateFarmsAndTheirSowingPlans() : Boolean
+    -crossValidationIncidents(incidents : List<Incident>) : Boolean
+    -crossValidationIncidentsAndMap(incidents : List<Incident>, tileMap : TileMap) : Boolean
+    -crossValidateIncidentsAndSowingPlans(incidents : List<Incident> , farms : List<farms> )
+
+}
+
+class MapParser {
+    +parse(jsonString: String) : TileMap
+    -parseTiles(Tiles: JSONArray) : List<Tile>
+    -validateParameters(tile : JSONObject) : Boolean
+    -validateLocationAndCategory(tile : JSONObject) : Boolean
+    -validateAndCreateTile(tile: JSONObject) : Tile
+
+}
+
+class FarmParser {
+    +parse(jsonString: String, tileMap : TileMap) : List<Farm>
+    -parseFarms(Farms: JSONArray) : List<Farm>
+    -validateParameters(farm : JSONObject) : Boolean
+    -validateAndCreateFarm(farm: JSONObject) : Farm
+    -validateFarmHasAtLeastOneFarmstead(farm: JSONObject) : Boolean
+    -validateAtLeastOneMachineExistInFarm(farm: JSONObject) : Boolean
+    -parseSowingPlans(sowingPlans: JSONArray) : List<SowingPlan>
+    -validateParameters(sowingPlan : JSONObject) : Boolean
+    -validateAndCreateSowingPlan(sowingPlan: JSONObject) : SowingPlan
+    -validateAtLeastOneMachineExistInFarm(farm: JSONObject) : Boolean
+    -validateAtLeastOneFieldExistInSowingPlan(farm: JSONObject) : Boolean
+    -parseMachines(Machines: JSONArray) : List<Machine>
+    -validateParameters(machine : JSONObject) : Boolean
+    -validateAtLeastOneActionExistInMachine(machine : JSONObject) : Boolean
+    -validateAndCreateMachine(machine: JSONObject, tileMap : TileMap) : Machine
+    -validateInitialLocationFarmstead(machine: JSONObject, tileMap : TileMap) : Boolean
+    -validateFarmsAndMachines(farms: List<Farm>) : Boolean
+    -validateAtLeastOneMachineExistForSowingPlan(farm: Farm) : Boolean
+
+}
+
+class ScenarioParser {
+    +parse(jsonString: String, TileMap, List<Farm>) : Tuple<List<Incident>, CloudHandler>
+    -parseClouds(Clouds: JSONArray) : List<Cloud>
+    -validateParameters(cloud : JSONObject) : Boolean
+    -validateAndCreateCloud(cloud: JSONObject) : Cloud
+    -validateSingleCloudOnSameTile(clouds : List<Cloud>) : Boolean
+    -createCloudHandler(clouds : List<Cloud>, map : TileMap) : CloudHandler
+    -parseIncidents(Incidents: JSONArray, TileMap, List<Farm>, cloudHandler : CloudHandler) : List<Incident>
+    -validateParameters(incident : JSONObject) : Boolean
+    -validateAndCreateIncident(incident: JSONObject, TileMap, List<Farm>, cloudHandler : CloudHandler) : Incident
+}
+Main -.-> Parser : calls
+
+Parser -.-> MapParser : calls
+Parser -.-> FarmParser : calls
+Parser -.-> ScenarioParser : calls
+
+class SimulationData {
+    + map : TileMap
+    + farms : List<Farm>
+    + clouds : List<Cloud>
+    + incidents : List<Incident>
+}
+Parser -.- SimulationData : returns
+
+}
+
+
+CloudCreationIncident o-- CloudHandler
+
+Simulation o-- TileMap
+'Simulation o-- Cloud
+class Simulation {
+    - currentTick : Int = 0
+    - yearTick : Int
+    - maxTicks : Int
+    - map : TileMap
+    - environmentHandler : EnvironmentHandler
+    - cloudHandler : CloudHandler
+    - farmHandler : FarmHandler
+    - incidentHandler : IncidentHandler
+    - harvestCalculator : HarvestCalculator
+
+    +Simulation(simData : SimulationData, maxTicks : Int, yearTick : Int, cloudHandler : CloudHandler): Unit
+    +run(): Unit
+    -canTick(): Boolean
+    -startTick(): Unit
+}
+
+Simulation o-- HarvestCalculator
+
+class SunlightValues {
+    + sunlightPerTick : Map<Int, Int>
+}
+
+class EnvironmentHandler {
+    - map : TileMap
+    - sunlightPerTick : SunlightValues
+
+    + EnvironmentHandler(simData: SimulationData, sunlightPerTick: Map<Int, Int>) : Unit
+    + setSunlightForTick(yearTick : Int) : Unit
+    + reduceSoilMoisture(): Unit
+    - adjustMoistureBy(plantable : Plantable, amount : Int) : Unit
+
+}
+
+EnvironmentHandler o-- SunlightValues
+
+class IncidentHandler {
+    - map : TileMap
+    - incidents : List<Incident>
+
+    +IncidentHandler(simData: SimulationData) : Unit
+    +handleIncidents(currentTick : Int) : Unit
+}
+EnvironmentHandler --o Simulation
+
+
+
+
+
+TileMap o-- Tile
+class TileMap {
+    + idToTile : Map<Int, Tile>
+    + coordinateToTile : Map<Coordinate, Tile>
+
+
+    + canReach(startingTileId : Int, targetTileId : Int, withHarvest : Boolean) : Boolean
+    + getNextTileInRange(centerTileId : Int, searchList : List<Tile>) : Tile
+    + getTileIdByCoordinate(coord: Coordinate) : Int
+    + getTileByCoordinate(coord: Coordinate) : Tile
+    + getTileById(id: Int) : Tile
+    + getCoordinateByTileId(id : Int) : Coordinate
+    + getTileIdInDirection(tileId: Int, direction: Direction) : Int?
+    + getAdjacentTiles(tile: Tile) : List<Tile>
+    + getTileIdsInRadius(tileId : Int, radius : Int) : List<Int>
+
+}
+
+
+
+class Coordinate {
+    + x : Int
+    + y : Int
+
+    + getAdjacentCoordinates(coordinate : Coordinate) : List<Coordinate>
+}
+
+
+
+enum Direction {
+    NORTH
+    EAST
+    SOUTH
+    WEST
+    NORTHEAST
+    SOUTHEAST
+    SOUTHWEST
+    NORTHWEST
+
+    +createDirection(angle:Int) : Direction
+}
+Tile o-- Direction
+
+together{
+abstract class Incident {
+    - id : Int
+    - tick : Int
+    + {abstract} execute(map: TileMap) : Unit
+}
+
+class CloudCreationIncident {
+    - cloudHandler : CloudHandler
+    - tileIdsInRadius : List<Int>
+    - amount : Int
+    - duration : Int
+    + execute(map: TileMap) : Unit
+
+}
+
+class DroughtIncident {
+    -tileIdsInRadius : List<Int>
+    -location : Int
+    + execute(map: TileMap) : Unit
+}
+
+class BeeHappyIncident {
+    - tileIdsInRadius : List<Int>
+    - effect : Int
+    + execute(map: TileMap) : Unit
+}
+BrokenMachineIncident o-- Machine
+class BrokenMachineIncident {
+    - machine : Machine
+    - duration : Int
+    + execute(map: TileMap) : Unit
+}
+
+class CityExpansionIncident {
+    - location : Int
+    + execute(map: TileMap) : Unit
+
+}
+
+class AnimalAttackIncident {
+    -tileIdsInRadius : List<Int>
+    + execute(map: TileMap) : Unit
+}
+}
+
+Incident <|-- AnimalAttackIncident
+Incident <|-- CloudCreationIncident
+Incident <|-- DroughtIncident
+Incident <|-- BeeHappyIncident
+Incident <|-- BrokenMachineIncident
+Incident <|-- CityExpansionIncident
+
+
+Farm o-- Machine
+Simulation o-- FarmHandler
+FarmHandler o-- Farm
+
+class FarmHandler {
+    -map : TileMap
+    -farms : List<Farm>
+    -machineController : MachineController
+    +startFarmPhase(currentTick : Int, yearTick : Int) : Unit
+    -startFarming(farm : Farm, currentTick : Int, yearTick : Int) : Unit
+    -resetAllPlantables(farm: Farm) : Unit
+    -resetAllMachines(machines : List<Machine>) : Unit
+    -filterAndOrderActivePlans(sowingPlans : List<SowingPlan>, currentTick : Int) : List<SowingPlan>
+    -startSowing(plantables: List<Plantables>, sowingPlans : List<SowingPlan>, yearTick : Int) : Unit
+    -startOperation(action : ActionType,plantables: List<Plantables>, currentTick : Int, yearTick : Int) : Unit
+    -findBestActionThatRemainingMachinesCanDo() : ActionType?
+    -getSuitablePlantablesOrdered(action: ActionType, plantables: List<Plantables>, planttype : PLantType, currentTick : Int, yearTick : Int) : List<Plantable>
+
+    -filterPlantablesThatRequire(action : ActionType, plantables: List<Plantables>, currentTick : Int, yearTick : Int) : List<Plantable>
+    -filterPlantablesThatAreOfPlantType(plantType : PlantType, plantables: List<Plantables>) : List<Plantable>
+    -sortPlantablesByAscendingId(plantables: List<Plantables>) : List<Plantable>
+
+    -getSuitableMachinesOrdered(action: ActionType) : MutableListOf<Machine>
+
+    -filterForAvailableMachinesThatCanDo(action : ActionType, machines : List<Machine>) : List<Machine>
+    -filterMachinesThatCanWorkWith(plantType : PlantType, machines : List<Machine>) : List<Machine>
+    -sortMachinesByDurationAndAscendingId(machines : List<Machine>) : List<Machine>
+
+}
+
+class Farm {
+    -id : Int
+    -name : String
+    -farmsteads : List<Int>
+    -fields : List<Int>
+    -plantations : List<Int>
+    -machines : List<Machine>
+    -sowingPlans : List<SowingPlan>
+}
+
+Farm o-- SowingPlan
+
+class SowingPlan {
+    -id : Int
+    -tick : Int
+    -fieldPlantType : FieldPlantType
+    -fields : List<int>
+}
+
+
+
+Simulation o-- IncidentHandler
+IncidentHandler o-- Incident
+
+
+class Cloud {
+    id : Int
+    location : Int
+    amount : Int
+    duration : Int
+    tileTraversalsLeft : Int
+    {static} maxCloudId : Int
+}
+
+Simulation o-- CloudHandler
+CloudHandler o-- Cloud
+
+class CloudHandler {
+    -map : TileMap
+    -clouds : List<Cloud>
+
+    + moveClouds(): Unit
+    - resetAllClouds() : Unit
+    - moveCloudTo(cloud : Cloud, targetTileId : Int) : Unit
+    - rain(cloud : Cloud): Unit
+    - shouldDestroy(cloud: Cloud) : Unit
+    - destroyCloud(cloud : Cloud): Unit
+    - shouldMerge(cloud : Cloud) : Cloud?
+    - mergeClouds(c1: Cloud, c2: Cloud): Cloud
+}
+
+
+FarmHandler o-- MachineController
+
+class MachineController {
+    +runMachine(machine : Machine ,tileMap : TileMap, plantables : List<Plantable>, actiontype: ActionType, plantType : PlantType, farmsteads: List<Farmstead>) : Unit
+    -moveMachineTo(machine : Machine, tile : Tile) : Unit
+    -doAction(machine : Machine, action: ActionType, plantType : PlantType, plantable : Plantable) : Unit
+    -isBroken(machine: Machine) : Boolean
+    -canContinue(machine: Machine) : Boolean
+    -returnToFarmstead(machine: Machine, farmsteads: List<Farmstead>) : Unit
+}
+
+
+class Machine {
+    -id : Int
+    -name : String
+    -actions : List<ActionType>
+    -duration : Const Int {0 <? duration < 14}
+    -plants : List<PlantType>
+    -homeFarmsteadTileId : Int
+    -locatedTileId : Int
+    -used : Boolean = False
+    -dayCounter : Int = 0
+    -brokenTicksLeft : Int = 0
+    -isCarryingHarvest : Boolean = False
+
+    +isAvailable(machine: Machine) : Boolean
+}
+
+Machine o-- ActionType
+Machine o-- PlantType
+
+enum ActionType {
+    SOWING
+    CUTTING
+    MOWING
+    WEEDING
+    IRRIGATING
+    HARVESTING
+}
+Coordinate --o TileMap
+Coordinate --o Tile
+
+
+
+@enduml
